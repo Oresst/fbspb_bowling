@@ -1,0 +1,9 @@
+.git
+.idea
+.venv
+.env*
+**/__pycache__
+*.py[cod]
+media
+staticfiles
+.DS_Store

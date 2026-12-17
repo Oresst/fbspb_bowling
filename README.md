@@ -13,7 +13,47 @@ python manage.py check
 python manage.py test
 ```
 
-## Локальный запуск
+## Docker Compose для разработки
+
+Запустите Docker Desktop. В корне репозитория выполните
+
+```sh
+python3 init_env.py
+docker compose up -d --build
+docker compose ps
+docker compose logs -f web
+```
+
+init_env.py создаёт .env с FBSPB_DB_PASSWORD и DJANGO_SECRET_KEY только при отсутствии файла. Сохраните его вместе с локальной базой. Изменение пароля в .env после инициализации тома не меняет пароль в PostgreSQL.
+
+Django ждёт готовности PostgreSQL 16, выполняет migrate и запускает сервер на http://127.0.0.1:8000/. Каталоги apps, config, templates и static подключены с компьютера. После изменения req.txt повторите сборку.
+
+Проверка подключения из Django, запуск тестов и создание администратора
+
+```sh
+docker compose exec web python manage.py shell -c 'from django.db import connection; print(connection.ensure_connection() or connection.is_usable())'
+docker compose exec web python manage.py test
+docker compose exec web python manage.py createsuperuser
+```
+
+Команда `docker compose down` останавливает проект и сохраняет том postgres_data. Флаг -v удаляет данные.
+
+### Только PostgreSQL в Docker
+
+Чтобы запускать Django из IDE или терминала на компьютере, остановите сервис web и используйте опубликованный порт 5433. Внутри Compose адрес базы равен db:5432.
+
+```sh
+docker compose stop web
+docker compose up -d db
+source .venv/bin/activate
+source .env
+export DJANGO_SECRET_KEY
+export PGHOST=127.0.0.1 PGPORT=5433 PGDATABASE=fbspb PGUSER=fbspb PGPASSWORD="$FBSPB_DB_PASSWORD"
+python manage.py migrate
+python manage.py runserver
+```
+
+## Локальный запуск без Docker
 
 Создайте отдельную пустую базу PostgreSQL для разработки. По умолчанию используется fbspb на localhost, порт 5432, пользователь операционной системы. Для других параметров задайте PGDATABASE, PGHOST, PGPORT, PGUSER и PGPASSWORD в окружении терминала или конфигурации запуска IDE. Файл .env автоматически не читается.
 
