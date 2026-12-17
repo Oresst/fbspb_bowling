@@ -17,7 +17,7 @@ services:
 
   minio:
     build: ./docker/minio
-    image: fbspb-minio:7aac2a2
+    image: fbspb-minio:7aac2a2-app2
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: fbspb-admin
@@ -35,21 +35,25 @@ services:
 
   minio-init:
     pull_policy: never
-    image: fbspb-minio:7aac2a2
+    image: fbspb-minio:7aac2a2-app2
     depends_on:
       minio:
         condition: service_healthy
     environment:
       MC_HOST_storage: http://fbspb-admin:${MINIO_ROOT_PASSWORD:?Run python3 init_env.py}@minio:9000
-    entrypoint: ["/mc"]
-    command: ["mb", "--ignore-existing", "storage/fbspb-media"]
+      MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?Run python3 init_env.py}
+    entrypoint: ["/init-storage"]
 
   web:
     build: .
     depends_on:
       db:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
+      MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?Run python3 init_env.py}
+      MINIO_ENDPOINT: http://minio:9000
       PGHOST: db
       PGPORT: "5432"
       PGDATABASE: fbspb

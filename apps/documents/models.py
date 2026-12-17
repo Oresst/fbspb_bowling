@@ -1,13 +1,15 @@
 from django.db import models
 from django.db.models import Q
 
+from apps.core.storage import MediaFileField
+
 
 class Document(models.Model):
     year = models.ForeignKey("core.Year", models.PROTECT, db_index=False)
     type = models.TextField()
     title = models.TextField()
-    filename = models.TextField()
-    file_key = models.TextField(help_text="Ключ объекта в S3")
+    file_key = MediaFileField(upload_to="documents/", original_name="filename")
+    filename = models.TextField(blank=True)
 
     class Meta:
         db_table = "document"

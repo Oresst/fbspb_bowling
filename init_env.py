@@ -8,7 +8,8 @@ def init_env(path):
     content = path.read_text(encoding="utf-8")
     keys = {line.partition("=")[0].strip().removeprefix("export ")
             for line in content.splitlines() if "=" in line}
-    sizes = {"FBSPB_DB_PASSWORD": 32, "DJANGO_SECRET_KEY": 48, "MINIO_ROOT_PASSWORD": 32}
+    sizes = {"FBSPB_DB_PASSWORD": 32, "DJANGO_SECRET_KEY": 48, "MINIO_ROOT_PASSWORD": 32,
+             "MINIO_APP_PASSWORD": 32}
     missing = [f"{key}={token_hex(size)}\n" for key, size in sizes.items() if key not in keys]
     if missing:
         with path.open("a", encoding="utf-8") as stream:

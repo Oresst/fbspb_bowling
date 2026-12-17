@@ -1,5 +1,7 @@
 from django.db import models
 
+from apps.core.storage import MediaFileField
+
 
 class News(models.Model):
     tournament = models.ForeignKey(
@@ -10,7 +12,7 @@ class News(models.Model):
     short_description = models.TextField(blank=True, default="", db_default="")
     description = models.TextField(blank=True, default="", db_default="")
     views_count = models.PositiveBigIntegerField(default=0, db_default=0)
-    cover_key = models.TextField(null=True, blank=True)
+    cover_key = MediaFileField(upload_to="news/", null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

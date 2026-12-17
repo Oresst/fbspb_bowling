@@ -1,2 +1,5 @@
 Django>=5.2,<5.3
 psycopg[binary]>=3.2,<4
+django-storages[s3]>=1.14.4,<1.15
+boto3>=1.35,<2
+python-dotenv>=1.0,<2

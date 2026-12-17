@@ -2,6 +2,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Coalesce
 
+from apps.core.storage import MediaFileField
+
 
 class TournamentType(models.TextChoices):
     PINS_TOTAL = "pins_total", "Сумма кеглей (ПМ)"
@@ -29,7 +31,9 @@ class Tournament(models.Model):
     starts_on = models.DateField()
     ends_on = models.DateField()
     venue = models.TextField()
-    pdf_key = models.TextField(null=True, blank=True, help_text="Ключ протокола в S3")
+    pdf_key = MediaFileField(
+        upload_to="tournaments/", original_name="pdf_filename", null=True, blank=True,
+    )
     pdf_filename = models.TextField(null=True, blank=True)
     state = models.TextField(choices=State, default=State.DRAFT, db_default="draft")
 
@@ -50,6 +54,13 @@ class Tournament(models.Model):
                 name="tournament_pdf_pair",
             ),
         ]
+
+    def validate_constraints(self, exclude=None):
+        # Django treats an empty FieldFile as non-NULL in an isnull lookup.
+        # The empty pair is valid and is stored as two SQL NULLs.
+        if not self.pdf_key and self.pdf_filename is None:
+            exclude = {*exclude, "pdf_key"} if exclude else {"pdf_key"}
+        super().validate_constraints(exclude=exclude)
 
     def __str__(self):
         return self.name

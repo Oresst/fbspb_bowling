@@ -1,0 +1,80 @@
+import os
+from datetime import date
+from unittest import skipUnless
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from botocore.exceptions import ClientError
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.test import TestCase
+
+from apps.athletes.models import Athlete
+from apps.documents.models import Document
+from apps.news.models import News
+from apps.tournaments.models import Tournament
+
+from .models import Year
+
+
+@skipUnless(os.getenv("TEST_MINIO") == "1", "Set TEST_MINIO=1 for the local MinIO integration test")
+class MinioTests(TestCase):
+    def test_media(self):
+        year = Year.objects.create(year=2026)
+        event = Tournament(
+            year=year, name="Турнир", venue="СПб", tournament_type="pins_total",
+            starts_on=date(2026, 1, 1), ends_on=date(2026, 1, 1),
+        )
+        event.full_clean()
+        event.save()
+        cases = [
+            (event, "pdf_key", "tournaments", "pdf_filename"),
+            (News(title="Новость"), "cover_key", "news", None),
+            (Athlete(name="Тест", gender="male"), "photo_key", "athletes", None),
+            (Document(year=year, type="regulation", title="Документ"), "file_key", "documents", "filename"),
+        ]
+        for obj, field, prefix, original in cases:
+            with self.subTest(field=field):
+                filename = "Кубок 2026.pdf" if original else "Фото.jpg"
+                payload = prefix.encode()
+                setattr(obj, field, ContentFile(payload, name=filename))
+                try:
+                    obj.full_clean()
+                    obj.save()
+                    obj.refresh_from_db()
+                    media = getattr(obj, field)
+                    key = media.name
+                    self.assertTrue(key.startswith(prefix + "/"))
+                    if original:
+                        self.assertEqual(getattr(obj, original), filename)
+                    with media.open("rb") as stream:
+                        self.assertEqual(stream.read(), payload)
+                    with urlopen(media.url, timeout=5) as response:
+                        self.assertEqual(response.read(), payload)
+                    self.assertNotIn("?", media.url)
+                    self.assertEqual(media.url, default_storage.url(key))
+                    for method in ("PUT", "DELETE"):
+                        request = Request(media.url, method=method, data=b"x" if method == "PUT" else None)
+                        with self.assertRaises(HTTPError) as error:
+                            urlopen(request, timeout=5)
+                        self.assertEqual(error.exception.code, 403)
+                    if field == "pdf_key":
+                        media.delete()
+                        obj.refresh_from_db()
+                        self.assertIsNone(obj.pdf_filename)
+                        self.assertFalse(obj.pdf_key)
+                finally:
+                    media = getattr(obj, field)
+                    if media and media._committed:
+                        media.delete(save=False)
+                self.assertFalse(default_storage.exists(key))
+
+    def test_anonymous_listing_denied(self):
+        with self.assertRaises(HTTPError) as error:
+            urlopen(default_storage.url("probe").rsplit("/", 1)[0] + "?list-type=2", timeout=5)
+        self.assertEqual(error.exception.code, 403)
+
+    def test_app_listing_denied(self):
+        with self.assertRaises(ClientError) as error:
+            default_storage.connection.meta.client.list_objects_v2(Bucket=default_storage.bucket_name)
+        self.assertEqual(error.exception.response["ResponseMetadata"]["HTTPStatusCode"], 403)

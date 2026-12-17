@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from dotenv import dotenv_values
+
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
@@ -115,8 +117,32 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# Read only the application credential from the local development file.
+MINIO_APP_PASSWORD = os.getenv("MINIO_APP_PASSWORD") or dotenv_values(
+    BASE_DIR / ".env", interpolate=False
+).get("MINIO_APP_PASSWORD")
+MINIO_PUBLIC_ENDPOINT = os.getenv("MINIO_PUBLIC_ENDPOINT", "http://127.0.0.1:9000")
+MINIO_OPTIONS = {
+    "access_key": "fbspb-django",
+    "secret_key": MINIO_APP_PASSWORD,
+    "bucket_name": "fbspb-media",
+    "region_name": "us-east-1",
+    "addressing_style": "path",
+    "signature_version": "s3v4",
+    "querystring_auth": False,
+    "default_acl": None,
+}
+STORAGES = {
+    "default": {
+        "BACKEND": "apps.core.storage.PublicMediaStorage",
+        "OPTIONS": {**MINIO_OPTIONS, "endpoint_url": os.getenv("MINIO_ENDPOINT", MINIO_PUBLIC_ENDPOINT)},
+    },
+    "media_urls": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {**MINIO_OPTIONS, "endpoint_url": MINIO_PUBLIC_ENDPOINT},
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
