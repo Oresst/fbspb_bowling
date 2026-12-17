@@ -1,0 +1,16 @@
+body {
+    margin: 0;
+    background: #081b3b;
+    color: white;
+    font-family: system-ui, sans-serif;
+}
+main {
+    margin: 15vh auto;
+    width: min(88%, 52rem);
+    border-top: 4px solid #ee354b;
+}
+h1 {
+    font-size: clamp(1.75rem, 5vw, 4rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
