@@ -6,4 +6,8 @@
 <symbol id="vk" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="8"/><path fill="var(--social-cutout, white)" d="M5 8h3q1 7 5 8V8h3v5q3 0 5-5h3q-1 5-5 7 4 2 5 6h-3q-2-4-5-4v4Q6 21 5 8"/></symbol>
 <symbol id="youtube" viewBox="0 0 28 28"><rect y="4" width="28" height="20" rx="6"/><path fill="var(--social-cutout, white)" d="M11 9v10l8-5z"/></symbol>
 <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6 3H4Q2 3 3 8Q6 19 17 21Q21 22 21 19V16L16 14L14 16Q10 14 8 10L10 8L8 3Z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="contact-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
 </svg>

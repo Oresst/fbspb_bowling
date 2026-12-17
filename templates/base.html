@@ -1,13 +1,90 @@
 {% load static %}
 <!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Федерация боулинга Санкт-Петербурга{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/base.css' %}?version={{ site_version|urlencode:'' }}">
-</head>
-<body>
-    <main>{% block content %}{% endblock %}</main>
-</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{% block title %}Федерация боулинга Санкт-Петербурга{% endblock %}</title>
+        <link rel="icon" href="{% static 'images/logo.png' %}" />
+        <link rel="stylesheet" href="{% static 'css/base.css' %}?version={{ site_version|urlencode:'' }}" />
+        {% block styles %}{% endblock %}
+    </head>
+
+    <body id="top">
+        <header>
+            <div class="wrap bar">
+                <a class="brand" href="{% url 'core:home' %}#top">
+                    <img alt="" src="{% static 'images/logo.png' %}" />
+                    ФБСПБ
+                </a>
+                <nav>
+                    <a href="{% url 'core:home' %}news.html">Новости</a>
+                    <details>
+                        <summary>Федерация</summary>
+                        <div>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/goals/">Цели и задачи</a>
+                            <a href="{% url 'core:leadership' %}"{% if request.resolver_match.url_name == 'leadership' %} aria-current="page"{% endif %}>Руководство</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/documents/">Документы</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/protocols/">Протоколы</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/anti-doping/">Антидопинг</a>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Турниры</summary>
+                        <div>
+                            <a href="{% url 'core:home' %}regulations.html">Регламенты</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/tournaments/">Отчеты</a>
+                            <a href="{% url 'core:home' %}results.html">Результаты</a>
+                            <a href="{% url 'core:home' %}statistic.html">Статистика</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/studentsTournaments/">
+                                Студенческие турниры
+                            </a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/payment/">Оплата</a>
+                        </div>
+                    </details>
+                    <a href="{% url 'core:home' %}calendar.html">Календарь</a>
+                    <a href="{% url 'core:home' %}rating.html">Рейтинг</a>
+                    <a href="https://xn--90aa5bhn.xn--p1ai/contacts/">Контакты</a>
+                </nav>
+                <div class="social">
+                    <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
+                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>
+                    </a>
+                    <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
+                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
+                    </a>
+                </div>
+                <button class="toggle" aria-label="Меню" aria-expanded="false">
+                    <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#menu" /></svg>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>
+            <div class="wrap bar">
+                <a class="brand" href="{% url 'core:home' %}#top">
+                    <img alt="" src="{% static 'images/logo.png' %}" />
+                    ФБСПБ
+                </a>
+                <div class="foot">
+                    <a href="https://xn--90aa5bhn.xn--p1ai/contacts/">Контакты</a>
+                </div>
+                <div class="social">
+                    <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
+                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>
+                    </a>
+                    <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
+                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
+                    </a>
+                </div>
+            </div>
+        </footer>
+
+        <script src="{% static 'js/navigation.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+        {% block scripts %}{% endblock %}
+    </body>
 </html>

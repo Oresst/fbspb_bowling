@@ -1,502 +1,428 @@
+{% extends "base.html" %}
 {% load static %}
-<!doctype html>
-<html lang="ru">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Федерация боулинга Санкт-Петербурга</title>
-        <link rel="icon" href="{% static 'images/logo.png' %}" />
-        <link rel="stylesheet" href="{% static 'css/home.css' %}?version={{ site_version|urlencode:'' }}" />
-    </head>
 
-    <body id="top">
-        <header>
-            <div class="wrap bar">
-                <a class="brand" href="#top">
-                    <img alt="" src="{% static 'images/logo.png' %}" />
-                    ФБСПБ
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div class="wrap">
+            <h1>
+                Федерация
+                <br />
+                боулинга
+                <span>Санкт-Петербурга</span>
+            </h1>
+            <div class="actions">
+                <a class="btn" href="calendar.html">
+                    <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                    Календарь соревнований
                 </a>
-                <nav>
-                    <a href="news.html">Новости</a>
-                    <details>
-                        <summary>Федерация</summary>
-                        <div>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/goals/">Цели и задачи</a>
-                            <a href="leadership.html">Руководство</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/documents/">Документы</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/protocols/">Протоколы</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/anti-doping/">Антидопинг</a>
-                        </div>
-                    </details>
-                    <details>
-                        <summary>Турниры</summary>
-                        <div>
-                            <a href="regulations.html">Регламенты</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/tournaments/">Отчеты</a>
-                            <a href="results.html">Результаты</a>
-                            <a href="statistic.html">Статистика</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/studentsTournaments/">
-                                Студенческие турниры
-                            </a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/payment/">Оплата</a>
-                        </div>
-                    </details>
-                    <a href="calendar.html">Календарь</a>
-                    <a href="rating.html">Рейтинг</a>
-                    <a href="contacts.html">Контакты</a>
-                </nav>
-                <div class="social">
-                    <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
-                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>
-                    </a>
-                    <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
-                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
-                    </a>
-                </div>
-                <button class="toggle" aria-label="Меню" aria-expanded="false">
-                    <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#menu" /></svg>
-                </button>
+                <a class="btn" href="results.html">
+                    <svg><use href="{% static 'images/icons.svg' %}#cup" /></svg>
+                    Результаты
+                </a>
             </div>
-        </header>
+        </div>
+    </section>
 
-        <main>
-            <section class="hero">
-                <div class="wrap">
-                    <h1>
-                        Федерация
-                        <br />
-                        боулинга
-                        <span>Санкт-Петербурга</span>
-                    </h1>
-                    <div class="actions">
-                        <a class="btn" href="calendar.html">
-                            <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
-                            Календарь соревнований
-                        </a>
-                        <a class="btn" href="results.html">
-                            <svg><use href="{% static 'images/icons.svg' %}#cup" /></svg>
-                            Результаты
-                        </a>
-                    </div>
+    <section class="wrap" id="news">
+        <div class="heading">
+            <h2>Последние новости</h2>
+            <a class="all" href="news.html">
+                Все новости
+                <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+            </a>
+        </div>
+        <div class="cards">
+            <a class="card" href="news-114.html">
+                <div class="photo">
+                    <div></div>
+                    <time><b>8</b>Дек</time>
                 </div>
-            </section>
-
-            <section class="wrap" id="news">
-                <div class="heading">
-                    <h2>Последние новости</h2>
-                    <a class="all" href="news.html">
-                        Все новости
-                        <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
-                    </a>
+                <div class="copy">
+                    <small>
+                        Результаты
+                        <span>
+                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
+                            53
+                        </span>
+                    </small>
+                    <h3>Мастерс 2026</h3>
+                    <p>Мастерс 2026 - результаты</p>
                 </div>
-                <div class="cards">
-                    <a class="card" href="news-114.html">
-                        <div class="photo">
-                            <div></div>
-                            <time><b>8</b>Дек</time>
-                        </div>
-                        <div class="copy">
-                            <small>
-                                Результаты
-                                <span>
-                                    <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                                    53
-                                </span>
-                            </small>
-                            <h3>Мастерс 2026</h3>
-                            <p>Мастерс 2026 - результаты</p>
-                        </div>
-                    </a>
+            </a>
 
-                    <a class="card" href="news-113.html">
-                        <div class="photo">
-                            <div></div>
-                            <time><b>4</b>Дек</time>
-                        </div>
-                        <div class="copy">
-                            <small>
-                                Результаты
-                                <span>
-                                    <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                                    60
-                                </span>
-                            </small>
-                            <h3>Пулковский Меридиан · 10 этап</h3>
-                            <p>Пулковский Меридиан - 10 этап результаты</p>
-                        </div>
-                    </a>
-
-                    <a class="card" href="news-111.html">
-                        <div class="photo">
-                            <div></div>
-                            <time><b>11</b>Ноя</time>
-                        </div>
-                        <div class="copy">
-                            <small>
-                                Результаты
-                                <span>
-                                    <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                                    150
-                                </span>
-                            </small>
-                            <h3>Пулковский Меридиан · 9 этап</h3>
-                            <p>Пулковский Меридиан - 9 этап результаты</p>
-                        </div>
-                    </a>
+            <a class="card" href="news-113.html">
+                <div class="photo">
+                    <div></div>
+                    <time><b>4</b>Дек</time>
                 </div>
-            </section>
-
-            <section id="calendar">
-                <div class="wrap">
-                    <div class="heading">
-                        <h2>Календарь соревнований</h2>
-                        <a class="all" href="calendar.html">
-                            Весь календарь
-                            <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
-                        </a>
-                    </div>
-                    <div class="board">
-                        <div class="months" role="group" aria-label="Выбор месяца">
-                            <button type="button" aria-controls="month-1" aria-pressed="false">Январь</button>
-                            <button type="button" aria-controls="month-2" aria-pressed="false">Февраль</button>
-                            <button type="button" aria-controls="month-3" aria-pressed="false">Март</button>
-                            <button type="button" aria-controls="month-4" aria-pressed="false">Апрель</button>
-                            <button type="button" aria-controls="month-5" aria-pressed="false">Май</button>
-                            <button type="button" aria-controls="month-6" aria-pressed="false">Июнь</button>
-                            <button type="button" aria-controls="month-7" aria-pressed="false">Июль</button>
-                            <button type="button" aria-controls="month-8" aria-pressed="false">Август</button>
-                            <button type="button" aria-controls="month-9" aria-pressed="false">Сентябрь</button>
-                            <button type="button" aria-controls="month-10" aria-pressed="false">Октябрь</button>
-                            <button type="button" aria-controls="month-11" aria-pressed="false">Ноябрь</button>
-                            <button type="button" aria-controls="month-12" aria-pressed="true">Декабрь</button>
-                        </div>
-                        <div class="results" aria-live="polite">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>№</th>
-                                        <th>Соревнование</th>
-                                        <th>Город</th>
-                                        <th>Дата начала</th>
-                                        <th>Дата окончания</th>
-                                        <th>Положение</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="month-1" aria-label="Январь" hidden>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>Пулковский меридиан 1 тур Р1</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>12.01</td>
-                                        <td>12.01</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>ЧСПБ пары смешанные</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>26.01</td>
-                                        <td>26.01</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td>ЧСПБ пары</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>27.01</td>
-                                        <td>27.01</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>4</td>
-                                        <td>Финалы пары смешанные/пары</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>28.01</td>
-                                        <td>28.01</td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                                <tbody id="month-2" aria-label="Февраль" hidden>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>Пулковский меридиан 2 тур Р2</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>09.02</td>
-                                        <td>10.02</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>ЧСПБ команды 3 человека</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>24.02</td>
-                                        <td>25.02</td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                                <tbody id="month-3" aria-label="Март" hidden>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>Пулковский меридиан 3 этап Р1</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>02.03</td>
-                                        <td>02.03</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>Пулковский меридиан 4 тур Р1</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>23.03</td>
-                                        <td>23.03</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td>Пулковский меридиан финал А</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>24.03</td>
-                                        <td>24.03</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr>
-                                        <td>4</td>
-                                        <td>Пулковский меридиан 5 тур Р1</td>
-                                        <td>Санкт-Петербург</td>
-                                        <td>30.03</td>
-                                        <td>30.03</td>
-                                        <td></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <p class="empty" id="month-4" hidden>Апрель · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-5" hidden>Май · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-6" hidden>Июнь · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-7" hidden>Июль · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-8" hidden>Август · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-9" hidden>Сентябрь · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-10" hidden>Октябрь · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-11" hidden>Ноябрь · В календаре пока нет соревнований</p>
-                            <p class="empty" id="month-12">Декабрь · В календаре пока нет соревнований</p>
-                        </div>
-                    </div>
+                <div class="copy">
+                    <small>
+                        Результаты
+                        <span>
+                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
+                            60
+                        </span>
+                    </small>
+                    <h3>Пулковский Меридиан · 10 этап</h3>
+                    <p>Пулковский Меридиан - 10 этап результаты</p>
                 </div>
-            </section>
+            </a>
 
-            <section class="wrap" id="rating">
-                <div class="heading">
-                    <h2>Рейтинг спортсменов</h2>
-                    <a class="all" href="rating.html">
-                        Весь рейтинг
-                        <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
-                    </a>
+            <a class="card" href="news-111.html">
+                <div class="photo">
+                    <div></div>
+                    <time><b>11</b>Ноя</time>
                 </div>
-                <div class="rank">
-                    <article>
-                        <h3>Мужчины</h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Место</th>
-                                    <th>Разряд</th>
-                                    <th>Спортсмен</th>
-                                    <th>Очки</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/8/">
-                                            Алимпиев Дмитрий
-                                        </a>
-                                    </td>
-                                    <td>260</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/15/">
-                                            Луговой Геннадий
-                                        </a>
-                                    </td>
-                                    <td>246</td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/43/">Румянцев Артем</a>
-                                    </td>
-                                    <td>196</td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/1/">Себурев Кирилл</a>
-                                    </td>
-                                    <td>189</td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/5/">Липкин Илья</a>
-                                    </td>
-                                    <td>186</td>
-                                </tr>
-                                <tr>
-                                    <td>6</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/62/">
-                                            Антоненко Алексей
-                                        </a>
-                                    </td>
-                                    <td>179</td>
-                                </tr>
-                                <tr>
-                                    <td>7</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/69/">
-                                            Евдокимов Сергей
-                                        </a>
-                                    </td>
-                                    <td>174</td>
-                                </tr>
-                                <tr>
-                                    <td>8</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/18/">
-                                            Пашковский Александр
-                                        </a>
-                                    </td>
-                                    <td>171</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </article>
-
-                    <article>
-                        <h3>Женщины</h3>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Место</th>
-                                    <th>Разряд</th>
-                                    <th>Спортсмен</th>
-                                    <th>Очки</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/30/">Дудина Ксения</a>
-                                    </td>
-                                    <td>138</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/28/">
-                                            Липкина Светлана
-                                        </a>
-                                    </td>
-                                    <td>102</td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/32/">
-                                            Цегельник Алевтина
-                                        </a>
-                                    </td>
-                                    <td>102</td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/34/">
-                                            Ломтева Наталья
-                                        </a>
-                                    </td>
-                                    <td>91</td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/36/">
-                                            Завертяева Алена
-                                        </a>
-                                    </td>
-                                    <td>88</td>
-                                </tr>
-                                <tr>
-                                    <td>6</td>
-                                    <td>МС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/29/">Кудрина Полина</a>
-                                    </td>
-                                    <td>85</td>
-                                </tr>
-                                <tr>
-                                    <td>7</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/95/">
-                                            Полянская Алена
-                                        </a>
-                                    </td>
-                                    <td>67</td>
-                                </tr>
-                                <tr>
-                                    <td>8</td>
-                                    <td>КМС</td>
-                                    <td>
-                                        <a href="https://xn--90aa5bhn.xn--p1ai/profile/38/">
-                                            Смелкова Маргарита
-                                        </a>
-                                    </td>
-                                    <td>60</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </article>
+                <div class="copy">
+                    <small>
+                        Результаты
+                        <span>
+                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
+                            150
+                        </span>
+                    </small>
+                    <h3>Пулковский Меридиан · 9 этап</h3>
+                    <p>Пулковский Меридиан - 9 этап результаты</p>
                 </div>
-            </section>
-        </main>
+            </a>
+        </div>
+    </section>
 
-        <footer>
-            <div class="wrap bar">
-                <a class="brand" href="#top">
-                    <img alt="" src="{% static 'images/logo.png' %}" />
-                    ФБСПБ
+    <section id="calendar">
+        <div class="wrap">
+            <div class="heading">
+                <h2>Календарь соревнований</h2>
+                <a class="all" href="calendar.html">
+                    Весь календарь
+                    <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
                 </a>
-                <div class="foot">
-                    <a href="contacts.html">Контакты</a>
+            </div>
+            <div class="board">
+                <div class="months" role="group" aria-label="Выбор месяца">
+                    <button type="button" aria-controls="month-1" aria-pressed="false">Январь</button>
+                    <button type="button" aria-controls="month-2" aria-pressed="false">Февраль</button>
+                    <button type="button" aria-controls="month-3" aria-pressed="false">Март</button>
+                    <button type="button" aria-controls="month-4" aria-pressed="false">Апрель</button>
+                    <button type="button" aria-controls="month-5" aria-pressed="false">Май</button>
+                    <button type="button" aria-controls="month-6" aria-pressed="false">Июнь</button>
+                    <button type="button" aria-controls="month-7" aria-pressed="false">Июль</button>
+                    <button type="button" aria-controls="month-8" aria-pressed="false">Август</button>
+                    <button type="button" aria-controls="month-9" aria-pressed="false">Сентябрь</button>
+                    <button type="button" aria-controls="month-10" aria-pressed="false">Октябрь</button>
+                    <button type="button" aria-controls="month-11" aria-pressed="false">Ноябрь</button>
+                    <button type="button" aria-controls="month-12" aria-pressed="true">Декабрь</button>
                 </div>
-                <div class="social">
-                    <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
-                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>
-                    </a>
-                    <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
-                        <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
-                    </a>
+                <div class="results" aria-live="polite">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Соревнование</th>
+                                <th>Город</th>
+                                <th>Дата начала</th>
+                                <th>Дата окончания</th>
+                                <th>Положение</th>
+                            </tr>
+                        </thead>
+                        <tbody id="month-1" aria-label="Январь" hidden>
+                            <tr>
+                                <td>1</td>
+                                <td>Пулковский меридиан 1 тур Р1</td>
+                                <td>Санкт-Петербург</td>
+                                <td>12.01</td>
+                                <td>12.01</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>ЧСПБ пары смешанные</td>
+                                <td>Санкт-Петербург</td>
+                                <td>26.01</td>
+                                <td>26.01</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>ЧСПБ пары</td>
+                                <td>Санкт-Петербург</td>
+                                <td>27.01</td>
+                                <td>27.01</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Финалы пары смешанные/пары</td>
+                                <td>Санкт-Петербург</td>
+                                <td>28.01</td>
+                                <td>28.01</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                        <tbody id="month-2" aria-label="Февраль" hidden>
+                            <tr>
+                                <td>1</td>
+                                <td>Пулковский меридиан 2 тур Р2</td>
+                                <td>Санкт-Петербург</td>
+                                <td>09.02</td>
+                                <td>10.02</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>ЧСПБ команды 3 человека</td>
+                                <td>Санкт-Петербург</td>
+                                <td>24.02</td>
+                                <td>25.02</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                        <tbody id="month-3" aria-label="Март" hidden>
+                            <tr>
+                                <td>1</td>
+                                <td>Пулковский меридиан 3 этап Р1</td>
+                                <td>Санкт-Петербург</td>
+                                <td>02.03</td>
+                                <td>02.03</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Пулковский меридиан 4 тур Р1</td>
+                                <td>Санкт-Петербург</td>
+                                <td>23.03</td>
+                                <td>23.03</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Пулковский меридиан финал А</td>
+                                <td>Санкт-Петербург</td>
+                                <td>24.03</td>
+                                <td>24.03</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Пулковский меридиан 5 тур Р1</td>
+                                <td>Санкт-Петербург</td>
+                                <td>30.03</td>
+                                <td>30.03</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="empty" id="month-4" hidden>Апрель · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-5" hidden>Май · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-6" hidden>Июнь · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-7" hidden>Июль · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-8" hidden>Август · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-9" hidden>Сентябрь · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-10" hidden>Октябрь · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-11" hidden>Ноябрь · В календаре пока нет соревнований</p>
+                    <p class="empty" id="month-12">Декабрь · В календаре пока нет соревнований</p>
                 </div>
             </div>
-        </footer>
+        </div>
+    </section>
 
-        <script src="{% static 'js/home.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
-    </body>
-</html>
+    <section class="wrap" id="rating">
+        <div class="heading">
+            <h2>Рейтинг спортсменов</h2>
+            <a class="all" href="rating.html">
+                Весь рейтинг
+                <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+            </a>
+        </div>
+        <div class="rank">
+            <article>
+                <h3>Мужчины</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>Разряд</th>
+                            <th>Спортсмен</th>
+                            <th>Очки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/8/">
+                                    Алимпиев Дмитрий
+                                </a>
+                            </td>
+                            <td>260</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/15/">
+                                    Луговой Геннадий
+                                </a>
+                            </td>
+                            <td>246</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/43/">Румянцев Артем</a>
+                            </td>
+                            <td>196</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/1/">Себурев Кирилл</a>
+                            </td>
+                            <td>189</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/5/">Липкин Илья</a>
+                            </td>
+                            <td>186</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/62/">
+                                    Антоненко Алексей
+                                </a>
+                            </td>
+                            <td>179</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/69/">
+                                    Евдокимов Сергей
+                                </a>
+                            </td>
+                            <td>174</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/18/">
+                                    Пашковский Александр
+                                </a>
+                            </td>
+                            <td>171</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </article>
+
+            <article>
+                <h3>Женщины</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Место</th>
+                            <th>Разряд</th>
+                            <th>Спортсмен</th>
+                            <th>Очки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/30/">Дудина Ксения</a>
+                            </td>
+                            <td>138</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/28/">
+                                    Липкина Светлана
+                                </a>
+                            </td>
+                            <td>102</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/32/">
+                                    Цегельник Алевтина
+                                </a>
+                            </td>
+                            <td>102</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/34/">
+                                    Ломтева Наталья
+                                </a>
+                            </td>
+                            <td>91</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/36/">
+                                    Завертяева Алена
+                                </a>
+                            </td>
+                            <td>88</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>МС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/29/">Кудрина Полина</a>
+                            </td>
+                            <td>85</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/95/">
+                                    Полянская Алена
+                                </a>
+                            </td>
+                            <td>67</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>КМС</td>
+                            <td>
+                                <a href="https://xn--90aa5bhn.xn--p1ai/profile/38/">
+                                    Смелкова Маргарита
+                                </a>
+                            </td>
+                            <td>60</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </article>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/home.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

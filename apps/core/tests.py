@@ -28,7 +28,8 @@ class HomeTests(SimpleTestCase):
         self.assertNotContains(response, "<script>")
         base = render_to_string("base.html", request=RequestFactory().get("/"))
         self.assertIn("/static/css/base.css?version=2.3.4", base)
-        css = Path(finders.find("css/home.css")).read_text()
+        css = Path(finders.find("css/base.css")).read_text()
+        css += Path(finders.find("css/home.css")).read_text()
         for asset in ("fonts/Oswald-Bold.ttf", "images/hero.png", "images/news.png"):
             self.assertIn(f"../{asset}", css)
             self.assertIsNotNone(finders.find(asset))
@@ -44,3 +45,27 @@ class HomeTests(SimpleTestCase):
         self.assertIn("Декабрь · В календаре пока нет соревнований", html)
         self.assertNotIn("<table", script)
         self.assertNotIn("innerHTML", script)
+
+
+class LeadershipTests(SimpleTestCase):
+    def test_leadership_without_database(self):
+        url = reverse("core:leadership")
+        self.assertContains(self.client.get(reverse("core:home")), f'href="{url}"')
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, "base.html")
+        self.assertTemplateUsed(response, "core/leadership.html")
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, "<article>", count=5)
+        self.assertContains(response, 'href="tel:', count=4)
+        self.assertContains(response, 'href="mailto:', count=4)
+        self.assertContains(response, 'data-value=', count=8)
+        self.assertContains(response, "Президиум")
+        self.assertNotContains(response, "base64,")
+        self.assertNotContains(response, "/static/js/home.js")
+
+    @override_settings(SITE_VERSION="2.3.4")
+    def test_assets(self):
+        response = self.client.get(reverse("core:leadership"))
+        for asset in ("css/base.css", "css/leadership.css", "js/navigation.js", "js/leadership.js"):
+            self.assertContains(response, f"/static/{asset}?version=2.3.4")
+            self.assertIsNotNone(finders.find(asset))

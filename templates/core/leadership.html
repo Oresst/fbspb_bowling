@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Руководство · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/leadership.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="cover">
+        <div class="wrap">
+            <div class="crumb">
+                <a href="{% url 'core:home' %}">Главная</a>
+                　/　Федерация
+            </div>
+            <h1>Руководство</h1>
+        </div>
+    </div>
+    <div class="wrap leaders">
+        <div class="grid top">
+            <article>
+                <div class="person">
+                    <div class="ball" aria-hidden="true">ФВ</div>
+                    <h3>
+                        Водолин
+                        <span>Федор Дмитриевич</span>
+                    </h3>
+                </div>
+                <p>Президент</p>
+                <div class="methods">
+                    <div class="method">
+                        <a href="tel:+79219364627">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#phone" /></svg>
+                            +7 (921) 936-46-27
+                        </a>
+                        <button
+                            data-value="+79219364627"
+                            title="Скопировать"
+                            aria-label="Скопировать +7 (921) 936-46-27"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                    <div class="method">
+                        <a href="mailto:fdv130@gmail.com">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#mail" /></svg>
+                            fdv130@gmail.com
+                        </a>
+                        <button
+                            data-value="fdv130@gmail.com"
+                            title="Скопировать"
+                            aria-label="Скопировать fdv130@gmail.com"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <div class="person">
+                    <div class="ball" aria-hidden="true">АЦ</div>
+                    <h3>
+                        Цегельник
+                        <span>Алексей Анатольевич</span>
+                    </h3>
+                </div>
+                <p>Вице-президент</p>
+                <div class="methods">
+                    <div class="method">
+                        <a href="tel:+79219498525">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#phone" /></svg>
+                            +7 (921) 949-85-25
+                        </a>
+                        <button
+                            data-value="+79219498525"
+                            title="Скопировать"
+                            aria-label="Скопировать +7 (921) 949-85-25"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <h2>Президиум</h2>
+        <div class="grid">
+            <article>
+                <div class="person">
+                    <div class="ball" aria-hidden="true">АП</div>
+                    <h3>
+                        Полянская
+                        <span>Алена Юрьевна</span>
+                    </h3>
+                </div>
+                <p>Спортивный директор, член Президиума, главный судья</p>
+                <div class="methods">
+                    <div class="method">
+                        <a href="tel:+79112114341">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#phone" /></svg>
+                            +7 (911) 211-43-41
+                        </a>
+                        <button
+                            data-value="+79112114341"
+                            title="Скопировать"
+                            aria-label="Скопировать +7 (911) 211-43-41"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                    <div class="method">
+                        <a href="mailto:polyana99@yandex.ru">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#mail" /></svg>
+                            polyana99@yandex.ru
+                        </a>
+                        <button
+                            data-value="polyana99@yandex.ru"
+                            title="Скопировать"
+                            aria-label="Скопировать polyana99@yandex.ru"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <div class="person">
+                    <div class="ball" aria-hidden="true">КС</div>
+                    <h3>
+                        Себурев
+                        <span>Кирилл Дмитриевич</span>
+                    </h3>
+                </div>
+                <p>Член Президиума</p>
+                <div class="methods">
+                    <div class="method">
+                        <a href="tel:+79219617801">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#phone" /></svg>
+                            +7 (921) 961-78-01
+                        </a>
+                        <button
+                            data-value="+79219617801"
+                            title="Скопировать"
+                            aria-label="Скопировать +7 (921) 961-78-01"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                    <div class="method">
+                        <a href="mailto:fbspb.reg@gmail.com">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#mail" /></svg>
+                            fbspb.reg@gmail.com
+                        </a>
+                        <button
+                            data-value="fbspb.reg@gmail.com"
+                            title="Скопировать"
+                            aria-label="Скопировать fbspb.reg@gmail.com"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            <article>
+                <div class="person">
+                    <div class="ball" aria-hidden="true">СЛ</div>
+                    <h3>
+                        Липкина
+                        <span>Светлана Владимировна</span>
+                    </h3>
+                </div>
+                <p>Член Президиума</p>
+                <div class="methods">
+                    <div class="method">
+                        <a href="mailto:fbspb.reg@gmail.com">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#mail" /></svg>
+                            fbspb.reg@gmail.com
+                        </a>
+                        <button
+                            data-value="fbspb.reg@gmail.com"
+                            title="Скопировать"
+                            aria-label="Скопировать fbspb.reg@gmail.com"
+                        >
+                            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <a class="general" href="https://xn--90aa5bhn.xn--p1ai/contacts/">
+            Общие контакты федерации
+            <svg viewBox="0 0 24 24"><use href="{% static 'images/icons.svg' %}#contact-arrow" /></svg>
+        </a>
+    </div>
+    <div class="toast" role="status"></div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/leadership.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}
