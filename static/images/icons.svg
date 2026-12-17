@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v6q0 6-6 7-6-1-6-7zM6 5H2q0 8 6 8m10-8h4q0 8-6 8m-4 3v5m-5 0h10"/></symbol>
+<symbol id="vk" viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="8"/><path fill="var(--social-cutout, white)" d="M5 8h3q1 7 5 8V8h3v5q3 0 5-5h3q-1 5-5 7 4 2 5 6h-3q-2-4-5-4v4Q6 21 5 8"/></symbol>
+<symbol id="youtube" viewBox="0 0 28 28"><rect y="4" width="28" height="20" rx="6"/><path fill="var(--social-cutout, white)" d="M11 9v10l8-5z"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+</svg>

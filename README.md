@@ -96,7 +96,7 @@ python manage.py runserver
 ## Структура
 
 - config — настройки, маршруты, ASGI и WSGI.
-- apps/core — общие страницы и временная главная.
+- apps/core — общие страницы и главная. Маршрут / отдаёт templates/core/home.html со встроенными данными без обращения к БД.
 - apps/news — публикации.
 - apps/athletes — спортсмены, профили и рейтинг.
 - apps/tournaments — соревнования, этапы и результаты.
