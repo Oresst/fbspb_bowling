@@ -24,7 +24,7 @@ docker compose ps
 docker compose logs -f web
 ```
 
-init_env.py создаёт .env с FBSPB_DB_PASSWORD и DJANGO_SECRET_KEY только при отсутствии файла. Сохраните его вместе с локальной базой. Изменение пароля в .env после инициализации тома не меняет пароль в PostgreSQL.
+init_env.py добавляет в .env недостающие FBSPB_DB_PASSWORD, DJANGO_SECRET_KEY и MINIO_ROOT_PASSWORD. Существующие значения сохраняются. Сохраните его вместе с локальной базой. Изменение пароля в .env после инициализации тома не меняет пароль в PostgreSQL.
 
 Django ждёт готовности PostgreSQL 16, выполняет migrate и запускает сервер на http://127.0.0.1:8000/. Каталоги apps, config, templates и static подключены с компьютера. После изменения req.txt повторите сборку.
 
@@ -36,7 +36,26 @@ docker compose exec web python manage.py test
 docker compose exec web python manage.py createsuperuser
 ```
 
-Команда `docker compose down` останавливает проект и сохраняет том postgres_data. Флаг -v удаляет данные.
+Команда `docker compose down` останавливает проект и сохраняет тома postgres_data и minio_data. Флаг -v удаляет данные.
+
+### Хранилище медиа MinIO
+
+Для запуска хранилища отдельно от приложения выполните
+
+```sh
+python3 init_env.py
+docker compose build minio
+docker compose up -d minio minio-init
+docker compose ps -a
+```
+
+Если образ уже собран, достаточно команды `docker compose up -d --no-build minio minio-init`. Образ собирается из закреплённых версий исходников сервера и клиента mc. Оба сервиса используют один образ. После готовности сервера minio-init создаёт приватный бакет fbspb-media и завершается с кодом 0. Повторный запуск сохраняет содержимое бакета. Объекты хранятся в томе minio_data.
+
+- S3 API с компьютера доступен по http://127.0.0.1:9000, внутри сети Compose по http://minio:9000.
+- Консоль доступна по http://127.0.0.1:9001. Логин fbspb-admin, пароль из MINIO_ROOT_PASSWORD в .env.
+- Для проверки выполните `docker compose run --rm --no-deps minio-init ls storage/`.
+
+Подключение Django к S3 запланировано отдельно. Административные данные MinIO в web не передаются.
 
 ### Только PostgreSQL в Docker
 
@@ -80,4 +99,15 @@ python manage.py runserver
 - templates и static — общие шаблоны и статические ресурсы.
 - media и staticfiles — загруженные файлы и результат collectstatic. Исключены из Git.
 
-Предметные модели ещё не реализованы. Миграции пока создают только служебные таблицы Django. Исходную SQL-схему из соседней папки tournament-api вручную применять к этой базе не нужно.
+## Модели и база данных
+
+Миграции Django создают отдельную схему bowling для 13 предметных таблиц. Служебные таблицы Django остаются в public. Для подключения используется search_path=bowling,public. Не запускайте schema.sql в базе Django.
+
+- core содержит Year.
+- athletes содержит Athlete (таблица athlete, полное имя в поле name) и Rating.
+- tournaments содержит Tournament, Division, Member, Stage, StageResult, Game, PersonalResult и TeamRound.
+- news и documents содержат News и Document.
+
+Составные первичные ключи описаны через CompositePrimaryKey. Составные внешние ключи добавлены через RunSQL в миграциях athletes и tournaments. При изменении этих связей обновляйте также ограничения PostgreSQL. Поле roster_key вычисляется базой.
+
+В pdf_key, file_key и cover_key хранятся ключи объектов MinIO. Исходные имена документов и протоколов сохраняются отдельно. Загрузка файлов и выдача ссылок пока не реализованы. Функции и представления из api.sql не устанавливаются миграциями моделей.

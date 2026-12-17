@@ -73,6 +73,7 @@ DATABASES = {
         "PASSWORD": os.getenv("PGPASSWORD", ""),
         "HOST": os.getenv("PGHOST", "localhost"),
         "PORT": os.getenv("PGPORT", "5432"),
+        "OPTIONS": {"options": "-c search_path=bowling,public"},
     }
 }
 
