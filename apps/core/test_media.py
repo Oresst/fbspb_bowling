@@ -78,3 +78,31 @@ class MinioTests(TestCase):
         with self.assertRaises(ClientError) as error:
             default_storage.connection.meta.client.list_objects_v2(Bucket=default_storage.bucket_name)
         self.assertEqual(error.exception.response["ResponseMetadata"]["HTTPStatusCode"], 403)
+
+    def test_admin_upload(self):
+        from django.contrib.auth.models import User
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.urls import reverse
+
+        self.client.force_login(User.objects.create_superuser(username="upload-test"))
+        year = Year.objects.create(year=2026)
+        cases = [
+            (Tournament, "tournaments_tournament", "pdf_key", "pdf_filename", dict(
+                name="Кубок", venue="СПб", tournament_type="pins_total", state="draft",
+                starts_on="01.01.2026", ends_on="02.01.2026",
+            )),
+            (Document, "documents_document", "file_key", "filename", dict(title="Кубок", type="regulation")),
+        ]
+        for model, route, field, filename, data in cases:
+            with self.subTest(field=field):
+                data["year"] = year.pk
+                data[field] = SimpleUploadedFile("Кубок.pdf", b"%PDF-1.4\n%%EOF", "application/pdf")
+                response = self.client.post(reverse(f"admin:{route}_add"), data)
+                self.assertEqual(response.status_code, 302)
+                obj = model.objects.get()
+                media = getattr(obj, field)
+                self.addCleanup(default_storage.delete, media.name)
+                self.assertEqual(getattr(obj, filename), "Кубок.pdf")
+                self.assertTrue(default_storage.exists(media.name))
+                url = reverse(f"admin:{route}_change", args=[obj.pk])
+                self.assertContains(self.client.get(url), media.url)

@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% block extrastyle %}{{ block.super }}
+<style>
+#content, #content-main { min-width:0; box-sizing:border-box }
+#content h1, .breadcrumbs { overflow-wrap:anywhere }
+.results-nav {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.results-nav a {border:1px solid var(--hairline-color);padding:9px;border-radius:4px}
+.results-nav [aria-current] {background:var(--primary);color:var(--header-link-color)}
+.results-scroll {overflow:auto;max-width:100%;margin-bottom:16px}
+.results-scroll table {width:100%}
+.results-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px;padding:16px}
+.results-form label {display:block;margin-bottom:5px}
+.results-form input:not([type=checkbox]), .results-form select {width:100%;box-sizing:border-box;min-height:36px}
+.results-form div {min-width:0}
+.results-actions {display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+.results-actions .remove {background:var(--delete-button-bg);margin-left:auto}
+</style>
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Главная</a> ›
+<a href="{% url 'admin:tournaments_tournament_changelist' %}">Турниры</a> ›
+<a href="{% url 'admin:tournaments_tournament_change' event.pk %}">{{ event }}</a> › Результаты
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+<nav class="results-nav" aria-label="Разделы турнира">
+{% for url,label in tabs %}<a href="{{ url }}"{% if url == request.path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+{% if perms.tournaments.view_member %}<a href="{% url 'admin:tournaments_member_changelist' %}?tournament__id__exact={{ event.pk }}">Участники</a>{% endif %}
+{% if perms.tournaments.add_member %}<a href="{% url 'admin:tournaments_member_add' %}?tournament={{ event.pk }}">Добавить участника</a>{% endif %}
+</nav>
+{% if hint and can_save %}<p>{{ hint }}</p>
+{% elif can_save or can_delete or editing %}
+<form method="post">{% csrf_token %}
+<div class="module">
+<h2>{% if editing %}Запись{% else %}Новая запись{% endif %}</h2>
+{{ form.non_field_errors }}
+<fieldset class="results-form" {% if not can_save %}disabled{% endif %}>
+{% for field in form %}<div>{{ field.errors }}{{ field.label_tag }}{{ field }}{{ field.help_text }}</div>{% endfor %}
+</fieldset>
+</div>
+<div class="results-actions">
+{% if can_save %}<input type="submit" class="default" value="Сохранить">{% endif %}
+{% if editing %}<a href="{{ request.path }}">К списку</a>{% endif %}
+{% if can_delete %}<button class="button remove" formnovalidate name="action" value="delete" onclick="return confirm('Удалить эту запись?')">Удалить</button>{% endif %}
+</div>
+</form>
+{% endif %}
+<div class="results-scroll">
+<table><thead><tr><th>Запись</th>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+<tbody>{% for token,values in entries %}
+<tr><td><a href="?edit={{ token|urlencode }}">Открыть</a></td>{% for value in values %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="10">Записей пока нет.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
+Страница {{ page.number }} из {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее</a>{% endif %}
+</div>
+{% endblock %}

@@ -5,13 +5,15 @@ from apps.core.storage import MediaFileField
 
 
 class Document(models.Model):
-    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False)
-    type = models.TextField()
-    title = models.TextField()
-    file_key = MediaFileField(upload_to="documents/", original_name="filename")
-    filename = models.TextField(blank=True)
+    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False, verbose_name="Год")
+    type = models.TextField("Тип документа")
+    title = models.TextField("Заголовок")
+    file_key = MediaFileField("Файл", upload_to="documents/", original_name="filename")
+    filename = models.TextField("Имя файла", blank=True)
 
     class Meta:
+        verbose_name = "документ"
+        verbose_name_plural = "Документы"
         db_table = "document"
         indexes = [models.Index(fields=["year", "type"], name="document_year_type")]
         constraints = [

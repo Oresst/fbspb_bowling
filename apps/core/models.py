@@ -2,9 +2,11 @@ from django.db import models
 
 
 class Year(models.Model):
-    year = models.IntegerField(unique=True)
+    year = models.IntegerField("Год", unique=True)
 
     class Meta:
+        verbose_name = "год"
+        verbose_name_plural = "Годы"
         db_table = "years"
         ordering = ["-year"]
 

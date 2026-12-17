@@ -1,3 +1,93 @@
+from django import forms
 from django.contrib import admin
+from django.core.exceptions import ValidationError
+from django.urls import path, reverse
+from django.utils.html import format_html
 
-# Register your models here.
+from apps.core.admin import FederationAdmin
+from .models import Division, Member, Tournament
+from .results_admin import results_view
+
+
+class TournamentForm(forms.ModelForm):
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("starts_on"), data.get("ends_on")
+        if start and end and end < start:
+            self.add_error("ends_on", "Дата окончания раньше даты начала.")
+        year = data.get("year")
+        if self.instance.pk and year and year.pk != self.instance.year_id and self.instance.rating_set.exists():
+            self.add_error("year", "Сначала проверьте начисления рейтинга за этот турнир.")
+        return data
+
+
+@admin.register(Tournament)
+class TournamentAdmin(FederationAdmin):
+    form = TournamentForm
+    list_display = ("name", "starts_on", "ends_on", "tournament_type", "state", "results", "protocol")
+    search_fields = ("name", "venue")
+    list_filter = ("year", "state", "tournament_type")
+    ordering = ("-starts_on", "name")
+    readonly_fields = ("results", "pdf_filename")
+    fields = ("name", "year", "tournament_type", "starts_on", "ends_on",
+              "venue", "pdf_key", "pdf_filename", "state", "results")
+
+    def get_urls(self):
+        return [
+            path("<int:event_id>/results/<str:section>/",
+                 self.admin_site.admin_view(self.results_view), name="tournament_results"),
+        ] + super().get_urls()
+
+    def results_view(self, request, event_id, section):
+        return results_view(self, request, event_id, section)
+
+    @admin.display(description="Протокол")
+    def protocol(self, obj):
+        if obj.pdf_key:
+            return format_html('<a href="{}">PDF</a>', obj.pdf_key.url)
+
+    @admin.display(description="Результаты")
+    def results(self, obj):
+        if not obj.pk:
+            return "Сохраните турнир, чтобы добавить зачёты и результаты."
+        url = reverse("admin:tournament_results", args=[obj.pk, "division"])
+        return format_html('<a href="{}">Зачёты и результаты</a>', url)
+
+
+class MemberForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        event_id = self.data.get("tournament") if self.is_bound else self.initial.get("tournament")
+        if not self.is_bound and event_id and str(event_id).isdecimal():
+            options = Division.objects.filter(tournament_id=event_id).order_by("position")
+            self.fields["div"].help_text = " · ".join(f"{d.div} — {d.title}" for d in options)
+        if not self.fields["div"].help_text:
+            self.fields["div"].help_text = "Введите код из раздела «Зачёты» выбранного турнира."
+        self.fields["result_no"].help_text = "Для личного участия без команды оставьте номер и позицию пустыми."
+
+
+    def clean(self):
+        data = super().clean()
+        event, code = data.get("tournament"), data.get("div")
+        if event and code:
+            division = Division.objects.filter(tournament=event, div=code).first()
+            if not division:
+                self.add_error("div", "В этом турнире нет такого зачёта.")
+            elif data.get("slot") and data["slot"] > division.team_size:
+                self.add_error("slot", "Позиция превышает размер команды.")
+        if self.instance.pk and {"tournament", "div", "result_no"} & set(self.changed_data):
+            if self.instance.games.exists() or self.instance.personal_results.exists():
+                raise ValidationError("У участника уже есть результаты. Сначала проверьте их.")
+        return data
+
+
+@admin.register(Member)
+class MemberAdmin(FederationAdmin):
+    form = MemberForm
+    list_display = ("sportsman", "tournament", "div", "team_name", "result_no", "slot", "grade")
+    list_filter = ("tournament__year", "div")
+    search_fields = ("sportsman__name", "team_name", "tournament__name")
+    list_select_related = ("tournament", "sportsman")
+    autocomplete_fields = ("sportsman", "tournament")
+    fields = ("tournament", "div", "sportsman", "grade", "result_no", "slot", "team_name")
+    ordering = ("-tournament__starts_on", "div", "result_no", "slot")

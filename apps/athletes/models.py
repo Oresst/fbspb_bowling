@@ -9,12 +9,14 @@ class Athlete(models.Model):
         MALE = "male", "Мужской"
         FEMALE = "female", "Женский"
 
-    name = models.TextField()
-    gender = models.TextField(choices=Gender)
-    grade = models.TextField(null=True, blank=True)
-    photo_key = MediaFileField(upload_to="athletes/", null=True, blank=True)
+    name = models.TextField("Фамилия и имя")
+    gender = models.TextField("Пол", choices=Gender)
+    grade = models.TextField("Разряд", null=True, blank=True)
+    photo_key = MediaFileField("Фотография", upload_to="athletes/", null=True, blank=True)
 
     class Meta:
+        verbose_name = "спортсмен"
+        verbose_name_plural = "Спортсмены"
         db_table = "athlete"
         constraints = [
             models.CheckConstraint(condition=Q(gender__in=["male", "female"]), name="athlete_gender"),
@@ -25,14 +27,19 @@ class Athlete(models.Model):
 
 
 class Rating(models.Model):
-    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False)
-    tournament = models.ForeignKey("tournaments.Tournament", models.PROTECT, db_constraint=False)
-    sportsman = models.ForeignKey(Athlete, models.PROTECT, related_name="ratings")
-    points = models.DecimalField(max_digits=10, decimal_places=2)
+    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False, verbose_name="Год")
+    tournament = models.ForeignKey("tournaments.Tournament", models.PROTECT, db_constraint=False, verbose_name="Турнир")
+    sportsman = models.ForeignKey(Athlete, models.PROTECT, related_name="ratings", verbose_name="Спортсмен")
+    points = models.DecimalField("Очки", max_digits=10, decimal_places=2)
 
     class Meta:
+        verbose_name = "начисление рейтинга"
+        verbose_name_plural = "Рейтинг"
         db_table = "rating"
         indexes = [models.Index(fields=["year", "sportsman"], name="rating_year")]
         constraints = [
             models.UniqueConstraint(fields=["tournament", "sportsman"], name="rating_per_athlete"),
         ]
+
+    def __str__(self):
+        return f"{self.sportsman} · {self.tournament} · {self.points}"

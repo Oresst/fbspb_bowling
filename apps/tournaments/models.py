@@ -25,19 +25,21 @@ class State(models.TextChoices):
 
 
 class Tournament(models.Model):
-    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False)
-    name = models.TextField()
-    tournament_type = models.TextField(choices=TournamentType)
-    starts_on = models.DateField()
-    ends_on = models.DateField()
-    venue = models.TextField()
-    pdf_key = MediaFileField(
+    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False, verbose_name="Год")
+    name = models.TextField("Название")
+    tournament_type = models.TextField("Формат", choices=TournamentType)
+    starts_on = models.DateField("Начало")
+    ends_on = models.DateField("Окончание")
+    venue = models.TextField("Место проведения")
+    pdf_key = MediaFileField("Протокол PDF",
         upload_to="tournaments/", original_name="pdf_filename", null=True, blank=True,
     )
-    pdf_filename = models.TextField(null=True, blank=True)
-    state = models.TextField(choices=State, default=State.DRAFT, db_default="draft")
+    pdf_filename = models.TextField("Имя протокола", null=True, blank=True)
+    state = models.TextField("Статус", choices=State, default=State.DRAFT, db_default="draft")
 
     class Meta:
+        verbose_name = "турнир"
+        verbose_name_plural = "Турниры"
         db_table = "tournament"
         indexes = [
             models.Index(fields=["starts_on", "ends_on"], name="tournament_calendar"),
@@ -68,13 +70,15 @@ class Tournament(models.Model):
 
 class Division(models.Model):
     pk = models.CompositePrimaryKey("tournament_id", "div")
-    tournament = models.ForeignKey(Tournament, models.PROTECT, related_name="divisions", db_index=False)
-    div = models.TextField()
-    title = models.TextField()
-    team_size = models.SmallIntegerField()
-    position = models.IntegerField()
+    tournament = models.ForeignKey(Tournament, models.PROTECT, related_name="divisions", db_index=False, verbose_name="Турнир")
+    div = models.TextField("Код зачёта")
+    title = models.TextField("Название")
+    team_size = models.SmallIntegerField("Размер команды")
+    position = models.IntegerField("Порядок")
 
     class Meta:
+        verbose_name = "зачёт"
+        verbose_name_plural = "Зачёты"
         db_table = "division"
         constraints = [
             models.UniqueConstraint(fields=["tournament", "position"], name="division_position"),
@@ -87,28 +91,33 @@ class Division(models.Model):
 
 class DivisionEntry(models.Model):
     # The composite foreign keys are enforced by the PostgreSQL migration.
-    tournament = models.ForeignKey(Tournament, models.PROTECT, db_constraint=False, db_index=False)
-    div = models.TextField()
+    tournament = models.ForeignKey(Tournament, models.PROTECT, db_constraint=False, db_index=False, verbose_name="Турнир")
+    div = models.TextField("Код зачёта")
 
     class Meta:
         abstract = True
 
 
 class Member(DivisionEntry):
-    sportsman = models.ForeignKey("athletes.Athlete", models.PROTECT, related_name="memberships", db_index=False)
-    grade = models.TextField(null=True, blank=True)
-    result_no = models.IntegerField(null=True, blank=True)
-    team_name = models.TextField(null=True, blank=True)
-    slot = models.SmallIntegerField(null=True, blank=True)
+    sportsman = models.ForeignKey("athletes.Athlete", models.PROTECT, related_name="memberships", db_index=False, verbose_name="Спортсмен")
+    grade = models.TextField("Разряд", null=True, blank=True)
+    result_no = models.IntegerField("№ результата", null=True, blank=True)
+    team_name = models.TextField("Команда", null=True, blank=True)
+    slot = models.SmallIntegerField("Позиция в команде", null=True, blank=True)
     roster_key = models.GeneratedField(
         expression=Coalesce("result_no", 0), output_field=models.IntegerField(), db_persist=True,
     )
+
+    def __str__(self):
+        return f"{self.sportsman} · {self.div}"
 
     @property
     def personal_only(self):
         return self.result_no is None
 
     class Meta:
+        verbose_name = "участник"
+        verbose_name_plural = "Участники"
         db_table = "member"
         indexes = [models.Index(fields=["sportsman", "tournament"], name="member_profile")]
         constraints = [
@@ -126,11 +135,13 @@ class Member(DivisionEntry):
 
 class Stage(DivisionEntry):
     pk = models.CompositePrimaryKey("tournament_id", "div", "code")
-    code = models.TextField()
-    title = models.TextField()
-    position = models.IntegerField()
+    code = models.TextField("Код этапа")
+    title = models.TextField("Название")
+    position = models.IntegerField("Порядок")
 
     class Meta:
+        verbose_name = "этап"
+        verbose_name_plural = "Этапы"
         db_table = "stage"
         constraints = [
             models.UniqueConstraint(fields=["tournament", "div", "position"], name="stage_position"),
@@ -141,7 +152,7 @@ class Stage(DivisionEntry):
 
 
 class StageEntry(DivisionEntry):
-    stage_code = models.TextField()
+    stage_code = models.TextField("Этап")
 
     class Meta:
         abstract = True
@@ -171,24 +182,26 @@ class Status(models.TextChoices):
 
 class StageResult(StageEntry):
     pk = models.CompositePrimaryKey("tournament_id", "div", "stage_code", "result_no")
-    result_no = models.IntegerField()
-    source_page = models.IntegerField(null=True, blank=True)
-    final_place = models.IntegerField(null=True, blank=True)
-    award_points = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    official_average = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
-    match_no = models.IntegerField(null=True, blank=True)
-    match_kind = models.TextField(choices=MatchKind, null=True, blank=True)
-    side = models.SmallIntegerField(null=True, blank=True)
-    stage_place = models.IntegerField(null=True, blank=True)
-    outcome = models.TextField(choices=Outcome, null=True, blank=True)
-    status = models.TextField(choices=Status, default=Status.PLAYED, db_default="played")
-    carry_pins = models.PositiveIntegerField(default=0, db_default=0)
-    official_total = models.PositiveIntegerField(null=True, blank=True)
-    next_stage = models.TextField(null=True, blank=True)
-    series_score = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
-    roll_off = models.TextField(null=True, blank=True)
+    result_no = models.IntegerField("№ результата")
+    source_page = models.IntegerField("Страница протокола", null=True, blank=True)
+    final_place = models.IntegerField("Итоговое место", null=True, blank=True)
+    award_points = models.DecimalField("Баллы этапа", max_digits=10, decimal_places=2, null=True, blank=True)
+    official_average = models.DecimalField("Среднее по протоколу", max_digits=6, decimal_places=2, null=True, blank=True)
+    match_no = models.IntegerField("№ матча", null=True, blank=True)
+    match_kind = models.TextField("Тип матча", choices=MatchKind, null=True, blank=True)
+    side = models.SmallIntegerField("Сторона", null=True, blank=True)
+    stage_place = models.IntegerField("Место на этапе", null=True, blank=True)
+    outcome = models.TextField("Исход", choices=Outcome, null=True, blank=True)
+    status = models.TextField("Статус", choices=Status, default=Status.PLAYED, db_default="played")
+    carry_pins = models.PositiveIntegerField("Перенос кеглей", default=0, db_default=0)
+    official_total = models.PositiveIntegerField("Сумма по протоколу", null=True, blank=True)
+    next_stage = models.TextField("Следующий этап", null=True, blank=True)
+    series_score = models.DecimalField("Счёт серии", max_digits=6, decimal_places=2, null=True, blank=True)
+    roll_off = models.TextField("Ролл-офф", null=True, blank=True)
 
     class Meta:
+        verbose_name = "результат этапа"
+        verbose_name_plural = "Результаты этапов"
         db_table = "stage_result"
         constraints = [
             models.UniqueConstraint(fields=["tournament", "div", "stage_code", "match_no", "side"], name="match_side"),
@@ -211,17 +224,19 @@ class StageResult(StageEntry):
 
 class Game(StageEntry):
     pk = models.CompositePrimaryKey("member_id", "stage_code", "game_no")
-    member = models.ForeignKey(Member, models.PROTECT, related_name="games", db_constraint=False, db_index=False)
-    result_no = models.IntegerField(null=True, blank=True)
+    member = models.ForeignKey(Member, models.PROTECT, related_name="games", db_constraint=False, db_index=False, verbose_name="Участник")
+    result_no = models.IntegerField("№ результата", null=True, blank=True)
     roster_key = models.GeneratedField(
         expression=Coalesce("result_no", 0), output_field=models.IntegerField(), db_persist=True,
     )
-    block_no = models.SmallIntegerField(default=1, db_default=1)
-    game_no = models.SmallIntegerField()
-    pins = models.SmallIntegerField()
-    bonus = models.IntegerField(default=0, db_default=0)
+    block_no = models.SmallIntegerField("Блок", default=1, db_default=1)
+    game_no = models.SmallIntegerField("№ партии")
+    pins = models.SmallIntegerField("Кегли")
+    bonus = models.IntegerField("Бонус", default=0, db_default=0)
 
     class Meta:
+        verbose_name = "партия"
+        verbose_name_plural = "Партии"
         db_table = "game"
         indexes = [models.Index(fields=["tournament", "div", "stage_code", "result_no"], name="games_by_stage")]
         constraints = [
@@ -232,12 +247,14 @@ class Game(StageEntry):
 
 class PersonalResult(StageEntry):
     pk = models.CompositePrimaryKey("member_id", "stage_code")
-    member = models.ForeignKey(Member, models.PROTECT, related_name="personal_results", db_constraint=False, db_index=False)
-    place = models.IntegerField(null=True, blank=True)
-    official_total = models.PositiveIntegerField(null=True, blank=True)
-    source_page = models.IntegerField(null=True, blank=True)
+    member = models.ForeignKey(Member, models.PROTECT, related_name="personal_results", db_constraint=False, db_index=False, verbose_name="Участник")
+    place = models.IntegerField("Место", null=True, blank=True)
+    official_total = models.PositiveIntegerField("Сумма по протоколу", null=True, blank=True)
+    source_page = models.IntegerField("Страница протокола", null=True, blank=True)
 
     class Meta:
+        verbose_name = "личный результат"
+        verbose_name_plural = "Личные результаты"
         db_table = "personal_result"
         constraints = [
             models.CheckConstraint(condition=Q(place__gt=0, source_page__gt=0), name="personal_numbers"),
@@ -246,14 +263,16 @@ class PersonalResult(StageEntry):
 
 class TeamRound(StageEntry):
     pk = models.CompositePrimaryKey("tournament_id", "div", "stage_code", "result_no", "round_no")
-    result_no = models.IntegerField()
-    round_no = models.SmallIntegerField()
-    pins_1 = models.SmallIntegerField()
-    pins_2 = models.SmallIntegerField()
-    points = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
-    is_bye = models.BooleanField(default=False, db_default=False)
+    result_no = models.IntegerField("№ результата")
+    round_no = models.SmallIntegerField("№ тура")
+    pins_1 = models.SmallIntegerField("Первая партия")
+    pins_2 = models.SmallIntegerField("Вторая партия")
+    points = models.DecimalField("Очки", max_digits=6, decimal_places=2, null=True, blank=True)
+    is_bye = models.BooleanField("Без соперника", default=False, db_default=False)
 
     class Meta:
+        verbose_name = "командный тур"
+        verbose_name_plural = "Командные туры"
         db_table = "team_round"
         constraints = [
             models.CheckConstraint(condition=Q(round_no__gt=0, pins_1__range=(0, 300),
