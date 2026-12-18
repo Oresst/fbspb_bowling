@@ -50,6 +50,7 @@ class StatisticsTests(TestCase):
         data = self.statistics(year=2026)
         self.assertEqual(data["female"], [])
         self.assertEqual(data["male"], [dict(
+            athlete_id=athlete.pk, profile_url=f"/profile/db/{athlete.pk}/?year=2026",
             place=1, name="Игрок", grade=None, games=5, worst=100, best=300, total=1000, average=200,
         )])
         self.assertEqual(self.statistics(year=2025)["male"][0]["total"], 180)
@@ -61,3 +62,17 @@ class StatisticsTests(TestCase):
         data = self.statistics()
         self.assertEqual([(row["place"], row["average"]) for row in data["male"]], [(1, 240), (2, 190)])
         self.assertEqual(data["female"][0]["place"], 1)
+
+    def test_profile_ignores_zero_tournaments_but_counts_individual_zero_games(self):
+        athlete = Athlete.objects.create(name="Игрок", gender="male")
+        self.add_games(athlete, TournamentType.PINS_TOTAL, [[0, 0]])
+        self.add_games(athlete, TournamentType.FINAL_B, [[0, 300], [150]])
+        self.add_games(athlete, TournamentType.MASTERS, [[225]], year=2025)
+        player = self.statistics(year=2026)["male"][0]
+        self.assertEqual(player["games"], 3)
+        response = self.client.get(player["profile_url"])
+        self.assertEqual(response.context["seasons"], [2026, 2025])
+        self.assertEqual(response.context["stats"]["average"], 150)
+        self.assertEqual(len(response.context["results"]), 1)
+        self.assertEqual(response.context["results"][0]["scores"], [0, 300, 150])
+        self.assertContains(response, 'class="perfect"')

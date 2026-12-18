@@ -71,7 +71,7 @@ function toggleDetails(button, row, player) {
     row.after(details);
 }
 
-// Ссылки на старые профили доступны только в архиве.
+// Ссылка на профиль сохраняет сезон таблицы.
 function addPlayer(player) {
     const row = body.insertRow();
     row.dataset.place = player.place;

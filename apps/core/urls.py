@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.athletes.views import RatingView, StatisticView
+from apps.athletes.views import ProfileView, RatingView, StatisticView
 from apps.tournaments.views import ResultsView
 from .views import CalendarView, ContactsView, HomeView, LeadershipView
 
@@ -11,6 +11,8 @@ urlpatterns = [
     path("results/", ResultsView.as_view(), name="results"),
     path("rating/", RatingView.as_view(), name="rating"),
     path("statistic/", StatisticView.as_view(), name="statistic"),
+    path("profile/<int:pk>/", ProfileView.as_view(archived=True), name="profile"),
+    path("profile/db/<int:pk>/", ProfileView.as_view(), name="athlete_profile"),
     path("contacts/", ContactsView.as_view(), name="contacts"),
     path("leadership/", LeadershipView.as_view(), name="leadership"),
 ]

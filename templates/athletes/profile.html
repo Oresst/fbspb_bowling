@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ display_name }} · Сезон {{ year }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block content %}
+    <div class="hero">
+        <div class="wrap">
+            <div class="crumb">
+                <a href="{% url 'core:home' %}">Главная</a>　/　
+                <a href="{% url 'core:statistic' %}?year={{ year }}">Статистика</a>　/　Профиль
+            </div>
+            <div class="identity">
+                <div class="avatar" aria-hidden="true">{{ initials }}</div>
+                <div>
+                    <h1>{{ display_name }}</h1>
+                    {% if stats.grade %}
+                        <div class="titleline"><b>{{ stats.grade }}</b> {{ grade_title }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="wrap content">
+        <div class="filters">
+            <h2>Статистика сезона</h2>
+            <form class="year" method="get">
+                <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                <select name="year" aria-label="Сезон">
+                    {% for season in seasons %}
+                        <option value="{{ season }}"{% if season == year %} selected{% endif %}>Сезон {{ season }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        {% if stats.games %}
+            <div class="numbers">
+                <article><span>Средний результат</span><b>{{ stats.average|floatformat:2 }}</b></article>
+                <article{% if stats.best == 300 %} class="perfect"{% endif %}>
+                    <span>Лучшая игра</span><b>{{ stats.best }}</b>
+                    <svg><use href="{% static 'images/icons.svg' %}#cup" /></svg>
+                </article>
+                <article><span>Худшая игра</span><b>{{ stats.worst }}</b></article>
+                <article><span>Сыграно игр</span><b>{{ stats.games }}</b></article>
+                <article><span>Сумма кеглей</span><b>{{ stats.total|floatformat:"0g" }}</b></article>
+            </div>
+        {% endif %}
+        {% if results %}
+            <div class="plot">
+                <div class="plothead">
+                    {% if points_only %}
+                        <h3>Рейтинговые очки по турнирам</h3>
+                    {% else %}
+                        <h3>Средний результат по турнирам</h3>
+                        <div class="legend">Среднее за сезон <b>{{ stats.average|floatformat:2 }}</b></div>
+                    {% endif %}
+                </div>
+                <div class="chart">
+                    <svg id="graph" viewBox="0 0 1000 145" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                                <stop stop-color="#116bff" stop-opacity=".21"/>
+                                <stop offset="1" stop-color="#116bff" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div id="points">
+                        {% for event in results reversed %}
+                            <button class="point" data-index="{{ forloop.counter }}" aria-controls="event-{{ forloop.revcounter }}">
+                                <span>{{ event.label }}</span>
+                                <em>{% if points_only %}{{ event.points|floatformat:"-2" }}{% else %}{{ event.average|floatformat:2 }}{% endif %}</em>
+                                <i></i>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="focus" aria-live="polite">
+                    <strong></strong>
+                    <span></span>
+                    <button>К турниру ↓</button>
+                </div>
+            </div>
+            <div class="heading">
+                <h2>Результаты турниров</h2>
+            </div>
+            <div class="performances">
+                {% if points_only %}
+                    <div class="row header points"><span>Турнир</span><span>Очки</span></div>
+                    {% for event in results %}
+                        <div class="row points" id="event-{{ forloop.counter }}">
+                            <span>{{ event.name }}</span><b>{{ event.points|floatformat:"-2" }}</b>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="row header">
+                        <span>Турнир</span><span>Место</span><span>Игры</span><span>Средний</span><span>Сумма</span>
+                    </div>
+                    {% for event in results %}
+                        <button class="row" id="event-{{ forloop.counter }}" aria-controls="games-{{ forloop.counter }}" aria-expanded="false">
+                            <span>{{ event.name }}</span>
+                            <span><small>Место</small>{{ event.place|default:"—" }}</span>
+                            <span><small>Игры</small>{{ event.games }}</span>
+                            <span><small>Средний</small>{{ event.average|floatformat:2 }}</span>
+                            <span><small>Сумма</small>{{ event.total|floatformat:"0g" }}</span>
+                            <i>+</i>
+                        </button>
+                        <div class="games" id="games-{{ forloop.counter }}" hidden>
+                            <div class="gameheader">
+                                <b>Результаты по играм</b>
+                                <span>Лучшая игра — {{ event.best }}</span>
+                            </div>
+                            <div class="values">
+                                {% for score in event.scores %}
+                                    <span{% if score == 300 %} class="perfect"{% elif score == event.best %} class="best"{% endif %}>
+                                        {{ forloop.counter }} игра<b>{{ score }}</b>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% else %}
+            <p>В этом сезоне нет результатов турниров.</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/profile.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}
