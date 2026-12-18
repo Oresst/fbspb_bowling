@@ -43,8 +43,8 @@ def database_profile(pk, requested):
     if not games.exists():
         scores = ratings.filter(year__year=year, points__gt=0).order_by("-tournament__starts_on")
         results = [
-            {"name": name, "points": float(points)}
-            for name, points in scores.values_list("tournament__name", "points")
+            {"name": name, "short_name": short_name, "points": float(points)}
+            for name, short_name, points in scores.values_list("tournament__name", "tournament__short_name", "points")
         ]
         return year, seasons, stats, results, True
 
@@ -68,7 +68,10 @@ def database_profile(pk, requested):
             place = places.get((tournament.pk, game.div, game.stage_code), place)
         last = entries[-1]
         place = final_places.get((tournament.pk, last.div, last.result_no), place)
-        results.append({"name": tournament.name, "place": place, "games": [g.pins for g in entries]})
+        results.append({
+            "name": tournament.name, "short_name": tournament.short_name,
+            "place": place, "games": [g.pins for g in entries],
+        })
     return year, seasons, stats, results, False
 
 
@@ -110,7 +113,7 @@ def get_profile(pk, requested):
             stats.update(summarize(games))
     display = stats["name"].split()
     for index, row in enumerate(reversed(results), 1):
-        row["label"] = short_label(row["name"], index)
+        row["label"] = row["short_name"] or short_label(row["name"], index)
     return {
         "year": year, "seasons": seasons, "stats": stats, "results": results,
         "points_only": points_only, "grade_title": GRADES.get(stats["grade"], ""),

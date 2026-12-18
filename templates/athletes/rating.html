@@ -38,13 +38,13 @@
         </div>
 
         <div class="standings">
-            <div class="leaders" aria-label="Лидеры по рейтингу с вычетом"></div>
+            <div class="leaders" aria-label="{% if has_deductions %}Лидеры по рейтингу с вычетом{% else %}Лидеры по общему рейтингу{% endif %}"></div>
             <template id="leader-card">
                 <article>
                     <b class="medal"></b>
                     <div>
                         <h3></h3>
-                        <p class="points"><strong class="score"></strong> <span>с вычетом</span></p>
+                        <p class="points"><strong class="score"></strong> <span>{% if has_deductions %}с вычетом{% else %}общий рейтинг{% endif %}</span></p>
                     </div>
                 </article>
             </template>
@@ -65,14 +65,20 @@
                             <th scope="col" class="position">№</th>
                             <th scope="col" class="name">Спортсмен</th>
                             {% for event in events %}
-                                <th scope="col" class="round" title="{{ event }}"><span>{{ event }}</span></th>
+                                <th scope="col" class="round" title="{{ event.name }}"><span>{{ event.label }}</span></th>
                             {% endfor %}
                             <th scope="col" class="total" aria-sort="descending">
-                                <button type="button" value="total">Сумма</button>
+                                {% if has_deductions %}
+                                    <button type="button" value="total">Сумма</button>
+                                {% else %}
+                                    Общий рейтинг
+                                {% endif %}
                             </th>
-                            <th scope="col" class="adjusted">
-                                <button type="button" value="adjusted">Рейтинг<br />с вычетом</button>
-                            </th>
+                            {% if has_deductions %}
+                                <th scope="col" class="adjusted">
+                                    <button type="button" value="adjusted">Рейтинг<br />с вычетом</button>
+                                </th>
+                            {% endif %}
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -85,7 +91,9 @@
                             <a class="profile" hidden>Профиль спортсмена ↗</a>
                         </th>
                         <td class="total"></td>
-                        <td class="adjusted"></td>
+                        {% if has_deductions %}
+                            <td class="adjusted"></td>
+                        {% endif %}
                     </tr>
                 </template>
                 <div class="no" hidden>

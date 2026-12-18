@@ -32,7 +32,14 @@ class ScoreTests(SimpleTestCase):
 
     def test_short_season(self):
         for scores in ([], [10], [10, 12]):
-            self.assertEqual(calculate_row("В", scores)["adjusted"], 0)
+            row = calculate_row("В", scores)
+            self.assertEqual(row["adjusted"], sum(scores))
+            self.assertFalse(any(excluded for _, excluded in row["scores"]))
+
+    def test_deductions_start_at_three_events(self):
+        row = calculate_row("Г", [10, 0, 12])
+        self.assertEqual(row["adjusted"], 12)
+        self.assertEqual(row["scores"], [(10, True), (0, True), (12, False)])
 
 
 class RatingPageTests(TestCase):
@@ -49,6 +56,45 @@ class RatingPageTests(TestCase):
         self.assertContains(response, "Рейтинговых начислений пока нет")
         self.assertContains(response, 'aria-current="page"')
 
+    def test_short_season_shows_only_total_on_both_pages(self):
+        year = Year.objects.create(year=2026)
+        athlete = Athlete.objects.create(name="Игрок", gender="male")
+        for day in (1, 2, 3):
+            event = Tournament.objects.create(
+                year=year, name=f"Этап {day}", tournament_type=TournamentType.PINS_TOTAL,
+                starts_on=date(2026, 1, day), ends_on=date(2026, 1, day), venue="СПб",
+            )
+            Rating.objects.create(year=year, tournament=event, sportsman=athlete, points=10)
+            response = self.client.get(reverse("core:rating"))
+            home = self.client.get(reverse("core:home"))
+            leader = home.context["rating_groups"][0][1][0]
+            if day < 3:
+                self.assertContains(response, "Общий рейтинг")
+                self.assertNotContains(response, 'class="adjusted"')
+                self.assertNotContains(response, "с вычетом")
+                self.assertEqual(leader["adjusted"], day * 10)
+            else:
+                self.assertContains(response, 'class="adjusted"', count=2)
+                self.assertContains(response, "с вычетом")
+                self.assertEqual(leader["adjusted"], 10)
+
+    def test_short_name_in_standings_and_profile_chart(self):
+        year = Year.objects.create(year=2026)
+        athlete = Athlete.objects.create(name="Игрок", gender="male")
+        event = Tournament.objects.create(
+            year=year, name="Пулковский Меридиан — 10-й этап", short_name="ПМ-10",
+            tournament_type=TournamentType.ROUND_ROBIN, venue="СПб",
+            starts_on=date(2026, 11, 30), ends_on=date(2026, 12, 1),
+        )
+        Rating.objects.create(year=year, tournament=event, sportsman=athlete, points=20)
+        response = self.client.get(reverse("core:rating"))
+        self.assertContains(response, f'title="{event.name}"><span>ПМ-10</span>')
+        season = json.loads(response.context["rating_data"])
+        self.assertEqual(season["events"], [{"name": event.name, "label": "ПМ-10"}])
+        profile = self.client.get(season["male"][0]["profile_url"])
+        self.assertEqual(profile.context["results"][0]["label"], "ПМ-10")
+        self.assertContains(profile, event.name)
+
     def test_only_selected_season_is_embedded(self):
         athlete = Athlete.objects.create(name="Игрок", gender="female")
         for number in (2025, 2026):
@@ -63,7 +109,7 @@ class RatingPageTests(TestCase):
         self.assertEqual(response.context["seasons"], [2026, 2025])
         self.assertContains(response, '<option value="2025" selected>')
         season = json.loads(response.context["rating_data"])
-        self.assertEqual(season["events"], ["Кубок 2025"])
+        self.assertEqual(season["events"], [{"name": "Кубок 2025", "label": "Кубок 2025"}])
         self.assertEqual(season["female"][0]["name"], "Игрок")
         for invalid in ("unknown", "1999"):
             self.assertEqual(self.client.get(url, {"year": invalid}).context["year"], 2026)

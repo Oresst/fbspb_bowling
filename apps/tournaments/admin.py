@@ -72,12 +72,12 @@ class TournamentForm(forms.ModelForm):
 @admin.register(Tournament)
 class TournamentAdmin(FederationAdmin):
     form = TournamentForm
-    list_display = ("name", "id", "starts_on", "ends_on", "tournament_type", "results", "protocol")
-    search_fields = ("name", "venue")
+    list_display = ("name", "short_name", "id", "starts_on", "ends_on", "tournament_type", "results", "protocol")
+    search_fields = ("name", "short_name", "venue")
     list_filter = ("year", "tournament_type")
     ordering = ("-starts_on", "name")
     readonly_fields = ("results", "pdf_filename", "import_info")
-    fields = ("name", "year", "tournament_type", "starts_on", "ends_on",
+    fields = ("name", "short_name", "year", "tournament_type", "starts_on", "ends_on",
               "venue", "pdf_key", "pdf_filename", "import_info", "results")
 
     @admin.display(description="Для загрузки через API")

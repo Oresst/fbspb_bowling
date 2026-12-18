@@ -1,11 +1,12 @@
 from django.core.paginator import Paginator
-from django.db.models import TextField, Value
+from django.db.models import F, TextField, Value
 from django.db.models.functions import Cast, Concat, Lower, Replace, TruncDate
 from django.views.generic import DetailView, TemplateView
 
 from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
 from .masters import database_matches, match_panels
+from .models import News
 from .round_robin import round_robin_context
 
 
@@ -74,6 +75,17 @@ class NewsDetailView(DetailView):
 
     def get_queryset(self):
         return published_news().select_related("tournament__year")
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        if self.request.method == "GET":
+            response.add_post_render_callback(self.count_view)
+        return response
+
+    def count_view(self, response):
+        """Засчитываем открытие после успешного рендеринга страницы новости."""
+        if response.status_code == 200:
+            News.objects.filter(pk=self.object.pk).update(views_count=F("views_count") + 1)
 
     def get_template_names(self):
         tournament = self.object.tournament

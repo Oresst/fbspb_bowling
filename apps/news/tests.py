@@ -33,7 +33,20 @@ class NewsTests(TestCase):
             article = News.objects.create(title="Скрытая публикация", published_at=date)
             url = reverse("core:news_detail", args=[article.pk])
             self.assertEqual(self.client.get(url).status_code, 404)
+            article.refresh_from_db()
+            self.assertEqual(article.views_count, 0)
         self.assertContains(self.client.get(self.url), "1–6 из 107")
+
+    def test_only_detail_get_increments_views(self):
+        article = News.objects.create(title="Статья", published_at=timezone.now(), views_count=42)
+        url = reverse("core:news_detail", args=[article.pk])
+        self.assertEqual(self.client.head(url).status_code, 200)
+        self.assertEqual(self.client.get(self.url).context["cards"][0]["views"], 42)
+        for expected in (43, 44):
+            self.assertEqual(self.client.get(url).status_code, 200)
+            article.refresh_from_db()
+            self.assertEqual(article.views_count, expected)
+            self.assertEqual(self.client.get(self.url).context["cards"][0]["views"], expected)
 
     def test_published_articles_replace_archive_before_filtering(self):
         now = timezone.now()

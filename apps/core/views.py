@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.dates import MONTHS
 from django.views.generic import TemplateView
 
-from apps.athletes.standings import get_standings
+from apps.athletes.standings import get_standings, has_deductions
 from apps.documents.models import Document, DocumentType
 from apps.news.catalog import archive, archive_card, database_card, published_news
 from apps.tournaments.models import Calendar
@@ -55,6 +55,7 @@ class HomeView(CalendarContextMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         _, _, standings = get_standings(None)
+        context["has_deductions"] = has_deductions(standings["events"])
         context["rating_groups"] = [
             (title, sorted(standings[gender], key=itemgetter("rating_rank"))[:8])
             for gender, title in (("male", "Мужчины"), ("female", "Женщины"))

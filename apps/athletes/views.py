@@ -4,7 +4,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.views.generic import TemplateView
 
 from .profiles import get_profile
-from .standings import get_standings
+from .standings import get_standings, has_deductions
 from .statistics import get_statistics
 
 
@@ -16,6 +16,7 @@ class RatingView(TemplateView):
         year, seasons, standings = get_standings(self.request.GET.get("year"))
         context["year"] = year
         context["seasons"] = seasons
+        context["has_deductions"] = has_deductions(standings["events"])
         context["events"] = standings["events"]
         context["rating_data"] = json.dumps(
             standings, cls=DjangoJSONEncoder, ensure_ascii=False, separators=(",", ":"),

@@ -123,7 +123,7 @@
                                 <th>Место</th>
                                 <th>Разряд</th>
                                 <th>Спортсмен</th>
-                                <th title="Рейтинг с вычетом">Очки</th>
+                                <th title="{% if has_deductions %}Рейтинг с вычетом{% else %}Общий рейтинг{% endif %}">Очки</th>
                             </tr>
                         </thead>
                         <tbody>

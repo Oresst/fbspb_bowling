@@ -298,6 +298,10 @@ select {
     background: #f2f6fb;
 }
 
+.board .total:last-child {
+    width: clamp(82px, 12%, 150px);
+}
+
 .board .adjusted {
     width: 8%;
     background: #ebf3ff;

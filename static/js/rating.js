@@ -43,7 +43,9 @@ function toggleDetails(button) {
     for (let index = 0; index < scores.length; index++) {
         const item = document.createElement('div');
         const label = document.createElement('span');
-        label.textContent = ratings.events[index];
+        const tournament = ratings.events[index];
+        label.textContent = tournament.label;
+        label.title = tournament.name;
         const score = scores[index].cloneNode(true);
         if (score.classList.contains('excluded')) {
             item.classList.add('removed');
@@ -56,7 +58,7 @@ function toggleDetails(button) {
     row.after(details);
 }
 
-// Показываем тройку по рейтингу с вычетом независимо от сортировки таблицы.
+// Показываем тройку лидеров независимо от сортировки таблицы.
 function drawLeaders(rows) {
     leaders.replaceChildren();
     for (const row of rows.slice(0, 3)) {
@@ -98,7 +100,10 @@ function addParticipant(athlete, rank) {
         total.before(cell);
     }
     total.textContent = numberFormat.format(athlete.total);
-    row.querySelector('.adjusted').textContent = numberFormat.format(athlete.adjusted);
+    const adjusted = row.querySelector('.adjusted');
+    if (adjusted) {
+        adjusted.textContent = numberFormat.format(athlete.adjusted);
+    }
     tableBody.append(row);
 }
 

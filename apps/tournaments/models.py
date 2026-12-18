@@ -62,6 +62,8 @@ class Calendar(models.Model):
 class Tournament(models.Model):
     year = models.ForeignKey("core.Year", models.PROTECT, db_index=False, verbose_name="Год")
     name = models.TextField("Название")
+    short_name = models.CharField("Короткое название", max_length=32, blank=True, default="", db_default="",
+                                  help_text="Для таблицы рейтинга и графиков, например ПМ-10.")
     tournament_type = models.TextField("Формат", choices=TournamentType)
     starts_on = models.DateField("Начало")
     ends_on = models.DateField("Окончание")

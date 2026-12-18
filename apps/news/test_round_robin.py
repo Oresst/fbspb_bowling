@@ -44,6 +44,9 @@ class RoundRobinTests(TestCase):
         response = self.client.get(self.url)
         self.assertTemplateUsed(response, "news/tournaments/round_robin.html")
         self.assertEqual(response.context["stamp"], "10-й этап")
+        article = response.context["article"]
+        article.refresh_from_db()
+        self.assertEqual(article.views_count, 1)
         men, women = response.context["groups"]
         self.assertEqual(len(men["qual"]), 2)
         self.assertEqual(len(men["final"]), 1)

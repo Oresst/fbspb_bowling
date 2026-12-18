@@ -11,8 +11,8 @@ def database_season(entries, year):
     events = {}
     athletes = {}
     finals = set()
-    for event_id, event_name, event_type, athlete_id, name, gender, grade, points in entries:
-        events[event_id] = event_name
+    for event_id, event_name, short_name, event_type, athlete_id, name, gender, grade, points in entries:
+        events[event_id] = {"name": event_name, "label": short_name or event_name}
         if event_type in (TournamentType.FINAL_A, TournamentType.FINAL_B):
             finals.add(event_id)
         athlete = athletes.setdefault(athlete_id, {"name": name, "gender": gender, "grade": grade, "points": {}})
@@ -31,10 +31,15 @@ def database_season(entries, year):
     return season, final_indices
 
 
+def has_deductions(events):
+    """Вычеты действуют с третьего рейтингового турнира сезона."""
+    return len(events) >= 3
+
+
 def calculate_row(name, scores, profile_url=None, *, grade=None, final_indices=()):
     """При равных очках первыми вычитаются более ранние турниры."""
     eligible = (index for index in range(len(scores)) if index not in final_indices)
-    excluded = sorted(eligible, key=scores.__getitem__)[:2]
+    excluded = sorted(eligible, key=scores.__getitem__)[:2] if has_deductions(scores) else []
     total = sum(scores)
     return {
         "name": name,
@@ -72,7 +77,7 @@ def get_standings(requested_year):
             ratings.filter(year__year=year)
             .order_by("tournament__starts_on", "tournament_id", "sportsman_id")
             .values_list(
-                "tournament_id", "tournament__name", "tournament__tournament_type",
+                "tournament_id", "tournament__name", "tournament__short_name", "tournament__tournament_type",
                 "sportsman_id", "sportsman__name", "sportsman__gender", "sportsman__grade", "points",
             )
         )
