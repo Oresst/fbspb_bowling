@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Статистика спортсменов {{ year }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/statistic.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="hero">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Статистика</div>
+            <h1>Статистика спортсменов</h1>
+        </div>
+    </div>
+
+    <div class="wrap content" id="statistic" data-statistics="{{ statistics_data }}">
+        <div class="filters">
+            <div class="gender" role="group" aria-label="Категория">
+                <button type="button" value="male" aria-pressed="true">Мужчины</button>
+                <button type="button" value="female" aria-pressed="false">Женщины</button>
+            </div>
+            <form class="year" action="{% url 'core:statistic' %}" method="get">
+                <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                <select name="year" aria-label="Сезон">
+                    {% for season in seasons %}
+                        <option value="{{ season }}"{% if season == year %} selected{% endif %}>Сезон {{ season }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="metrics">
+            <article>
+                <i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-18a4 4 0 0 1 0 8m2 3q4 1 4 7"/></svg></i>
+                <div><span>Спортсменов</span><b></b></div>
+            </article>
+            <article>
+                <i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="7" r="1"/><circle cx="14" cy="8" r="1"/><circle cx="10" cy="12" r="1"/></svg></i>
+                <div><span>Сыграно игр</span><b></b></div>
+            </article>
+            <article>
+                <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-5m6 5V9m6 11V4M2 20h20"/></svg></i>
+                <div><span>Среднее за игру</span><b></b></div>
+            </article>
+            <article>
+                <i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'images/icons.svg' %}#cup" /></svg></i>
+                <div><span>Лучшая игра</span><b></b></div>
+            </article>
+        </div>
+
+        <div class="heading">
+            <h2>Результаты игроков</h2>
+            <label class="search">
+                <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" placeholder="Найти спортсмена" aria-label="Найти спортсмена">
+            </label>
+        </div>
+        <label class="ordering">Сортировка <select></select></label>
+        <div class="board">
+            <table aria-label="Статистика спортсменов">
+                <thead>
+                    <tr>
+                        <th scope="col"><button data-key="place">Место</button></th>
+                        <th scope="col"><button data-key="name">Спортсмен</button></th>
+                        <th scope="col"><button data-key="grade">Разряд</button></th>
+                        <th scope="col"><button data-key="games">Игры</button></th>
+                        <th scope="col"><button data-key="worst">Худшая игра</button></th>
+                        <th scope="col"><button data-key="best">Лучшая игра</button></th>
+                        <th scope="col"><button data-key="total">Сумма кеглей</button></th>
+                        <th scope="col"><button data-key="average">Средний</button></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="no" hidden>
+                <span></span>
+                <button>Сбросить поиск</button>
+            </div>
+            <div class="pager">
+                <span role="status"></span>
+                <div></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/statistic.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}
