@@ -4,8 +4,9 @@ from operator import itemgetter
 from pathlib import Path
 
 from apps.tournaments.models import TournamentType
+from apps.tournaments.scoring import UNRATED
 from .models import Athlete, Rating
-from .statistics import archive_rows, profile_url
+from .statistics import profile_url
 
 
 @lru_cache(maxsize=1)
@@ -69,7 +70,7 @@ def season_standings(data, final_indices, *, from_archive):
 
 def get_standings(requested_year):
     """Для списка сезонов выбирает только годы, а очки загружает за один сезон."""
-    ratings = Rating.objects.exclude(tournament__tournament_type=TournamentType.NON_RATED)
+    ratings = Rating.objects.exclude(tournament__tournament_type__in=UNRATED)
     database_years = set(ratings.values_list("year__year", flat=True).distinct())
     archive = archived_seasons()
     seasons = sorted(database_years.union(map(int, archive)), reverse=True)
@@ -91,14 +92,9 @@ def get_standings(requested_year):
         finals = {i for i, title in enumerate(data["events"]) if title in ("Финал А", "Финал Б")}
 
     archived = year not in database_years
-    linked = {"events": data["events"]}
-    for gender in Athlete.Gender.values:
-        linked[gender] = []
-        if archived:
-            ids = {row["name"]: row["athlete_id"] for row in archive_rows(year)[gender]}
-        for athlete in data[gender]:
-            athlete_id = ids.get(athlete["name"]) if archived else athlete["athlete_id"]
-            url = profile_url(athlete_id, year, archived) if athlete_id else None
-            linked[gender].append(dict(name=athlete["name"], scores=athlete["scores"], profile_url=url))
-    standings = season_standings(linked, finals, from_archive=archived)
+    if not archived:
+        for gender in Athlete.Gender.values:
+            for athlete in data[gender]:
+                athlete["profile_url"] = profile_url(athlete.pop("athlete_id"), year)
+    standings = season_standings(data, finals, from_archive=archived)
     return year, seasons, standings

@@ -14,22 +14,10 @@ from .models import News
 
 
 class MastersTests(TestCase):
-    def test_archive_has_four_matches_and_local_links(self):
-        url = reverse("core:archive_news", args=[114])
-        response = self.client.get(url)
-        self.assertTemplateUsed(response, "news/tournaments/masters.html")
-        self.assertContains(response, 'href="/profile/15/?year=2026"')
-        self.assertContains(response, "masters-2026.pdf")
-        self.assertContains(response, "149 против 148")
-        gold, bronze = response.context["panels"]
-        self.assertEqual(len(gold["tables"]), 2)
-        self.assertEqual(len(bronze["tables"]), 2)
-        self.assertEqual(gold["tables"][0]["rows"][0]["games"], [136, 221, 209])
-        self.assertEqual(gold["tables"][1]["rows"][0]["games"], [188, 202, None])
-        self.assertContains(self.client.get(reverse("core:home")), f'href="{url}"')
-        results = self.client.get(reverse("core:results"), {"year": 2026})
-        self.assertIn(url, [row["news_url"] for row in json.loads(results.context["results_data"])])
-        self.assertEqual(self.client.get(reverse("core:archive_news", args=[777])).status_code, 404)
+    def test_no_example_on_public_pages(self):
+        self.assertEqual(self.client.get("/news/archive/114/").status_code, 404)
+        for name in ("home", "news"):
+            self.assertNotContains(self.client.get(reverse("core:" + name)), "Мастерс 2026")
 
     def test_database_match_and_template_selection(self):
         tournament = Tournament.objects.create(

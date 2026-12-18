@@ -72,13 +72,19 @@ class TournamentForm(forms.ModelForm):
 @admin.register(Tournament)
 class TournamentAdmin(FederationAdmin):
     form = TournamentForm
-    list_display = ("name", "starts_on", "ends_on", "tournament_type", "results", "protocol")
+    list_display = ("name", "id", "starts_on", "ends_on", "tournament_type", "results", "protocol")
     search_fields = ("name", "venue")
     list_filter = ("year", "tournament_type")
     ordering = ("-starts_on", "name")
-    readonly_fields = ("results", "pdf_filename")
+    readonly_fields = ("results", "pdf_filename", "import_info")
     fields = ("name", "year", "tournament_type", "starts_on", "ends_on",
-              "venue", "pdf_key", "pdf_filename", "results")
+              "venue", "pdf_key", "pdf_filename", "import_info", "results")
+
+    @admin.display(description="Для загрузки через API")
+    def import_info(self, obj):
+        if not obj or not obj.pk:
+            return "Сначала сохраните турнир."
+        return format_html("<code>tournament_id={} tournament_type={}</code>", obj.pk, obj.tournament_type)
 
     def get_urls(self):
         return [

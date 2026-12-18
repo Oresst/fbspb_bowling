@@ -46,7 +46,7 @@ def database_matches(tournament):
             yield {"kind": kind, "title": divisions[div].title, "rows": rows}
 
 
-def match_panels(matches, year, reports=None, archived=False):
+def match_panels(matches, year):
     """Сохраняет нулевые партии и отмечает победителей партий и серий отдельно."""
     panels = []
     for kind, (label, title) in ROUNDS.items():
@@ -59,7 +59,7 @@ def match_panels(matches, year, reports=None, archived=False):
             for row in rows:
                 row["games"] = row["games"] + [None] * (count - len(row["games"]))
                 if any(pins is not None and pins > 0 for pins in row["games"]):
-                    row["profile"] = profile_url(row["athlete_id"], year, archived)
+                    row["profile"] = profile_url(row["athlete_id"], year)
                 if row["score"] is not None:
                     row["score"] = format(row["score"], ".2f").rstrip("0").rstrip(".").replace(".", ",")
             for row, opponent in zip(rows, reversed(rows)):
@@ -74,6 +74,5 @@ def match_panels(matches, year, reports=None, archived=False):
         if tables:
             panels.append({
                 "kind": kind, "label": label, "title": title, "tables": tables,
-                "report": (reports or {}).get(kind, ""),
             })
     return panels

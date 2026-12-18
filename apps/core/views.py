@@ -7,6 +7,7 @@ from django.utils.dates import MONTHS
 from django.views.generic import TemplateView
 
 from apps.documents.models import Document, DocumentType
+from apps.news.catalog import archive, archive_card, database_card, published_news
 from apps.tournaments.models import Calendar
 
 
@@ -48,6 +49,12 @@ class CalendarContextMixin:
 
 class HomeView(CalendarContextMixin, TemplateView):
     template_name = "core/home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        cards = [database_card(item) for item in published_news()[:3]]
+        context["latest_news"] = cards or [archive_card(item) for item in archive()[:3]]
+        return context
 
 
 class CalendarView(CalendarContextMixin, TemplateView):

@@ -38,9 +38,8 @@ class StatisticView(TemplateView):
 
 class ProfileView(TemplateView):
     template_name = "athletes/profile.html"
-    archived = False
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(get_profile(kwargs["pk"], self.request.GET.get("year"), self.archived))
+        context.update(get_profile(kwargs["pk"], self.request.GET.get("year")))
         return context

@@ -6,7 +6,7 @@ from django.db.models import OuterRef, Subquery
 from django.urls import reverse
 from django.views.generic import TemplateView
 
-from apps.news.catalog import archive_url, published_news
+from apps.news.catalog import published_news
 
 from .models import Tournament
 
@@ -39,11 +39,7 @@ class ResultsView(TemplateView):
                 for number, event in enumerate(entries, start=1)
             ]
         path = RESULTS_DIR / f"{year}.json"
-        entries = json.loads(path.read_text(encoding="utf-8"))
-        for entry in entries:
-            if entry["news_url"]:
-                entry["news_url"] = archive_url(entry["news_url"].rstrip("/").split("/")[-1])
-        return entries
+        return json.loads(path.read_text(encoding="utf-8"))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

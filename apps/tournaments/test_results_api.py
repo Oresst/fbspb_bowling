@@ -1,0 +1,228 @@
+import json
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+
+from django.conf import settings
+from django.db import IntegrityError
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from apps.athletes.models import Athlete, Rating
+from apps.core.models import Year
+from apps.news.models import News
+from .models import Division, Game, Member, PersonalResult, Stage, StageResult, TeamRound, Tournament, TournamentType
+from .scoring import rating_points
+
+
+def example(name):
+    return json.loads((Path(settings.BASE_DIR) / "docs" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+@override_settings(RESULTS_API_TOKEN="test-results")
+class ResultsApiTests(TestCase):
+    def setUp(self):
+        self.event = Tournament.objects.create(
+            year=Year.objects.create(year=2026), name="Этап", tournament_type=TournamentType.PINS_TOTAL,
+            starts_on=date(2026, 1, 1), ends_on=date(2026, 1, 1), venue="СПб",
+        )
+        self.url = reverse("import_results", args=[self.event.pk])
+        self.payload = example("results")
+        self.payload["dry_run"] = False
+        self.div = self.payload["divisions"][0]
+        self.first = self.div["members"][0]
+
+    def post(self, payload=None):
+        return self.client.post(self.url, self.payload if payload is None else payload,
+                                content_type="application/json", HTTP_AUTHORIZATION="Bearer test-results")
+
+    def no_results(self):
+        for model in (Division, Member, Stage, StageResult, PersonalResult, Game, TeamRound, News, Rating):
+            self.assertFalse(model.objects.exists(), model.__name__)
+
+    def test_token_validation_and_unknown_tournament(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertEqual(self.client.post(self.url).status_code, 401)
+        self.assertEqual(self.client.post(self.url, HTTP_AUTHORIZATION="Bearer test-results").status_code, 415)
+        with override_settings(RESULTS_API_TOKEN=""):
+            self.assertEqual(self.post().status_code, 401)
+        self.assertEqual(self.post(dict(self.payload, tournament_type="masters")).status_code, 409)
+        self.assertEqual(self.post(dict(self.payload, points=30)).status_code, 400)
+        self.assertEqual(self.post("{").status_code, 400)
+        self.url = reverse("import_results", args=[self.event.pk + 1])
+        self.assertEqual(self.post().status_code, 404)
+        self.no_results()
+
+    def test_strict_validation(self):
+        stage = self.div["stages"][0]
+        for pins in (301, -1, True, "100"):
+            stage["performances"][0]["games"][0] = pins
+            self.assertEqual(self.post().status_code, 400)
+        stage["performances"][0]["games"][0] = 200
+        stage["results"][0].pop("final_place")
+        self.assertEqual(self.post().status_code, 400)
+        self.no_results()
+
+    def test_dry_run_then_commit_and_duplicate(self):
+        preview = self.post(example("results"))
+        self.assertEqual(preview.status_code, 200, preview.content)
+        self.assertEqual([row["points"] for row in preview.json()["ratings"]], [20, 19])
+        self.no_results()
+        self.assertFalse(Athlete.objects.exists())
+        response = self.post()
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(Game.objects.count(), 12)
+        self.assertEqual(Rating.objects.count(), 2)
+        self.assertIsNone(News.objects.get().published_at)
+        self.assertEqual(self.post().status_code, 409)
+        self.assertEqual(Athlete.objects.count(), 2)
+        self.assertEqual(Game.objects.count(), 12)
+        self.assertEqual(Rating.objects.count(), 2)
+
+    def test_name_question_and_confirmation(self):
+        known = Athlete.objects.create(name="Иванов Иван", gender="male")
+        self.first["name"] = "Иванав Ивап"
+        response = self.post()
+        self.assertEqual(response.status_code, 409)
+        question = response.json()["questions"][0]
+        self.assertIn(known.name, question["question"])
+        self.assertEqual(question["candidates"][0]["distance"], 2)
+        self.no_results()
+        self.assertEqual(Athlete.objects.count(), 1)
+        self.first["athlete_id"] = known.pk
+        self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(known.ratings.get().points, 20)
+        self.assertEqual(Athlete.objects.count(), 2)
+
+    def test_confirm_distinct_and_normalize_spelling(self):
+        Athlete.objects.create(name="Иванов Иванн", gender="male")
+        known = Athlete.objects.create(name="ПЕТРОВ  ПЕТР", gender="male")
+        self.first["confirm_new"] = True
+        self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(Athlete.objects.count(), 3)
+        self.assertEqual(known.ratings.get().points, 19)
+
+    def test_close_names_in_one_document(self):
+        self.div["members"][1]["name"] = "Иванов Ива"
+        response = self.post()
+        self.assertEqual(response.status_code, 409)
+        self.assertFalse(Athlete.objects.exists())
+        self.assertIsNone(response.json()["questions"][0]["candidates"][0]["athlete_id"])
+
+    def test_late_database_error_rolls_back_everything(self):
+        with patch("apps.tournaments.result_import.News.objects.create", side_effect=IntegrityError):
+            self.assertEqual(self.post().status_code, 400)
+        self.no_results()
+        self.assertFalse(Athlete.objects.exists())
+        self.assertTrue(Tournament.objects.filter(pk=self.event.pk).exists())
+
+    def test_team_uses_individual_qualification_places(self):
+        self.event.tournament_type = self.payload["tournament_type"] = "doubles"
+        self.event.save()
+        self.div["team_size"] = 2
+        for index, person in enumerate(self.div["members"], 1):
+            person.update(result_no=1, slot=index)
+        stage = self.div["stages"][0]
+        stage["results"] = [{"result_no": 1, "final_place": 4}]
+        stage["performances"][0]["personal_place"] = 2
+        stage["performances"][1]["personal_place"] = 25
+        response = self.post()
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual([item["points"] for item in response.json()["ratings"]], [19, 1])
+        self.assertEqual(PersonalResult.objects.count(), 2)
+
+    def test_masters_end_to_end(self):
+        self.event.tournament_type = TournamentType.MASTERS
+        self.event.save()
+        payload = example("masters")
+        payload["dry_run"] = False
+        response = self.post(payload)
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(Athlete.objects.count(), 24)
+        self.assertEqual(Game.objects.count(), 116)
+        self.assertFalse(Rating.objects.exists())
+        article = News.objects.get()
+        self.assertEqual(article.tournament, self.event)
+        detail = self.client.get(reverse("core:news_detail", args=[article.pk]))
+        self.assertTemplateUsed(detail, "news/tournaments/masters.html")
+        self.assertEqual(len(detail.context["panels"]), 2)
+        self.assertContains(self.client.get(reverse("core:home")), article.title)
+        stats = self.client.get(reverse("core:statistic"), {"year": 2026})
+        data = json.loads(stats.context["statistics_data"])
+        self.assertEqual(len(data["male"]), 16)
+        self.assertEqual(len(data["female"]), 7)
+        self.assertEqual(sum(row["games"] for rows in data.values() for row in rows), 114)
+        profile = self.client.get(data["male"][0]["profile_url"])
+        self.assertEqual(profile.context["stats"]["total"], data["male"][0]["total"])
+        self.assertEqual(profile.context["seasons"], [2026])
+        self.assertEqual(StageResult.objects.filter(series_score="1.5").count(), 2)
+
+    def test_rating_scales(self):
+        for kind in ("masters", "mixed_fours", "baker_fives", "non_rated"):
+            self.assertIsNone(rating_points(kind, "male", 1))
+        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples"):
+            self.assertEqual(rating_points(kind, "male", 1), 20)
+            self.assertEqual(rating_points(kind, "female", 2), 9)
+            self.assertEqual(rating_points(kind, "male", 25), 1)
+        for kind in ("spb_cup", "spb_championship"):
+            self.assertEqual(rating_points(kind, "male", 1), 25)
+            self.assertEqual(rating_points(kind, "female", 1), 15)
+        for kind in ("final_a", "final_b"):
+            self.assertEqual([rating_points(kind, "male", p) for p in range(1, 11)], [6,5,4,3,3,3,3,3,2,1])
+            self.assertEqual([rating_points(kind, "female", p) for p in range(1, 6)], [4,3,2,1,1])
+
+    def test_unrated_and_team_rounds(self):
+        for kind, size in (("mixed_fours", 4), ("baker_fives", 5), ("non_rated", 1)):
+            event = Tournament.objects.create(
+                year=self.event.year, tournament_type=kind, name=kind,
+                starts_on=self.event.starts_on, ends_on=self.event.ends_on, venue="СПб",
+            )
+            self.url = reverse("import_results", args=[event.pk])
+            names = ["Иванов Иван", "Петрова Ольга", "Смирнова Елена", "Кузнецов Максим", "Козлов Илья"]
+            team = [
+                {"ref": str(i), "name": name, "gender": "female" if i in (2, 3) else "male",
+                 "result_no": 1, "slot": i}
+                for i, name in enumerate(names[:size], 1)
+            ]
+            stage = {"code": "final", "title": "Тур", "results": [{"result_no": 1, "final_place": 1}]}
+            if size > 1:
+                stage["team_rounds"] = [{"result_no": 1, "round_no": 1, "pins_1": 170, "pins_2": 200, "points": 2}]
+            else:
+                stage["performances"] = [{"ref": "1", "games": [175, 220]}]
+            division = {"code": "open", "title": "Общий", "team_size": size, "members": team, "stages": [stage]}
+            response = self.post({"tournament_type": kind, "divisions": [division]})
+            self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(TeamRound.objects.count(), 2)
+        self.assertFalse(Rating.objects.exists())
+        self.assertEqual(Athlete.objects.count(), 5)
+
+    def test_personal_only_and_excluded_athlete(self):
+        self.event.tournament_type = TournamentType.DOUBLES
+        self.event.save()
+        payload = example("doubles")
+        payload["divisions"][0]["members"][0]["eligible"] = False
+        response = self.post(payload)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual([item["points"] for item in response.json()["ratings"]], [8, 9])
+        self.no_results()
+
+    def test_existing_article_protected(self):
+        news = News.objects.create(tournament=self.event, title="Авторская новость")
+        self.assertEqual(self.post().json()["code"], "news_exists")
+        self.assertFalse(Game.objects.exists())
+        self.assertFalse(Athlete.objects.exists())
+        self.payload.pop("news")
+        response = self.post()
+        self.assertEqual(response.json()["news_id"], news.pk)
+        self.assertEqual(News.objects.get().title, "Авторская новость")
+
+    def test_json_contract_in_docs(self):
+        from .result_schema import Report
+
+        self.assertEqual(example("results.schema"), Report.model_json_schema())
+        contract = example("results.openapi")
+        expected = Report.model_json_schema(ref_template="#/components/schemas/{model}")
+        components = contract["components"]["schemas"]
+        for name, definition in expected.pop("$defs").items():
+            self.assertEqual(components[name], definition)
+        self.assertEqual(components["Report"], expected)

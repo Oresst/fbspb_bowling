@@ -10,7 +10,6 @@ from django.utils import timezone
 from .models import News
 
 
-ARCHIVE_DETAILS = {"114"}
 SOURCE = "https://xn--90aa5bhn.xn--p1ai"
 LOCAL_COVERS = {"104": "champ.jpg", "106": "cup3.jpg"}
 
@@ -35,13 +34,6 @@ def archive():
     return items
 
 
-def archive_url(pk):
-    """Переводит перенесённые публикации на локальные страницы."""
-    if str(pk) in ARCHIVE_DETAILS:
-        return reverse("core:archive_news", args=[pk])
-    return f"{SOURCE}/news/{pk}/"
-
-
 def archive_card(item):
     cover = ""
     if item["id"] in LOCAL_COVERS:
@@ -51,7 +43,7 @@ def archive_card(item):
     return {
         "title": item["headline"], "summary": item["summary"], "date": item["date"],
         "category": "Результаты" if "результаты" in item["text"].lower() else "Новости",
-        "views": item["views"], "cover": cover, "url": archive_url(item["id"]),
+        "views": item["views"], "cover": cover, "url": f"{SOURCE}/news/{item['id']}/",
     }
 
 

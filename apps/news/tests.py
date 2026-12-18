@@ -14,13 +14,13 @@ class NewsTests(TestCase):
     def test_archive_navigation_and_pagination(self):
         self.assertContains(self.client.get(reverse("core:home")), f'href="{self.url}"', count=2)
         response = self.client.get(self.url)
-        self.assertContains(response, "1–6 из 108")
+        self.assertContains(response, "1–6 из 107")
         self.assertContains(response, 'class="story feature"', count=1)
         self.assertContains(response, 'class="story side"', count=2)
-        self.assertContains(response, reverse("core:archive_news", args=[114]))
+        self.assertNotContains(response, "Мастерс 2026")
         self.assertEqual(len(response.context["cards"]), 6)
-        self.assertContains(self.client.get(self.url, {"page": 999}), "103–108 из 108")
-        self.assertContains(self.client.get(self.url, {"page": -1}), "1–6 из 108")
+        self.assertContains(self.client.get(self.url, {"page": 999}), "103–107 из 107")
+        self.assertContains(self.client.get(self.url, {"page": -1}), "1–6 из 107")
 
     def test_archive_search_and_reset(self):
         response = self.client.get(self.url, {"year": 2026, "q": "четверки Чемпионат"})
@@ -33,7 +33,7 @@ class NewsTests(TestCase):
             article = News.objects.create(title="Скрытая публикация", published_at=date)
             url = reverse("core:news_detail", args=[article.pk])
             self.assertEqual(self.client.get(url).status_code, 404)
-        self.assertContains(self.client.get(self.url), "1–6 из 108")
+        self.assertContains(self.client.get(self.url), "1–6 из 107")
 
     def test_published_articles_replace_archive_before_filtering(self):
         now = timezone.now()

@@ -8,7 +8,7 @@ from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITE_VERSION = os.getenv("SITE_VERSION", "1.0.14")
+SITE_VERSION = os.getenv("SITE_VERSION", "1.0.15")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
@@ -123,6 +123,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Local development credentials are also available outside Compose.
 local_env = dotenv_values(BASE_DIR / ".env", interpolate=False)
 CALENDAR_API_TOKEN = os.getenv("CALENDAR_API_TOKEN", local_env.get("CALENDAR_API_TOKEN", ""))
+RESULTS_API_TOKEN = os.getenv("RESULTS_API_TOKEN", local_env.get("RESULTS_API_TOKEN", ""))
 MINIO_APP_PASSWORD = os.getenv("MINIO_APP_PASSWORD") or local_env.get("MINIO_APP_PASSWORD")
 MINIO_PUBLIC_ENDPOINT = os.getenv("MINIO_PUBLIC_ENDPOINT", "http://127.0.0.1:9000")
 MINIO_OPTIONS = {

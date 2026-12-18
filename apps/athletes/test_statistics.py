@@ -37,7 +37,7 @@ class StatisticsTests(TestCase):
         data = self.statistics(year="2024", gender="male")
         self.assertEqual(len(data["male"]), 63)
         self.assertEqual(len(data["female"]), 29)
-        self.assertEqual(len(self.statistics(year="invalid")["male"]), 69)
+        self.assertEqual(self.statistics(year="invalid"), {"male": [], "female": []})
 
     def test_all_individual_games_without_bonus(self):
         athlete = Athlete.objects.create(name="Игрок", gender="male")

@@ -1,0 +1,956 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ФБСПБ — загрузка результатов",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/tournaments/{tournament_id}/results/": {
+      "post": {
+        "operationId": "importTournamentResults",
+        "summary": "Импортировать один протокол",
+        "security": [
+          {
+            "importToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tournament_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Проба с откатом",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Сохранено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ошибка данных",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Требуется токен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Турнир не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Метод не поддерживается",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт данных или уточнение имени",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Превышен размер",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Требуется application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "importToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Article": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "short_description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Short Description"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "publish": {
+            "default": false,
+            "title": "Publish",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "Article",
+        "type": "object"
+      },
+      "DivisionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 250,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,50}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "team_size": {
+            "default": 1,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Team Size",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Members",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageInput"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "members",
+          "stages"
+        ],
+        "title": "DivisionInput",
+        "type": "object"
+      },
+      "GameInput": {
+        "additionalProperties": false,
+        "properties": {
+          "pins": {
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Pins",
+            "type": "integer"
+          },
+          "bonus": {
+            "default": 0,
+            "maximum": 32767,
+            "minimum": 0,
+            "title": "Bonus",
+            "type": "integer"
+          },
+          "block_no": {
+            "default": 1,
+            "maximum": 32767,
+            "minimum": 1,
+            "title": "Block No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pins"
+        ],
+        "title": "GameInput",
+        "type": "object"
+      },
+      "Participant": {
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "maxLength": 250,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,50}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "male",
+              "female"
+            ],
+            "title": "Gender",
+            "type": "string"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Grade"
+          },
+          "athlete_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 9223372036854775807,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Athlete Id"
+          },
+          "confirm_new": {
+            "default": false,
+            "title": "Confirm New",
+            "type": "boolean"
+          },
+          "result_no": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Result No"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Slot"
+          },
+          "team_name": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Team Name"
+          },
+          "eligible": {
+            "default": true,
+            "title": "Eligible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "gender"
+        ],
+        "title": "Participant",
+        "type": "object"
+      },
+      "Performance": {
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "maxLength": 250,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,50}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 300,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "$ref": "#/components/schemas/GameInput"
+                }
+              ]
+            },
+            "maxItems": 500,
+            "title": "Games",
+            "type": "array"
+          },
+          "personal_place": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Personal Place"
+          },
+          "official_total": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Total"
+          },
+          "source_page": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Page"
+          }
+        },
+        "required": [
+          "ref",
+          "games"
+        ],
+        "title": "Performance",
+        "type": "object"
+      },
+      "Result": {
+        "additionalProperties": false,
+        "properties": {
+          "result_no": {
+            "maximum": 32767,
+            "minimum": 1,
+            "title": "Result No",
+            "type": "integer"
+          },
+          "final_place": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Final Place"
+          },
+          "stage_place": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Stage Place"
+          },
+          "next_stage": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]{1,50}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Stage"
+          },
+          "status": {
+            "default": "played",
+            "enum": [
+              "played",
+              "dns",
+              "withdrawn",
+              "disqualified",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "won",
+                  "lost",
+                  "draw",
+                  "advanced",
+                  "out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outcome"
+          },
+          "match_no": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Match No"
+          },
+          "match_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regular",
+                  "gold",
+                  "bronze"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Match Kind"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "maximum": 2,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Side"
+          },
+          "roll_off": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "minLength": 1,
+                "pattern": "^[0-9X]( [0-9X])*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Roll Off"
+          },
+          "series_score": {
+            "anyOf": [
+              {
+                "maximum": 9999.99,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Series Score"
+          },
+          "award_points": {
+            "anyOf": [
+              {
+                "maximum": 9999.99,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Award Points"
+          },
+          "carry_pins": {
+            "default": 0,
+            "maximum": 2147483647,
+            "minimum": 0,
+            "title": "Carry Pins",
+            "type": "integer"
+          },
+          "official_total": {
+            "anyOf": [
+              {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Total"
+          },
+          "official_average": {
+            "anyOf": [
+              {
+                "maximum": 9999.99,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Official Average"
+          },
+          "source_page": {
+            "anyOf": [
+              {
+                "maximum": 32767,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Page"
+          }
+        },
+        "required": [
+          "result_no"
+        ],
+        "title": "Result",
+        "type": "object"
+      },
+      "StageInput": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 250,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]{1,50}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 250,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Result"
+            },
+            "maxItems": 500,
+            "title": "Results",
+            "type": "array"
+          },
+          "performances": {
+            "items": {
+              "$ref": "#/components/schemas/Performance"
+            },
+            "maxItems": 500,
+            "title": "Performances",
+            "type": "array"
+          },
+          "team_rounds": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRoundInput"
+            },
+            "maxItems": 1000,
+            "title": "Team Rounds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "title": "StageInput",
+        "type": "object"
+      },
+      "TeamRoundInput": {
+        "additionalProperties": false,
+        "properties": {
+          "result_no": {
+            "maximum": 32767,
+            "minimum": 1,
+            "title": "Result No",
+            "type": "integer"
+          },
+          "round_no": {
+            "maximum": 32767,
+            "minimum": 1,
+            "title": "Round No",
+            "type": "integer"
+          },
+          "pins_1": {
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Pins 1",
+            "type": "integer"
+          },
+          "pins_2": {
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Pins 2",
+            "type": "integer"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "maximum": 9999.99,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Points"
+          },
+          "is_bye": {
+            "default": false,
+            "title": "Is Bye",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "result_no",
+          "round_no",
+          "pins_1",
+          "pins_2"
+        ],
+        "title": "TeamRoundInput",
+        "type": "object"
+      },
+      "Report": {
+        "additionalProperties": false,
+        "properties": {
+          "tournament_type": {
+            "enum": [
+              "pins_total",
+              "round_robin",
+              "final_a",
+              "final_b",
+              "spb_cup",
+              "spb_championship",
+              "doubles",
+              "mixed_doubles",
+              "triples",
+              "mixed_fours",
+              "baker_fives",
+              "masters",
+              "non_rated"
+            ],
+            "title": "Tournament Type",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "divisions": {
+            "items": {
+              "$ref": "#/components/schemas/DivisionInput"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Divisions",
+            "type": "array"
+          },
+          "news": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Article"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "tournament_type",
+          "divisions"
+        ],
+        "title": "Report",
+        "type": "object"
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "tournament_id": {
+            "type": "integer"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "created_athletes": {
+            "type": "integer"
+          },
+          "games": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "integer"
+          },
+          "news_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "ratings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "division": {
+                  "type": "string"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "athlete_id": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "gender": {
+                        "type": "string"
+                      },
+                      "distance": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

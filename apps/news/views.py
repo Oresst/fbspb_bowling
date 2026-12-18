@@ -1,16 +1,10 @@
-import json
-from datetime import date
-from pathlib import Path
-
 from django.core.paginator import Paginator
 from django.db.models import TextField, Value
 from django.db.models.functions import Cast, Concat, Lower, Replace, TruncDate
-from django.http import Http404
-from django.templatetags.static import static
 from django.views.generic import DetailView, TemplateView
 
 from apps.tournaments.models import TournamentType
-from .catalog import ARCHIVE_DETAILS, archive, archive_card, database_card, normalize, published_news
+from .catalog import archive, archive_card, database_card, normalize, published_news
 from .masters import database_matches, match_panels
 
 
@@ -101,30 +95,4 @@ class NewsDetailView(DetailView):
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))
             context["panels"] = match_panels(matches, tournament.year.year)
-        return context
-
-
-class ArchiveNewsView(TemplateView):
-    """Архивные номера не пересекаются с первичными ключами публикаций БД."""
-
-    def get_context_data(self, **kwargs):
-        pk = str(kwargs["pk"])
-        if pk not in ARCHIVE_DETAILS:
-            raise Http404
-        path = Path(__file__).parent / "data" / f"{pk}.json"
-        event = json.loads(path.read_text(encoding="utf-8"))
-        self.template_name = TOURNAMENT_TEMPLATES[event["tournament_type"]]
-        for key in ("starts_on", "ends_on"):
-            event[key] = date.fromisoformat(event[key])
-        items = {item["id"]: item for item in archive()}
-        article = items[pk]
-        context = super().get_context_data(**kwargs)
-        context.update(
-            article={"title": article["title"], "published_at": article["date"]},
-            tournament=event, lead=event["lead"],
-            protocol=static("protocols/" + event["protocol"]), filename=event["protocol"],
-            related=[archive_card(items[number]) for number in event["related"]],
-        )
-        if event["tournament_type"] == TournamentType.MASTERS:
-            context["panels"] = match_panels(event["matches"], event["year"], event["reports"], archived=True)
         return context

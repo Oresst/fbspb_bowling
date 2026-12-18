@@ -1,0 +1,1082 @@
+{
+  "tournament_type": "masters",
+  "dry_run": true,
+  "news": {
+    "title": "Мастерс 2026",
+    "short_description": "Геннадий Луговой и Ксения Дудина выиграли финалы турнира в Санкт-Петербурге.",
+    "description": "В мужском финале Геннадий Луговой обыграл Дмитрия Алимпиева со счётом 2:1. В женском финале Ксения Дудина выиграла обе партии у Натальи Ломтевой. Бронзовые медали завоевали Александр Пашковский и Алевтина Цегельник.",
+    "publish": true
+  },
+  "divisions": [
+    {
+      "code": "men",
+      "title": "Мужчины",
+      "members": [
+        {
+          "ref": "1",
+          "name": "Алимпиев Дмитрий",
+          "gender": "male",
+          "result_no": 1
+        },
+        {
+          "ref": "2",
+          "name": "Луговой Геннадий",
+          "gender": "male",
+          "result_no": 2
+        },
+        {
+          "ref": "3",
+          "name": "Румянцев Артем",
+          "gender": "male",
+          "result_no": 3
+        },
+        {
+          "ref": "4",
+          "name": "Пашковский Александр",
+          "gender": "male",
+          "result_no": 4
+        },
+        {
+          "ref": "5",
+          "name": "Себурев Кирилл",
+          "gender": "male",
+          "result_no": 5
+        },
+        {
+          "ref": "6",
+          "name": "Евдокимов Сергей",
+          "gender": "male",
+          "result_no": 6
+        },
+        {
+          "ref": "7",
+          "name": "Белохвостик Виталий",
+          "gender": "male",
+          "result_no": 7
+        },
+        {
+          "ref": "8",
+          "name": "Цегельник Алексей",
+          "gender": "male",
+          "result_no": 8
+        },
+        {
+          "ref": "9",
+          "name": "Липкин Илья",
+          "gender": "male",
+          "result_no": 9
+        },
+        {
+          "ref": "10",
+          "name": "Кириченко Сергей",
+          "gender": "male",
+          "result_no": 10
+        },
+        {
+          "ref": "11",
+          "name": "Сидоров Алексей",
+          "gender": "male",
+          "result_no": 11
+        },
+        {
+          "ref": "12",
+          "name": "Водолин Федор",
+          "gender": "male",
+          "result_no": 12
+        },
+        {
+          "ref": "13",
+          "name": "Игнатик Михаил",
+          "gender": "male",
+          "result_no": 13
+        },
+        {
+          "ref": "14",
+          "name": "Антоненко Алексей",
+          "gender": "male",
+          "result_no": 14
+        },
+        {
+          "ref": "15",
+          "name": "Антонов Павел",
+          "gender": "male",
+          "result_no": 15
+        },
+        {
+          "ref": "16",
+          "name": "Никитин Алексей",
+          "gender": "male",
+          "result_no": 16
+        }
+      ],
+      "stages": [
+        {
+          "code": "step1",
+          "title": "1-й этап",
+          "results": [
+            {
+              "result_no": 9,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 16,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 16
+            },
+            {
+              "result_no": 10,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 15,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 15
+            },
+            {
+              "result_no": 11,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 14,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 14
+            },
+            {
+              "result_no": 12,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 1.5,
+              "source_page": 1,
+              "roll_off": "9",
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 13,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1.5,
+              "source_page": 1,
+              "roll_off": "7",
+              "final_place": 13
+            }
+          ],
+          "performances": [
+            {
+              "ref": "9",
+              "games": [
+                257,
+                179,
+                191
+              ]
+            },
+            {
+              "ref": "16",
+              "games": [
+                178,
+                189,
+                149
+              ]
+            },
+            {
+              "ref": "10",
+              "games": [
+                171,
+                179
+              ]
+            },
+            {
+              "ref": "15",
+              "games": [
+                160,
+                161
+              ]
+            },
+            {
+              "ref": "11",
+              "games": [
+                188,
+                212
+              ]
+            },
+            {
+              "ref": "14",
+              "games": [
+                168,
+                150
+              ]
+            },
+            {
+              "ref": "12",
+              "games": [
+                167,
+                159,
+                186
+              ]
+            },
+            {
+              "ref": "13",
+              "games": [
+                195,
+                159,
+                168
+              ]
+            }
+          ]
+        },
+        {
+          "code": "step2",
+          "title": "2-й этап",
+          "results": [
+            {
+              "result_no": 5,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 12,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 12
+            },
+            {
+              "result_no": 11,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 6,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 9
+            },
+            {
+              "result_no": 10,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 7,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 10
+            },
+            {
+              "result_no": 9,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 8,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 11
+            }
+          ],
+          "performances": [
+            {
+              "ref": "5",
+              "games": [
+                187,
+                191
+              ]
+            },
+            {
+              "ref": "12",
+              "games": [
+                149,
+                140
+              ]
+            },
+            {
+              "ref": "11",
+              "games": [
+                177,
+                166,
+                178
+              ]
+            },
+            {
+              "ref": "6",
+              "games": [
+                163,
+                177,
+                127
+              ]
+            },
+            {
+              "ref": "10",
+              "games": [
+                202,
+                148,
+                159
+              ]
+            },
+            {
+              "ref": "7",
+              "games": [
+                165,
+                169,
+                148
+              ]
+            },
+            {
+              "ref": "9",
+              "games": [
+                180,
+                200,
+                196
+              ]
+            },
+            {
+              "ref": "8",
+              "games": [
+                191,
+                188,
+                181
+              ]
+            }
+          ]
+        },
+        {
+          "code": "step3",
+          "title": "3-й этап",
+          "results": [
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step4"
+            },
+            {
+              "result_no": 11,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 8
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step4"
+            },
+            {
+              "result_no": 10,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 7
+            },
+            {
+              "result_no": 9,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step4"
+            },
+            {
+              "result_no": 3,
+              "match_no": 3,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 5
+            },
+            {
+              "result_no": 4,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step4"
+            },
+            {
+              "result_no": 5,
+              "match_no": 4,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 6
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                215,
+                204
+              ]
+            },
+            {
+              "ref": "11",
+              "games": [
+                164,
+                200
+              ]
+            },
+            {
+              "ref": "2",
+              "games": [
+                203,
+                159
+              ]
+            },
+            {
+              "ref": "10",
+              "games": [
+                138,
+                149
+              ]
+            },
+            {
+              "ref": "9",
+              "games": [
+                178,
+                202,
+                232
+              ]
+            },
+            {
+              "ref": "3",
+              "games": [
+                186,
+                197,
+                190
+              ]
+            },
+            {
+              "ref": "4",
+              "games": [
+                157,
+                205
+              ]
+            },
+            {
+              "ref": "5",
+              "games": [
+                135,
+                148
+              ]
+            }
+          ]
+        },
+        {
+          "code": "step4",
+          "title": "4-й этап",
+          "results": [
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 9,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 4,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "next_stage": "final"
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                246,
+                194
+              ]
+            },
+            {
+              "ref": "9",
+              "games": [
+                179,
+                191
+              ]
+            },
+            {
+              "ref": "2",
+              "games": [
+                235,
+                188
+              ]
+            },
+            {
+              "ref": "4",
+              "games": [
+                176,
+                168
+              ]
+            }
+          ]
+        },
+        {
+          "code": "final",
+          "title": "Финал",
+          "results": [
+            {
+              "result_no": 2,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "final_place": 1
+            },
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 2
+            },
+            {
+              "result_no": 4,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "final_place": 3
+            },
+            {
+              "result_no": 9,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 4
+            }
+          ],
+          "performances": [
+            {
+              "ref": "2",
+              "games": [
+                136,
+                221,
+                209
+              ]
+            },
+            {
+              "ref": "1",
+              "games": [
+                210,
+                215,
+                203
+              ]
+            },
+            {
+              "ref": "4",
+              "games": [
+                172,
+                212
+              ]
+            },
+            {
+              "ref": "9",
+              "games": [
+                158,
+                173
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "women",
+      "title": "Женщины",
+      "members": [
+        {
+          "ref": "1",
+          "name": "Полянская Алена",
+          "gender": "female",
+          "result_no": 1
+        },
+        {
+          "ref": "2",
+          "name": "Ломтева Наталья",
+          "gender": "female",
+          "result_no": 2
+        },
+        {
+          "ref": "3",
+          "name": "Цегельник Алевтина",
+          "gender": "female",
+          "result_no": 3
+        },
+        {
+          "ref": "4",
+          "name": "Завертяева Алена",
+          "gender": "female",
+          "result_no": 4
+        },
+        {
+          "ref": "5",
+          "name": "Смелкова Маргарита",
+          "gender": "female",
+          "result_no": 5
+        },
+        {
+          "ref": "6",
+          "name": "Дудина Ксения",
+          "gender": "female",
+          "result_no": 6
+        },
+        {
+          "ref": "7",
+          "name": "Самородова Алиса",
+          "gender": "female",
+          "result_no": 7
+        },
+        {
+          "ref": "8",
+          "name": "Доронина Анастасия",
+          "gender": "female",
+          "result_no": 8
+        }
+      ],
+      "stages": [
+        {
+          "code": "step1",
+          "title": "1-й этап",
+          "results": [
+            {
+              "result_no": 8,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 5,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 7
+            },
+            {
+              "result_no": 6,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step2"
+            },
+            {
+              "result_no": 7,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 8
+            }
+          ],
+          "performances": [
+            {
+              "ref": "8",
+              "games": [
+                158,
+                145
+              ]
+            },
+            {
+              "ref": "5",
+              "games": [
+                121,
+                133
+              ]
+            },
+            {
+              "ref": "6",
+              "games": [
+                187,
+                149
+              ]
+            },
+            {
+              "ref": "7",
+              "games": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "code": "step2",
+          "title": "2-й этап",
+          "results": [
+            {
+              "result_no": 3,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 8,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 6
+            },
+            {
+              "result_no": 6,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "step3"
+            },
+            {
+              "result_no": 4,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 5
+            }
+          ],
+          "performances": [
+            {
+              "ref": "3",
+              "games": [
+                189,
+                162
+              ]
+            },
+            {
+              "ref": "8",
+              "games": [
+                135,
+                131
+              ]
+            },
+            {
+              "ref": "6",
+              "games": [
+                149,
+                236
+              ]
+            },
+            {
+              "ref": "4",
+              "games": [
+                135,
+                166
+              ]
+            }
+          ]
+        },
+        {
+          "code": "step3",
+          "title": "3-й этап",
+          "results": [
+            {
+              "result_no": 6,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 3,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "next_stage": "final"
+            }
+          ],
+          "performances": [
+            {
+              "ref": "6",
+              "games": [
+                144,
+                230,
+                200
+              ]
+            },
+            {
+              "ref": "1",
+              "games": [
+                167,
+                158,
+                121
+              ]
+            },
+            {
+              "ref": "2",
+              "games": [
+                142,
+                202,
+                148
+              ]
+            },
+            {
+              "ref": "3",
+              "games": [
+                165,
+                161,
+                133
+              ]
+            }
+          ]
+        },
+        {
+          "code": "final",
+          "title": "Финал",
+          "results": [
+            {
+              "result_no": 6,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "final_place": 1
+            },
+            {
+              "result_no": 2,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 0,
+              "source_page": 1,
+              "final_place": 2
+            },
+            {
+              "result_no": 3,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 1,
+              "outcome": "won",
+              "series_score": 2,
+              "source_page": 1,
+              "final_place": 3
+            },
+            {
+              "result_no": 1,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 2,
+              "outcome": "lost",
+              "series_score": 1,
+              "source_page": 1,
+              "final_place": 4
+            }
+          ],
+          "performances": [
+            {
+              "ref": "6",
+              "games": [
+                188,
+                202
+              ]
+            },
+            {
+              "ref": "2",
+              "games": [
+                124,
+                152
+              ]
+            },
+            {
+              "ref": "3",
+              "games": [
+                187,
+                167,
+                149
+              ]
+            },
+            {
+              "ref": "1",
+              "games": [
+                139,
+                188,
+                148
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

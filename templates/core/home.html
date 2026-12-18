@@ -36,59 +36,25 @@
             </a>
         </div>
         <div class="cards">
-            <a class="card" href="{% url 'core:archive_news' 114 %}">
-                <div class="photo">
-                    <div></div>
-                    <time><b>8</b>Дек</time>
-                </div>
-                <div class="copy">
-                    <small>
-                        Результаты
-                        <span>
-                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                            53
-                        </span>
-                    </small>
-                    <h3>Мастерс 2026</h3>
-                    <p>Мастерс 2026 - результаты</p>
-                </div>
-            </a>
-
-            <a class="card" href="https://xn--90aa5bhn.xn--p1ai/news/113/">
-                <div class="photo">
-                    <div></div>
-                    <time><b>4</b>Дек</time>
-                </div>
-                <div class="copy">
-                    <small>
-                        Результаты
-                        <span>
-                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                            60
-                        </span>
-                    </small>
-                    <h3>Пулковский Меридиан · 10 этап</h3>
-                    <p>Пулковский Меридиан - 10 этап результаты</p>
-                </div>
-            </a>
-
-            <a class="card" href="https://xn--90aa5bhn.xn--p1ai/news/111/">
-                <div class="photo">
-                    <div></div>
-                    <time><b>11</b>Ноя</time>
-                </div>
-                <div class="copy">
-                    <small>
-                        Результаты
-                        <span>
-                            <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
-                            150
-                        </span>
-                    </small>
-                    <h3>Пулковский Меридиан · 9 этап</h3>
-                    <p>Пулковский Меридиан - 9 этап результаты</p>
-                </div>
-            </a>
+            {% for item in latest_news %}
+                <a class="card" href="{{ item.url }}">
+                    <div class="photo">
+                        <div>{% if item.cover %}<img src="{{ item.cover }}" alt="">{% endif %}</div>
+                        <time><b>{{ item.date|date:"j" }}</b>{{ item.date|date:"E"|slice:":3" }}</time>
+                    </div>
+                    <div class="copy">
+                        <small>
+                            {{ item.category }}
+                            <span>
+                                <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
+                                {{ item.views }}
+                            </span>
+                        </small>
+                        <h3>{{ item.title }}</h3>
+                        <p>{{ item.summary }}</p>
+                    </div>
+                </a>
+            {% endfor %}
         </div>
     </section>
 

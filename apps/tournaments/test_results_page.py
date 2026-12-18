@@ -37,7 +37,7 @@ class ResultsPageTests(TestCase):
                 self.assertEqual(len(results), count)
                 self.assertEqual({date.fromisoformat(row["ends_on"]).year for row in results}, {year})
                 self.assertEqual(sum(row["file_url"].endswith(".xls") for row in results), int(year == 2023))
-                self.assertEqual(sum(bool(row["news_url"]) for row in results), 11 if year == 2026 else 0)
+                self.assertEqual(sum(bool(row["news_url"]) for row in results), 10 if year == 2026 else 0)
 
     def test_uploaded_results_replace_only_their_season(self):
         season = Year.objects.create(year=2025)

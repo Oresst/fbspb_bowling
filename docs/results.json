@@ -1,0 +1,33 @@
+{
+  "tournament_type": "pins_total",
+  "dry_run": true,
+  "news": {
+    "title": "Пулковский Меридиан — 1 этап",
+    "short_description": "Результаты этапа по сумме шести партий.",
+    "publish": false
+  },
+  "divisions": [
+    {
+      "code": "men",
+      "title": "Мужчины",
+      "members": [
+        {"ref": "m1", "name": "Иванов Иван", "gender": "male", "result_no": 1},
+        {"ref": "m2", "name": "Петров Пётр", "gender": "male", "result_no": 2}
+      ],
+      "stages": [
+        {
+          "code": "qual",
+          "title": "Квалификация",
+          "results": [
+            {"result_no": 1, "final_place": 1, "official_total": 1200, "source_page": 1},
+            {"result_no": 2, "final_place": 2, "official_total": 1140, "source_page": 1}
+          ],
+          "performances": [
+            {"ref": "m1", "games": [200, 190, 210, 180, 220, 200]},
+            {"ref": "m2", "games": [190, 200, 180, 180, 190, 200]}
+          ]
+        }
+      ]
+    }
+  ]
+}

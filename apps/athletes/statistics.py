@@ -1,5 +1,4 @@
 import json
-from functools import lru_cache
 from pathlib import Path
 
 from django.db.models import Avg, Count, Exists, F, Max, Min, OuterRef, Sum
@@ -36,19 +35,8 @@ def aggregate_games(games):
     return statistics
 
 
-@lru_cache(maxsize=4)
-def archive_rows(year):
-    """Связывает спортсменов разных сезонов по номеру исходного профиля."""
-    data = json.loads((ARCHIVE / f"{year}.json").read_text(encoding="utf-8"))
-    for rows in data.values():
-        for row in rows:
-            row["athlete_id"] = int(row.pop("profile_url").rstrip("/").split("/")[-1])
-    return data
-
-
-def profile_url(athlete_id, year, archived):
-    route = "core:profile" if archived else "core:athlete_profile"
-    return reverse(route, args=[athlete_id], query={"year": year})
+def profile_url(athlete_id, year):
+    return reverse("core:athlete_profile", args=[athlete_id], query={"year": year})
 
 
 def individual_games():
@@ -69,17 +57,12 @@ def get_statistics(requested_year):
     games = individual_games()
     years = set(games.order_by().values_list("tournament__year__year", flat=True).distinct())
     archives = {int(path.stem): path for path in ARCHIVE.glob("*.json")}
-    seasons = sorted(years.union(archives), reverse=True)
+    seasons = sorted(years.union(archives, {2026}), reverse=True)
     year = next((value for value in seasons if str(value) == requested_year), seasons[0])
-    if year in years:
-        data = aggregate_games(games.filter(tournament__year__year=year))
-    else:
-        data = archive_rows(year)
-    data = {
-        gender: [
-            dict(row, profile_url=profile_url(row["athlete_id"], year, year not in years))
-            for row in rows
-        ]
-        for gender, rows in data.items()
-    }
+    if year in archives and year not in years:
+        return year, seasons, json.loads(archives[year].read_text(encoding="utf-8"))
+    data = aggregate_games(games.filter(tournament__year__year=year))
+    for rows in data.values():
+        for row in rows:
+            row["profile_url"] = profile_url(row["athlete_id"], year)
     return year, seasons, data

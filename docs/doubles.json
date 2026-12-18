@@ -1,0 +1,28 @@
+{
+  "tournament_type": "doubles",
+  "dry_run": true,
+  "divisions": [
+    {
+      "code": "women",
+      "title": "Женщины",
+      "team_size": 2,
+      "members": [
+        {"ref": "a", "name": "Петрова Ольга", "gender": "female", "result_no": 1, "slot": 1},
+        {"ref": "b", "name": "Иванова Елена", "gender": "female", "result_no": 1, "slot": 2},
+        {"ref": "c", "name": "Соколова Анна", "gender": "female"}
+      ],
+      "stages": [
+        {
+          "code": "qual",
+          "title": "Квалификация",
+          "results": [{"result_no": 1, "final_place": 1}],
+          "performances": [
+            {"ref": "a", "games": [210, 221, 185, 187, 201, 207], "personal_place": 1},
+            {"ref": "b", "games": [140, 150, 161, 172, 163, 177], "personal_place": 3},
+            {"ref": "c", "games": [170, 182, 195, 201, 205, 192], "personal_place": 2}
+          ]
+        }
+      ]
+    }
+  ]
+}

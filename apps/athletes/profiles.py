@@ -1,16 +1,14 @@
-import json
 import re
 from collections import defaultdict
-from functools import lru_cache
 
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
-from apps.tournaments.models import PersonalResult, Stage, StageResult, TournamentType
+from apps.tournaments.models import PersonalResult, Stage, StageResult
+from apps.tournaments.scoring import UNRATED
 
 from .models import Athlete, Rating
-from .standings import archived_seasons
-from .statistics import ARCHIVE, archive_rows, individual_games
+from .statistics import individual_games
 
 
 GRADES = {
@@ -30,49 +28,14 @@ def select_year(years, requested):
     return year, seasons
 
 
-@lru_cache(maxsize=1)
-def archive_index():
-    """Индексирует сезоны по исходному номеру спортсмена."""
-    profiles = {}
-    for path in ARCHIVE.glob("*.json"):
-        year = int(path.stem)
-        for gender, rows in archive_rows(year).items():
-            for row in rows:
-                entries = profiles.setdefault(row["athlete_id"], {})
-                entries[year] = (gender, row)
-    return profiles
-
-
-def archived_profile(pk, requested):
-    """Берёт сводку из статистики, партии из макета профиля или очки из рейтинга."""
-    entries = archive_index().get(pk, {})
-    year, seasons = select_year(entries, requested)
-    gender, stats = entries[year]
-    path = ARCHIVE.parent / "profiles" / str(pk) / f"{year}.json"
-    if path.exists():
-        results = json.loads(path.read_text(encoding="utf-8"))
-        return year, seasons, stats, results, False
-
-    ratings = archived_seasons()[str(year)]
-    results = []
-    for row in ratings[gender]:
-        if row["name"] == stats["name"]:
-            results = [
-                {"name": name, "points": points}
-                for name, points in zip(ratings["events"], row["scores"]) if points > 0
-            ]
-            break
-    return year, seasons, stats, results[::-1], True
-
-
 def database_profile(pk, requested):
     """Группирует партии по турнирам, сохраняя порядок этапов и игр."""
     athlete = get_object_or_404(Athlete, pk=pk)
     games = individual_games().filter(member__sportsman=athlete)
     ratings = Rating.objects.filter(sportsman=athlete).exclude(
-        tournament__tournament_type=TournamentType.NON_RATED,
+        tournament__tournament_type__in=UNRATED,
     )
-    years = set(games.values_list("tournament__year__year", flat=True))
+    years = set(athlete.memberships.values_list("tournament__year__year", flat=True))
     years.update(ratings.values_list("year__year", flat=True))
     year, seasons = select_year(years, requested)
     games = games.filter(tournament__year__year=year)
@@ -129,10 +92,9 @@ def short_label(name, index):
     return name if len(name) <= 8 else str(index)
 
 
-def get_profile(pk, requested, archived):
+def get_profile(pk, requested):
     """Исключает нулевые турниры до расчёта сводки и построения графика."""
-    load = archived_profile if archived else database_profile
-    year, seasons, source, rows, points_only = load(pk, requested)
+    year, seasons, source, rows, points_only = database_profile(pk, requested)
     stats = source.copy()
     results = []
     games = []
@@ -146,8 +108,7 @@ def get_profile(pk, requested, archived):
         stats = {"name": source["name"], "grade": source["grade"]}
         if games:
             stats.update(summarize(games))
-    parts = stats["name"].split()
-    display = parts[1:] + parts[:1] if archived else parts
+    display = stats["name"].split()
     for index, row in enumerate(reversed(results), 1):
         row["label"] = short_label(row["name"], index)
     return {
