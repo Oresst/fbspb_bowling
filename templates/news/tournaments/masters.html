@@ -1,0 +1,61 @@
+{% extends "news/tournaments/base.html" %}
+{% load static %}
+
+{% block results %}
+    {% if panels %}
+        <div class="heading">
+            <h2>Результаты матчей</h2>
+            {% if panels|length > 1 %}
+                <div class="tabs" role="group" aria-label="Выбрать матчи">
+                    {% for panel in panels %}
+                        <button aria-controls="matches-{{ panel.kind }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}">
+                            {{ panel.label }}
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        {% for panel in panels %}
+            <div class="round" id="matches-{{ panel.kind }}"{% if not forloop.first %} hidden{% endif %}>
+                <div class="matches">
+                    {% for match in panel.tables %}
+                        <article>
+                            <h3>{{ match.division }}<span>{{ panel.title }}</span></h3>
+                            <table aria-label="{{ match.division }} — {{ panel.title }}">
+                                <thead>
+                                    <tr>
+                                        <th>Спортсмен</th>
+                                        {% for number in match.games %}<th>{{ number }}-я</th>{% endfor %}
+                                        {% if match.roll_off %}<th>Ролл-офф</th>{% endif %}
+                                        <th>Счёт</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in match.rows %}
+                                        <tr{% if row.winner %} class="winner"{% endif %}>
+                                            <th scope="row">
+                                                {% if row.profile %}<a href="{{ row.profile }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}
+                                            </th>
+                                            {% for game in row.cells %}
+                                                <td>
+                                                    {% if game.won %}<b>{{ game.pins }}</b>{% else %}{{ game.pins|default_if_none:"—" }}{% endif %}
+                                                </td>
+                                            {% endfor %}
+                                            {% if match.roll_off %}<td>{{ row.roll_off|default:"—" }}</td>{% endif %}
+                                            <td>{{ row.score|default_if_none:"—" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% if panel.report %}<p class="report">{{ panel.report }}</p>{% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/masters.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

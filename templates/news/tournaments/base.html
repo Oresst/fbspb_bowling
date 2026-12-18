@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ article.title }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/tournament-news.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block content %}
+    <div class="cover">
+        {% if article.cover_key %}<img src="{{ article.cover_key.url }}" alt="">{% endif %}
+        <div class="wrap">
+            <div class="trail">
+                <a href="{% url 'core:home' %}">Главная</a>　/　
+                <a href="{% url 'core:news' %}">Новости</a>　/　{{ article.title }}
+            </div>
+            <div class="stamp">
+                <span>Результаты</span>
+                <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"j E Y" }}</time>
+            </div>
+            <h1>{{ article.title }}</h1>
+            {% if lead %}<p>{{ lead }}</p>{% endif %}
+        </div>
+    </div>
+    <div class="wrap story">
+        <div class="venue">
+            <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+            {% if tournament.starts_on != tournament.ends_on %}{{ tournament.starts_on|date:"j E Y" }} — {% endif %}
+            {{ tournament.ends_on|date:"j E Y" }}
+            <span></span>
+            <svg viewBox="0 0 24 24">
+                <path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/>
+                <circle cx="12" cy="9" r="2.7"/>
+            </svg>
+            {{ tournament.venue }}
+        </div>
+
+        {% block results %}{% endblock %}
+
+        {% if article.description %}<div class="report">{{ article.description|linebreaksbr }}</div>{% endif %}
+        {% if protocol %}
+            <div class="file">
+                <svg viewBox="0 0 40 48" aria-hidden="true">
+                    <path d="M5 2h19l11 11v32H5zM24 2v12h11"/>
+                    <rect x="0" y="20" width="32" height="17" rx="3" fill="currentColor" stroke="none"/>
+                    <text x="4" y="32" fill="white" stroke="none" font-family="Arial" font-size="11" font-weight="bold">PDF</text>
+                </svg>
+                <div>
+                    <strong>{{ tournament.name }} · Протокол турнира</strong>
+                    <p>Результаты всех этапов · PDF{% if tournament.protocol_size %} · {{ tournament.protocol_size }}{% endif %}</p>
+                </div>
+                <a class="open" href="{{ protocol }}" target="_blank" rel="noopener">
+                    Открыть PDF <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+                </a>
+                <a class="download" href="{{ protocol }}" download="{{ filename }}" aria-label="Скачать протокол турнира" title="Скачать протокол">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    {% if related %}
+        <div class="related">
+            <div class="wrap">
+                <div class="heading">
+                    <h2>Другие новости</h2>
+                    <a class="all" href="{% url 'core:news' %}">Все новости <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg></a>
+                </div>
+                <div class="cards">
+                    {% for item in related %}
+                        <a class="card" href="{{ item.url }}">
+                            <div class="photo">
+                                <div>{% if item.cover %}<img src="{{ item.cover }}" alt="" loading="lazy">{% endif %}</div>
+                                <time><b>{{ item.date|date:"j" }}</b>{{ item.date|date:"E"|slice:":3" }}</time>
+                            </div>
+                            <div class="copy">
+                                <small>
+                                    {{ item.category }}
+                                    <span><svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>{{ item.views }}</span>
+                                </small>
+                                <h3>{{ item.title }}</h3>
+                                <p>{{ item.summary }}</p>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

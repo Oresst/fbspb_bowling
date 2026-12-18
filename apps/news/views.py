@@ -1,62 +1,22 @@
 import json
 from datetime import date
-from functools import lru_cache
 from pathlib import Path
 
 from django.core.paginator import Paginator
 from django.db.models import TextField, Value
 from django.db.models.functions import Cast, Concat, Lower, Replace, TruncDate
+from django.http import Http404
 from django.templatetags.static import static
-from django.urls import reverse
-from django.utils import timezone
 from django.views.generic import DetailView, TemplateView
 
-from .models import News
+from apps.tournaments.models import TournamentType
+from .catalog import ARCHIVE_DETAILS, archive, archive_card, database_card, normalize, published_news
+from .masters import database_matches, match_panels
 
 
-SOURCE = "https://xn--90aa5bhn.xn--p1ai"
-LOCAL_COVERS = {"104": "champ.jpg", "106": "cup3.jpg"}
-
-
-def published_news():
-    """Скрывает черновики и отложенные публикации."""
-    return News.objects.filter(published_at__lte=timezone.now()).order_by("-published_at", "-pk")
-
-
-def normalize(text):
-    return text.lower().replace("ё", "е")
-
-
-@lru_cache(maxsize=1)
-def archive():
-    """Загружает карточки автономного макета без записи в базу."""
-    path = Path(__file__).parent / "data" / "news.json"
-    items = json.loads(path.read_text(encoding="utf-8"))
-    for item in items:
-        item["search"] = normalize(" ".join(item[key] for key in ("title", "text", "headline", "summary", "date")))
-        item["date"] = date.fromisoformat(item["date"])
-    return items
-
-
-def archive_card(item):
-    cover = ""
-    if item["id"] in LOCAL_COVERS:
-        cover = static("images/" + LOCAL_COVERS[item["id"]])
-    elif item["pic"].startswith("/media/"):
-        cover = SOURCE + item["pic"]
-    return {
-        "title": item["headline"], "summary": item["summary"], "date": item["date"],
-        "views": item["views"], "cover": cover, "url": f"{SOURCE}/news/{item['id']}/",
-    }
-
-
-def database_card(item):
-    return {
-        "title": item.title, "summary": item.short_description,
-        "date": timezone.localdate(item.published_at), "views": item.views_count,
-        "cover": item.cover_key.url if item.cover_key else "",
-        "url": reverse("core:news_detail", args=[item.pk]),
-    }
+TOURNAMENT_TEMPLATES = {
+    TournamentType.MASTERS: "news/tournaments/masters.html",
+}
 
 
 class NewsView(TemplateView):
@@ -117,4 +77,54 @@ class NewsDetailView(DetailView):
     context_object_name = "article"
 
     def get_queryset(self):
-        return published_news().select_related("tournament")
+        return published_news().select_related("tournament__year")
+
+    def get_template_names(self):
+        tournament = self.object.tournament
+        if tournament and tournament.tournament_type in TOURNAMENT_TEMPLATES:
+            return [TOURNAMENT_TEMPLATES[tournament.tournament_type]]
+        return super().get_template_names()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        article = self.object
+        tournament = article.tournament
+        if not tournament or tournament.tournament_type not in TOURNAMENT_TEMPLATES:
+            return context
+
+        context.update(
+            tournament=tournament, lead=article.short_description,
+            protocol=tournament.pdf_key.url if tournament.pdf_key else "",
+            filename=tournament.pdf_filename,
+            related=[database_card(item) for item in published_news().exclude(pk=article.pk)[:2]],
+        )
+        if tournament.tournament_type == TournamentType.MASTERS:
+            matches = list(database_matches(tournament))
+            context["panels"] = match_panels(matches, tournament.year.year)
+        return context
+
+
+class ArchiveNewsView(TemplateView):
+    """Архивные номера не пересекаются с первичными ключами публикаций БД."""
+
+    def get_context_data(self, **kwargs):
+        pk = str(kwargs["pk"])
+        if pk not in ARCHIVE_DETAILS:
+            raise Http404
+        path = Path(__file__).parent / "data" / f"{pk}.json"
+        event = json.loads(path.read_text(encoding="utf-8"))
+        self.template_name = TOURNAMENT_TEMPLATES[event["tournament_type"]]
+        for key in ("starts_on", "ends_on"):
+            event[key] = date.fromisoformat(event[key])
+        items = {item["id"]: item for item in archive()}
+        article = items[pk]
+        context = super().get_context_data(**kwargs)
+        context.update(
+            article={"title": article["title"], "published_at": article["date"]},
+            tournament=event, lead=event["lead"],
+            protocol=static("protocols/" + event["protocol"]), filename=event["protocol"],
+            related=[archive_card(items[number]) for number in event["related"]],
+        )
+        if event["tournament_type"] == TournamentType.MASTERS:
+            context["panels"] = match_panels(event["matches"], event["year"], event["reports"], archived=True)
+        return context

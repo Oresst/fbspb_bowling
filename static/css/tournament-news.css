@@ -1,0 +1,653 @@
+.all {
+    color: var(--blue);
+    font-weight: bold;
+    gap: 11px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.all:hover {
+    text-decoration: underline;
+}
+
+.cards {
+    display: grid;
+    gap: 24px;
+}
+
+.card {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px #0018390a,0 0 0 1px #e4ebf4;
+    background: #fff;
+}
+
+.photo {
+    position: relative;
+    aspect-ratio: 2.05;
+    overflow: hidden;
+}
+
+.photo div {
+    position: absolute;
+    inset: 0;
+    background: url("../images/news.png") center top/auto 313%;
+    transition: transform .35s;
+}
+
+.card:nth-child(2) .photo div {
+    background-position: 32% 50%;
+}
+
+.card:last-child .photo div {
+    background-position: 50% 100%;
+}
+
+.card:hover .photo div {
+    transform: scale(1.05);
+}
+
+.card:hover h3 {
+    color: var(--blue);
+}
+
+.photo time {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    border-radius: 7px;
+    background: white;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    padding: 7px 0 9px;
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.photo time b {
+    font: 700 25px/1.2 Oswald;
+    margin-bottom: 3px;
+}
+
+.copy {
+    padding: 21px 22px 26px;
+}
+
+small {
+    color: var(--blue);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font-weight: bold;
+}
+
+small span {
+    color: #64748b;
+    gap: 6px;
+    font-weight: 400;
+}
+
+small svg {
+    width: 17px;
+}
+
+.copy p {
+    font-size: 15px;
+    color: #53627b;
+    line-height: 1.45;
+    margin-top: 9px;
+}
+
+.cover {
+    color: white;
+    background: #040e25;
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+}
+
+.cover:before {
+    position: absolute;
+    content: '';
+    inset: 0 0 0 25%;
+    background: url("../images/news.png") center top/auto 307% no-repeat;
+    z-index: -2;
+}
+
+.cover:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,#030f2a 23%,#030f2ae8 35%,#030f2a1a 61%,transparent 85%,#020b222b);
+    z-index: -1;
+}
+
+.cover .wrap {
+    padding: 32px 0 45px;
+}
+
+.trail {
+    font-size: 14px;
+    color: #bdcce7;
+    margin-bottom: 39px;
+}
+
+.trail a:hover {
+    text-decoration: underline;
+}
+
+.stamp, .venue, .tabs, .file, .file .open, .download, .matches h3 {
+    display: flex;
+    align-items: center;
+}
+
+.stamp {
+    gap: 16px;
+}
+
+.stamp span {
+    background: #db1f3b;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    border-radius: 5px;
+    padding: 7px 10px;
+}
+
+.stamp time {
+    background: none;
+    position: static;
+    width: auto;
+    padding: 0;
+    font: 15px Arial;
+    text-transform: none;
+}
+
+.cover h1 {
+    font-size: clamp(52px,5.4vw,86px);
+    margin: 13px 0 19px;
+}
+
+.cover p {
+    font-size: 19px;
+    line-height: 1.5;
+    color: #edf6ff;
+    max-width: min(43%,480px);
+}
+
+main {
+    background: #f4f7fc;
+}
+
+.story {
+    padding-bottom: 44px;
+}
+
+.venue {
+    gap: 9px;
+    margin-bottom: 30px;
+    padding: 24px 0;
+    color: #3a5275;
+    font-weight: 600;
+    font-size: 15px;
+    border-bottom: 1px solid #dce4ef;
+}
+
+.venue svg {
+    color: var(--blue);
+    width: 19px;
+}
+
+.venue span {
+    height: 19px;
+    border-left: 1px solid #c1cde0;
+    margin: 0 11px;
+}
+
+.heading h2 {
+    font-size: 34px;
+}
+
+.heading {
+    margin-bottom: 23px;
+}
+
+.tabs {
+    background: #e4ebf5;
+    padding: 4px;
+    border-radius: 10px;
+}
+
+.tabs button {
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 15px;
+    color: #465d7e;
+    padding: 12px 22px;
+}
+
+.tabs [aria-pressed=true] {
+    background: #0c2854;
+    color: white;
+}
+
+.matches {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 24px;
+}
+
+.matches article, .file {
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #dae4f1;
+    overflow: hidden;
+}
+
+.matches h3 {
+    background: #092148;
+    color: white;
+    font: 700 23px Oswald;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    margin: 0;
+    padding: 15px 24px;
+    justify-content: space-between;
+}
+
+.matches h3 span {
+    font: bold 13px Arial;
+    text-transform: none;
+    color: #bfdaff;
+}
+
+.matches :is(td, th) {
+    text-align: center;
+    font-size: 16px;
+    padding: 17px 7px;
+    font-variant-numeric: tabular-nums;
+}
+
+.matches thead th {
+    font-size: 13px;
+    padding: 12px 7px;
+}
+
+.matches :is(td, th):first-child {
+    text-align: left;
+    padding-left: 24px;
+    width: 44%;
+}
+
+.matches tbody th {
+    background: white;
+    white-space: normal;
+    color: #102344;
+}
+
+.matches td {
+    color: #536885;
+}
+
+.matches td b {
+    color: #0058c7;
+}
+
+.matches td:last-child {
+    font-size: 22px;
+    font-weight: bold;
+    color: #0e2446;
+    background: #f2f6fb;
+    width: 15%;
+}
+
+.matches .winner td:last-child {
+    background: #0857ce;
+    color: white;
+}
+
+.report {
+    line-height: 1.6;
+    color: #354b6b;
+    margin: 24px 0;
+    font-size: 17px;
+}
+
+.file {
+    gap: 15px;
+    padding: 20px 24px;
+}
+
+.file>svg {
+    width: 38px;
+    height: 46px;
+    color: #dc233c;
+}
+
+.file strong {
+    font-size: 18px;
+}
+
+.file p {
+    color: #556b87;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.file .open, .download {
+    height: 45px;
+    color: white;
+    background: #0755c9;
+    padding: 0 18px;
+    border-radius: 8px;
+    font: bold 15px Arial;
+    gap: 10px;
+    justify-content: center;
+}
+
+.file .open {
+    margin-left: auto;
+}
+
+.file .open svg {
+    transform: rotate(-45deg);
+}
+
+.download {
+    padding: 0 12px;
+    color: #0755c9;
+    background: #eaf2ff;
+}
+
+.file .open:hover, .download:hover {
+    background: #0b2754;
+    color: white;
+}
+
+.related {
+    background: white;
+    padding: 45px 0 58px;
+}
+
+.cards {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.cards .photo {
+    aspect-ratio: 3;
+}
+
+.cards .card:first-child .photo div {
+    background-position: center 50%;
+}
+
+.cards .card:last-child .photo div {
+    background-position: center bottom;
+}
+
+@media (max-width:1000px) {
+    .matches {
+        gap: 14px;
+    }
+
+    .matches :is(td, th):first-child {
+        padding-left: 14px;
+    }
+
+    .matches tbody th, .matches td {
+        font-size: 14px;
+    }
+
+    .matches h3 {
+        padding: 13px 16px;
+    }
+
+    .cover:before {
+        left: 37%;
+    }
+
+    .cover p {
+        max-width: 48%;
+    }
+}
+
+@media (max-width:820px) {
+    .matches, .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .heading h2 {
+        font-size: 28px;
+    }
+
+    .cover:before {
+        left: 48%;
+        background-size: auto 305%;
+    }
+
+    .cover p {
+        font-size: 16px;
+    }
+
+    .cover:after {
+        background: linear-gradient(90deg,#030f2a 25%,#030f2af5 48%,transparent 80%);
+    }
+
+    .tabs button {
+        font-size: 14px;
+        padding: 11px 16px;
+    }
+
+    .file {
+        flex-wrap: wrap;
+        padding: 17px;
+        gap: 10px;
+    }
+
+    .file strong {
+        font-size: 16px;
+    }
+}
+
+@media (max-width:620px) {
+    .cover:before {
+        inset: 0 0 auto;
+        height: 185px;
+        background-position: center top;
+    }
+
+    .cover:after {
+        background: linear-gradient(180deg,#030f2acd,transparent 18%,#030f2a20 26%,#030f2a 48%);
+    }
+
+    .cover .wrap {
+        padding: 17px 0 24px;
+    }
+
+    .trail {
+        font-size: 12px;
+        margin-bottom: 132px;
+        color: white;
+        text-shadow: 0 1px 4px #001;
+    }
+
+    .stamp time {
+        font-size: 13px;
+    }
+
+    .stamp span {
+        font-size: 10px;
+    }
+
+    .cover h1 {
+        font-size: 43px;
+        margin: 11px 0 14px;
+    }
+
+    .cover p {
+        max-width: none;
+        font-size: 16px;
+    }
+
+    .venue {
+        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 17px 0;
+        margin-bottom: 22px;
+    }
+
+    .venue span {
+        margin: 0 2px;
+    }
+
+    .venue svg {
+        width: 15px;
+    }
+
+    .heading {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .tabs {
+        width: 100%;
+    }
+
+    .tabs button {
+        flex: 1;
+    }
+
+    .matches h3 {
+        font-size: 20px;
+    }
+
+    .matches :is(td, th) {
+        padding: 14px 4px;
+    }
+
+    .matches th:first-child {
+        width: 41%;
+    }
+
+    .matches thead th {
+        font-size: 12px;
+    }
+
+    .matches td:last-child {
+        font-size: 19px;
+    }
+
+    .report {
+        font-size: 15px;
+        margin: 18px 0;
+    }
+
+    .file div {
+        width: calc(100% - 49px);
+    }
+
+    .file>svg {
+        width: 32px;
+    }
+
+    .file p {
+        font-size: 12px;
+    }
+
+    .file .open {
+        flex: 1;
+        margin-left: 0;
+    }
+
+    .story {
+        padding-bottom: 28px;
+    }
+
+    .related {
+        padding: 30px 0;
+    }
+
+    .related .heading {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .related h2 {
+        font-size: 23px;
+    }
+
+    .related .all {
+        font-size: 13px;
+    }
+
+    .related .photo {
+        aspect-ratio: 2.3;
+    }
+}
+
+.cover img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 75%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+
+.card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.story, .cover, .related {
+    overflow-wrap: anywhere;
+}
+
+.matches article {
+    overflow-x: auto;
+}
+
+.matches table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.matches thead th {
+    color: #53627b;
+    background: #f6f8fc;
+    white-space: nowrap;
+}
+
+.matches tr + tr {
+    border-top: 1px solid #e5ecf6;
+}
+
+.matches th a:hover {
+    color: var(--blue);
+}
+
+.file {
+    margin-top: 24px;
+}
+
+@media (max-width:620px) {
+    .cover img {
+        width: 100%;
+        height: 185px;
+    }
+
+    .matches thead th {
+        white-space: normal;
+    }
+
+    .matches td, .matches th {
+        min-width: 34px;
+    }
+}

@@ -18,7 +18,7 @@
                     ФБСПБ
                 </a>
                 <nav>
-                    <a href="{% url 'core:news' %}"{% if request.resolver_match.url_name == 'news' or request.resolver_match.url_name == 'news_detail' %} aria-current="page"{% endif %}>Новости</a>
+                    <a href="{% url 'core:news' %}"{% if request.resolver_match.url_name == 'news' or request.resolver_match.url_name == 'news_detail' or request.resolver_match.url_name == 'archive_news' %} aria-current="page"{% endif %}>Новости</a>
                     <details>
                         <summary>Федерация</summary>
                         <div>

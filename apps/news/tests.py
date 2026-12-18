@@ -17,7 +17,7 @@ class NewsTests(TestCase):
         self.assertContains(response, "1–6 из 108")
         self.assertContains(response, 'class="story feature"', count=1)
         self.assertContains(response, 'class="story side"', count=2)
-        self.assertContains(response, "https://xn--90aa5bhn.xn--p1ai/news/114/")
+        self.assertContains(response, reverse("core:archive_news", args=[114]))
         self.assertEqual(len(response.context["cards"]), 6)
         self.assertContains(self.client.get(self.url, {"page": 999}), "103–108 из 108")
         self.assertContains(self.client.get(self.url, {"page": -1}), "1–6 из 108")
