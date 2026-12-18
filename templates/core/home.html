@@ -103,127 +103,35 @@
             </div>
             <div class="board">
                 <div class="months" role="group" aria-label="Выбор месяца">
-                    <button type="button" aria-controls="month-1" aria-pressed="false">Январь</button>
-                    <button type="button" aria-controls="month-2" aria-pressed="false">Февраль</button>
-                    <button type="button" aria-controls="month-3" aria-pressed="false">Март</button>
-                    <button type="button" aria-controls="month-4" aria-pressed="false">Апрель</button>
-                    <button type="button" aria-controls="month-5" aria-pressed="false">Май</button>
-                    <button type="button" aria-controls="month-6" aria-pressed="false">Июнь</button>
-                    <button type="button" aria-controls="month-7" aria-pressed="false">Июль</button>
-                    <button type="button" aria-controls="month-8" aria-pressed="false">Август</button>
-                    <button type="button" aria-controls="month-9" aria-pressed="false">Сентябрь</button>
-                    <button type="button" aria-controls="month-10" aria-pressed="false">Октябрь</button>
-                    <button type="button" aria-controls="month-11" aria-pressed="false">Ноябрь</button>
-                    <button type="button" aria-controls="month-12" aria-pressed="true">Декабрь</button>
+                    {% for month, label in months %}
+                        <button
+                            type="button"
+                            data-month="{{ month|date:'Y-m' }}"
+                            aria-controls="calendar-results"
+                            aria-pressed="{% if month.month == today.month %}true{% else %}false{% endif %}"
+                        >{{ label|capfirst }}</button>
+                    {% endfor %}
                 </div>
-                <div class="results" aria-live="polite">
+                <div
+                    class="results"
+                    id="calendar-results"
+                    data-tournaments="{{ tournament_data }}"
+                    aria-live="polite"
+                >
                     <table>
                         <thead>
                             <tr>
                                 <th>№</th>
                                 <th>Соревнование</th>
-                                <th>Город</th>
+                                <th>Место проведения</th>
                                 <th>Дата начала</th>
                                 <th>Дата окончания</th>
                                 <th>Положение</th>
                             </tr>
                         </thead>
-                        <tbody id="month-1" aria-label="Январь" hidden>
-                            <tr>
-                                <td>1</td>
-                                <td>Пулковский меридиан 1 тур Р1</td>
-                                <td>Санкт-Петербург</td>
-                                <td>12.01</td>
-                                <td>12.01</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>ЧСПБ пары смешанные</td>
-                                <td>Санкт-Петербург</td>
-                                <td>26.01</td>
-                                <td>26.01</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>3</td>
-                                <td>ЧСПБ пары</td>
-                                <td>Санкт-Петербург</td>
-                                <td>27.01</td>
-                                <td>27.01</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>4</td>
-                                <td>Финалы пары смешанные/пары</td>
-                                <td>Санкт-Петербург</td>
-                                <td>28.01</td>
-                                <td>28.01</td>
-                                <td></td>
-                            </tr>
-                        </tbody>
-                        <tbody id="month-2" aria-label="Февраль" hidden>
-                            <tr>
-                                <td>1</td>
-                                <td>Пулковский меридиан 2 тур Р2</td>
-                                <td>Санкт-Петербург</td>
-                                <td>09.02</td>
-                                <td>10.02</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>ЧСПБ команды 3 человека</td>
-                                <td>Санкт-Петербург</td>
-                                <td>24.02</td>
-                                <td>25.02</td>
-                                <td></td>
-                            </tr>
-                        </tbody>
-                        <tbody id="month-3" aria-label="Март" hidden>
-                            <tr>
-                                <td>1</td>
-                                <td>Пулковский меридиан 3 этап Р1</td>
-                                <td>Санкт-Петербург</td>
-                                <td>02.03</td>
-                                <td>02.03</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>Пулковский меридиан 4 тур Р1</td>
-                                <td>Санкт-Петербург</td>
-                                <td>23.03</td>
-                                <td>23.03</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>3</td>
-                                <td>Пулковский меридиан финал А</td>
-                                <td>Санкт-Петербург</td>
-                                <td>24.03</td>
-                                <td>24.03</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>4</td>
-                                <td>Пулковский меридиан 5 тур Р1</td>
-                                <td>Санкт-Петербург</td>
-                                <td>30.03</td>
-                                <td>30.03</td>
-                                <td></td>
-                            </tr>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
-                    <p class="empty" id="month-4" hidden>Апрель · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-5" hidden>Май · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-6" hidden>Июнь · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-7" hidden>Июль · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-8" hidden>Август · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-9" hidden>Сентябрь · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-10" hidden>Октябрь · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-11" hidden>Ноябрь · В календаре пока нет соревнований</p>
-                    <p class="empty" id="month-12">Декабрь · В календаре пока нет соревнований</p>
+                    <p class="empty" hidden></p>
                 </div>
             </div>
         </div>
