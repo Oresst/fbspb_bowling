@@ -34,7 +34,17 @@ function addTournament(tournament, number) {
     row.insertCell().textContent = tournament.venue;
     row.insertCell().textContent = formatDate(tournament.starts_on);
     row.insertCell().textContent = formatDate(tournament.ends_on);
-    row.insertCell().textContent = '—';
+    const regulationCell = row.insertCell();
+
+    if (tournament.regulation_url) {
+        const link = document.createElement('a');
+        link.href = tournament.regulation_url;
+        link.textContent = 'Регламент';
+        link.setAttribute('aria-label', `Регламент соревнования «${tournament.name}»`);
+        regulationCell.append(link);
+    } else {
+        regulationCell.textContent = '—';
+    }
 }
 
 // Обновляет таблицу из данных страницы без дополнительных запросов.

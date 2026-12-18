@@ -11,7 +11,7 @@ from django.template.loader import render_to_string
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
-from apps.tournaments.models import State, Tournament, TournamentType
+from apps.tournaments.models import Calendar
 
 from .models import Year
 
@@ -49,16 +49,14 @@ class HomeTests(TestCase):
         year = Year.objects.create(year=2027)
         other_year = Year.objects.create(year=2026)
         title = 'Кубок "Зима" & <финал>'
-        for season, name, state, month in [
-            (year, "Осень", State.PUBLISHED, 9),
-            (year, title, State.PUBLISHED, 2),
-            (year, "Черновик", State.DRAFT, 1),
-            (other_year, "Прошлый год", State.PUBLISHED, 4),
+        for season, name, month in [
+            (year, "Осень", 9),
+            (year, title, 2),
+            (other_year, "Прошлый год", 4),
         ]:
-            Tournament.objects.create(
-                year=season, name=name, state=state, venue="Санкт-Петербург",
+            Calendar.objects.create(
+                year=season, name=name, venue="Санкт-Петербург",
                 starts_on=date(season.year, month, 1), ends_on=date(season.year, month, 2),
-                tournament_type=TournamentType.PINS_TOTAL,
             )
         with self.assertNumQueries(1):
             response = self.client.get(reverse("core:home"))
@@ -76,10 +74,10 @@ class HomeTests(TestCase):
 
     def test_seed_is_repeatable(self):
         call_command("seed_calendar_2026")
-        count = Tournament.objects.filter(year__year=2026).count()
+        count = Calendar.objects.filter(year__year=2026).count()
         self.assertGreater(count, 1)
         call_command("seed_calendar_2026")
-        self.assertEqual(Tournament.objects.count(), count)
+        self.assertEqual(Calendar.objects.count(), count)
         self.assertEqual(Year.objects.count(), 1)
 
     def test_home_links_to_leadership(self):

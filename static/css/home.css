@@ -429,8 +429,12 @@ td a {
 
     .results .single-day td:nth-child(5),
     .results td:first-child,
-    .results td:last-child {
+    .results td:last-child:not(:has(a)) {
         display: none;
+    }
+
+    .results td:last-child:has(a) {
+        grid-column: 1 / -1;
     }
 
     .results td:nth-child(2) {

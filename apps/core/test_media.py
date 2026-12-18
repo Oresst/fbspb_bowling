@@ -88,7 +88,7 @@ class MinioTests(TestCase):
         year = Year.objects.create(year=2026)
         cases = [
             (Tournament, "tournaments_tournament", "pdf_key", "pdf_filename", dict(
-                name="Кубок", venue="СПб", tournament_type="pins_total", state="draft",
+                name="Кубок", venue="СПб", tournament_type="pins_total",
                 starts_on="01.01.2026", ends_on="02.01.2026",
             )),
             (Document, "documents_document", "file_key", "filename", dict(title="Кубок", type="regulation")),

@@ -5,8 +5,17 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from apps.core.admin import FederationAdmin
-from .models import Division, Member, Tournament
+from .models import Calendar, Division, Member, Tournament
 from .results_admin import results_view
+
+
+@admin.register(Calendar)
+class CalendarAdmin(FederationAdmin):
+    list_display = ("name", "year", "starts_on", "ends_on", "venue", "regulation")
+    list_filter = ("year", "starts_on")
+    search_fields = ("name", "venue", "regulation__title")
+    list_select_related = ("year", "regulation")
+    ordering = ("-year__year", "starts_on", "id")
 
 
 class TournamentForm(forms.ModelForm):
@@ -24,13 +33,13 @@ class TournamentForm(forms.ModelForm):
 @admin.register(Tournament)
 class TournamentAdmin(FederationAdmin):
     form = TournamentForm
-    list_display = ("name", "starts_on", "ends_on", "tournament_type", "state", "results", "protocol")
+    list_display = ("name", "starts_on", "ends_on", "tournament_type", "results", "protocol")
     search_fields = ("name", "venue")
-    list_filter = ("year", "state", "tournament_type")
+    list_filter = ("year", "tournament_type")
     ordering = ("-starts_on", "name")
     readonly_fields = ("results", "pdf_filename")
     fields = ("name", "year", "tournament_type", "starts_on", "ends_on",
-              "venue", "pdf_key", "pdf_filename", "state", "results")
+              "venue", "pdf_key", "pdf_filename", "results")
 
     def get_urls(self):
         return [

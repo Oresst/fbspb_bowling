@@ -15,11 +15,6 @@ class DocumentAdmin(FederationAdmin):
     ordering = ("-year__year", "title")
     list_select_related = ("year",)
 
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        if db_field.name == "type":
-            kwargs["help_text"] = "Код раздела латиницей, например regulation."
-        return super().formfield_for_dbfield(db_field, request, **kwargs)
-
     @admin.display(description="Файл")
     def download(self, obj):
         if obj.file_key:

@@ -92,6 +92,6 @@ class AdminTests(TestCase):
     def test_tournament_form(self):
         url = reverse("admin:tournaments_tournament_add")
         data = dict(year=self.year.pk, name="Чемпионат", starts_on="01.01.2026", ends_on="02.01.2026",
-                    tournament_type="pins_total", venue="СПб", state="draft")
+                    tournament_type="pins_total", venue="СПб")
         self.assertEqual(self.client.post(url, data).status_code, 302)
         self.assertContains(self.client.post(url, dict(data, ends_on="31.12.2025")), "раньше даты начала")

@@ -3,6 +3,7 @@ from django.db.models import F, Q
 from django.db.models.functions import Coalesce
 
 from apps.core.storage import MediaFileField
+from apps.documents.models import DocumentType
 
 
 class TournamentType(models.TextChoices):
@@ -19,9 +20,37 @@ class TournamentType(models.TextChoices):
     MIXED_DOUBLES = "mixed_doubles", "Смешанные пары"
 
 
-class State(models.TextChoices):
-    DRAFT = "draft", "Черновик"
-    PUBLISHED = "published", "Опубликован"
+class Calendar(models.Model):
+    year = models.ForeignKey("core.Year", models.PROTECT, db_index=False, verbose_name="Год")
+    name = models.TextField("Название")
+    starts_on = models.DateField("Начало")
+    ends_on = models.DateField("Окончание")
+    venue = models.TextField("Место проведения")
+    regulation = models.ForeignKey(
+        "documents.Document",
+        on_delete=models.PROTECT,
+        verbose_name="Регламент",
+        related_name="calendar_entries",
+        limit_choices_to={"type": DocumentType.REGULATION},
+        blank=True,
+        null=True,
+    )
+
+    class Meta:
+        verbose_name = "событие календаря"
+        verbose_name_plural = "Календарь"
+        db_table = "calendar"
+        indexes = [models.Index(fields=["year", "starts_on"], name="calendar_year_start")]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(ends_on__gte=F("starts_on")),
+                name="calendar_dates",
+                violation_error_message="Дата окончания раньше даты начала.",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class Tournament(models.Model):
@@ -31,11 +60,10 @@ class Tournament(models.Model):
     starts_on = models.DateField("Начало")
     ends_on = models.DateField("Окончание")
     venue = models.TextField("Место проведения")
-    pdf_key = MediaFileField("Протокол PDF",
+    pdf_key = MediaFileField("Результаты PDF",
         upload_to="tournaments/", original_name="pdf_filename", null=True, blank=True,
     )
-    pdf_filename = models.TextField("Имя протокола", null=True, blank=True)
-    state = models.TextField("Статус", choices=State, default=State.DRAFT, db_default="draft")
+    pdf_filename = models.TextField("Имя PDF", null=True, blank=True)
 
     class Meta:
         verbose_name = "турнир"
@@ -48,7 +76,6 @@ class Tournament(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["id", "year"], name="tournament_id_year"),
             models.CheckConstraint(condition=Q(tournament_type__in=TournamentType.values), name="tournament_type"),
-            models.CheckConstraint(condition=Q(state__in=State.values), name="tournament_state"),
             models.CheckConstraint(condition=Q(ends_on__gte=F("starts_on")), name="tournament_dates"),
             models.CheckConstraint(
                 condition=Q(pdf_key__isnull=True, pdf_filename__isnull=True)
