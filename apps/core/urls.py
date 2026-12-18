@@ -1,12 +1,15 @@
 from django.urls import path
 
 from apps.athletes.views import ProfileView, RatingView, StatisticView
+from apps.news.views import NewsDetailView, NewsView
 from apps.tournaments.views import ResultsView
 from .views import CalendarView, ContactsView, HomeView, LeadershipView
 
 app_name = "core"
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
+    path("news/", NewsView.as_view(), name="news"),
+    path("news/<int:pk>/", NewsDetailView.as_view(), name="news_detail"),
     path("calendar/", CalendarView.as_view(), name="calendar"),
     path("results/", ResultsView.as_view(), name="results"),
     path("rating/", RatingView.as_view(), name="rating"),

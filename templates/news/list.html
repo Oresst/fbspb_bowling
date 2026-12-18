@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Новости и события · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/news.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block content %}
+    <div class="wrap archive">
+        <div class="crumbs"><a href="{% url 'core:home' %}">Главная</a>　/　Новости</div>
+        <div class="mast">
+            <h1>Новости и события</h1>
+            <form class="controls" method="get" action="{% url 'core:news' %}" role="search">
+                <label class="find">
+                    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input type="search" name="q" value="{{ query }}" placeholder="Поиск по новостям" aria-label="Поиск по новостям">
+                </label>
+                <label class="year">
+                    <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                    <select name="year" aria-label="Год публикации">
+                        <option value="">Все годы</option>
+                        {% for value in years %}
+                            <option value="{{ value }}"{% if value == year %} selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <noscript><button>Найти</button></noscript>
+            </form>
+        </div>
+        <div id="news-results">
+            <div class="feed">
+                {% for card in cards %}
+                    <a class="story{% if highlight and forloop.first %} feature{% elif highlight and forloop.counter <= 3 %} side{% endif %}" href="{{ card.url }}">
+                        <div class="cover">
+                            <div class="art {% cycle 'one' 'one middle' 'two' 'one lower' 'two middle' 'two lower' %}"></div>
+                            {% if card.cover %}
+                                <img src="{{ card.cover }}" alt="" loading="lazy">
+                            {% endif %}
+                        </div>
+                        <div class="description">
+                            <div class="line">
+                                <time datetime="{{ card.date|date:'Y-m-d' }}">{{ card.date|date:"j E Y" }}</time>
+                                <span class="views" title="Просмотры">
+                                    <svg><use href="{% static 'images/icons.svg' %}#eye" /></svg>
+                                    {{ card.views }}
+                                </span>
+                            </div>
+                            <div class="caption">
+                                <h3>{{ card.title }}</h3>
+                                <span class="jump"><svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg></span>
+                            </div>
+                            {% if card.summary %}<p>{{ card.summary }}</p>{% endif %}
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="nothing">
+                        <h3>Ничего не найдено</h3>
+                        <a href="{% url 'core:news' %}">Сбросить фильтры</a>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="bottom">
+                <span role="status">
+                    {% if cards %}{{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}{% else %}Найдено 0{% endif %}
+                </span>
+                {% if page.has_other_pages %}
+                    <div class="numbers" role="group" aria-label="Страницы новостей">
+                        <a class="page" aria-label="Предыдущая страница"
+                           {% if page.has_previous %}href="{% querystring page=page.previous_page_number %}"{% else %}aria-disabled="true"{% endif %}>
+                            <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+                        </a>
+                        {% for number in pages %}
+                            {% if number == page.paginator.ELLIPSIS %}
+                                <span>{{ number }}</span>
+                            {% else %}
+                                <a class="page" href="{% querystring page=number %}" aria-label="Страница {{ number }}"
+                                   {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        <a class="page" aria-label="Следующая страница"
+                           {% if page.has_next %}href="{% querystring page=page.next_page_number %}"{% else %}aria-disabled="true"{% endif %}>
+                            <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/news.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

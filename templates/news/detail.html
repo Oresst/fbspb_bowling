@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ article.title }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/news.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block content %}
+    <article class="wrap archive publication">
+        <div class="crumbs">
+            <a href="{% url 'core:home' %}">Главная</a>　/　<a href="{% url 'core:news' %}">Новости</a>
+        </div>
+        <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"j E Y" }}</time>
+        <h1>{{ article.title }}</h1>
+        {% if article.cover_key %}
+            <img src="{{ article.cover_key.url }}" alt="">
+        {% endif %}
+        {{ article.description|default:article.short_description|linebreaks }}
+        {% if article.tournament.pdf_key %}
+            <a class="btn" href="{{ article.tournament.pdf_key.url }}">Протокол турнира (PDF)</a>
+        {% endif %}
+    </article>
+{% endblock %}

@@ -1,3 +1,52 @@
-from django.test import TestCase
+from datetime import timedelta
 
-# Create your tests here.
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import News
+
+
+class NewsTests(TestCase):
+    def setUp(self):
+        self.url = reverse("core:news")
+
+    def test_archive_navigation_and_pagination(self):
+        self.assertContains(self.client.get(reverse("core:home")), f'href="{self.url}"', count=2)
+        response = self.client.get(self.url)
+        self.assertContains(response, "1–6 из 108")
+        self.assertContains(response, 'class="story feature"', count=1)
+        self.assertContains(response, 'class="story side"', count=2)
+        self.assertContains(response, "https://xn--90aa5bhn.xn--p1ai/news/114/")
+        self.assertEqual(len(response.context["cards"]), 6)
+        self.assertContains(self.client.get(self.url, {"page": 999}), "103–108 из 108")
+        self.assertContains(self.client.get(self.url, {"page": -1}), "1–6 из 108")
+
+    def test_archive_search_and_reset(self):
+        response = self.client.get(self.url, {"year": 2026, "q": "четверки Чемпионат"})
+        self.assertContains(response, "Чемпионат Санкт-Петербурга · Четвёрки")
+        self.assertNotContains(response, 'class="story feature"')
+        self.assertContains(self.client.get(self.url, {"q": "Несуществующаяфраза"}), "Сбросить фильтры")
+
+    def test_drafts_and_future_publications_are_private(self):
+        for date in (None, timezone.now() + timedelta(days=1)):
+            article = News.objects.create(title="Скрытая публикация", published_at=date)
+            url = reverse("core:news_detail", args=[article.pk])
+            self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertContains(self.client.get(self.url), "1–6 из 108")
+
+    def test_published_articles_replace_archive_before_filtering(self):
+        now = timezone.now()
+        year = timezone.localdate(now).year
+        article = News.objects.create(
+            title="Четвёрки", short_description="Итоги Кубка", description="<script>test</script>",
+            views_count=42, published_at=now,
+        )
+        News.objects.create(title="Другая статья", published_at=now - timedelta(days=400))
+        response = self.client.get(self.url, {"year": year, "q": "КУБКА четверки"})
+        self.assertContains(response, "1–1 из 1")
+        url = reverse("core:news_detail", args=[article.pk])
+        self.assertContains(response, f'href="{url}"')
+        self.assertNotContains(response, "Другая статья")
+        self.assertContains(self.client.get(url), "&lt;script&gt;test&lt;/script&gt;")
+        self.assertContains(self.client.get(self.url, {"q": "Мастерс"}), "Ничего не найдено")
