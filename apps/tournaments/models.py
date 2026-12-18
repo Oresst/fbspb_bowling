@@ -2,7 +2,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Coalesce
 
-from apps.core.storage import MediaFileField
+from apps.core.storage import MediaFileField, protocol_path
 from apps.documents.models import DocumentType
 
 
@@ -61,7 +61,7 @@ class Tournament(models.Model):
     ends_on = models.DateField("Окончание")
     venue = models.TextField("Место проведения")
     pdf_key = MediaFileField("Результаты PDF",
-        upload_to="tournaments/", original_name="pdf_filename", null=True, blank=True,
+        upload_to=protocol_path, original_name="pdf_filename", null=True, blank=True,
     )
     pdf_filename = models.TextField("Имя PDF", null=True, blank=True)
 

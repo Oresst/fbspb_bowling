@@ -1,6 +1,6 @@
 from django.db import models
 
-from apps.core.storage import MediaFileField
+from apps.core.storage import MediaFileField, news_cover_path
 
 
 class News(models.Model):
@@ -12,7 +12,7 @@ class News(models.Model):
     short_description = models.TextField("Краткое описание", blank=True, default="", db_default="")
     description = models.TextField("Текст новости", blank=True, default="", db_default="")
     views_count = models.PositiveBigIntegerField("Просмотры", default=0, db_default=0)
-    cover_key = MediaFileField("Обложка", upload_to="news/", null=True, blank=True)
+    cover_key = MediaFileField("Обложка", upload_to=news_cover_path, null=True, blank=True)
     published_at = models.DateTimeField("Дата публикации", null=True, blank=True)
 
     class Meta:

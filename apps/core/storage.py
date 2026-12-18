@@ -5,7 +5,20 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.files.storage import storages
 from django.db import models
 from django.db.models.fields.files import FieldFile
+from django.utils import timezone
 from storages.backends.s3 import S3Storage
+
+
+def document_path(instance, filename):
+    return f"{instance.year.year}/{instance.type}/{filename}"
+
+
+def protocol_path(instance, filename):
+    return f"{instance.year.year}/protocols/{filename}"
+
+
+def news_cover_path(instance, filename):
+    return f"{timezone.localdate().year}/news/{filename}"
 
 
 class PublicMediaStorage(S3Storage):

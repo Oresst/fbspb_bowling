@@ -5,10 +5,13 @@
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
       "Resource": [
-        "arn:aws:s3:::fbspb-media/athletes/*",
-        "arn:aws:s3:::fbspb-media/news/*",
-        "arn:aws:s3:::fbspb-media/tournaments/*",
-        "arn:aws:s3:::fbspb-media/documents/*"
+        "arn:aws:s3:::fbspb-media/????/regulation/*",
+        "arn:aws:s3:::fbspb-media/????/award_order/*",
+        "arn:aws:s3:::fbspb-media/????/rating/*",
+        "arn:aws:s3:::fbspb-media/????/calendar/*",
+        "arn:aws:s3:::fbspb-media/????/anti_doping/*",
+        "arn:aws:s3:::fbspb-media/????/protocols/*",
+        "arn:aws:s3:::fbspb-media/????/news/*"
       ]
     }
   ]

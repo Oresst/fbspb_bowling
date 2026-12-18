@@ -1,8 +1,6 @@
 from django.db import models
 from django.db.models import Q
 
-from apps.core.storage import MediaFileField
-
 
 class Athlete(models.Model):
     class Gender(models.TextChoices):
@@ -12,7 +10,6 @@ class Athlete(models.Model):
     name = models.TextField("Фамилия и имя")
     gender = models.TextField("Пол", choices=Gender)
     grade = models.TextField("Разряд", null=True, blank=True)
-    photo_key = MediaFileField("Фотография", upload_to="athletes/", null=True, blank=True)
 
     class Meta:
         verbose_name = "спортсмен"

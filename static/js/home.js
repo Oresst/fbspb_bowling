@@ -39,7 +39,8 @@ function addTournament(tournament, number) {
     if (tournament.regulation_url) {
         const link = document.createElement('a');
         link.href = tournament.regulation_url;
-        link.textContent = 'Регламент';
+        link.className = 'regulation-link';
+        link.title = 'Открыть регламент';
         link.setAttribute('aria-label', `Регламент соревнования «${tournament.name}»`);
         regulationCell.append(link);
     } else {

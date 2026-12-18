@@ -8,9 +8,9 @@ from botocore.exceptions import ClientError
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.test import TestCase
+from django.utils import timezone
 
-from apps.athletes.models import Athlete
-from apps.documents.models import Document
+from apps.documents.models import Document, DocumentType
 from apps.news.models import News
 from apps.tournaments.models import Tournament
 
@@ -27,12 +27,15 @@ class MinioTests(TestCase):
         )
         event.full_clean()
         event.save()
+        upload_year = timezone.localdate().year
         cases = [
-            (event, "pdf_key", "tournaments", "pdf_filename"),
-            (News(title="Новость"), "cover_key", "news", None),
-            (Athlete(name="Тест", gender="male"), "photo_key", "athletes", None),
-            (Document(year=year, type="regulation", title="Документ"), "file_key", "documents", "filename"),
+            (event, "pdf_key", "2026/protocols", "pdf_filename"),
+            (News(title="Новость"), "cover_key", f"{upload_year}/news", None),
         ]
+        document_year = Year.objects.create(year=2025)
+        for kind in DocumentType.values:
+            document = Document(year=document_year, type=kind, title="Документ")
+            cases.append((document, "file_key", f"2025/{kind}", "filename"))
         for obj, field, prefix, original in cases:
             with self.subTest(field=field):
                 filename = "Кубок 2026.pdf" if original else "Фото.jpg"
