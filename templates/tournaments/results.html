@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Результаты турниров {{ year|default_if_none:"" }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/results.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="banner">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Турниры</div>
+            <h1>Результаты<span>турниров</span></h1>
+        </div>
+    </div>
+
+    <div class="wrap collection" data-results="{{ results_data }}">
+        <div class="tools">
+            <div class="seasons" role="group" aria-label="Год окончания турнира">
+                {% for season in seasons %}
+                    <a href="{% url 'core:results' %}?year={{ season }}"{% if season == year %} aria-current="page"{% endif %}>
+                        {{ season }}
+                    </a>
+                {% endfor %}
+            </div>
+            <label class="lookup">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="10" cy="10" r="7" />
+                    <path d="m15 15 6 6" />
+                </svg>
+                <input type="search" placeholder="Поиск по турнирам" aria-label="Поиск турнира в выбранном году" />
+            </label>
+        </div>
+        <div class="overview">
+            <strong aria-live="polite" id="count"></strong>
+            <button id="order" type="button" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 4v16m-4-4 4 4 4-4M12 5h10m-10 5h7m-7 5h4" />
+                </svg>
+                <span>Сначала новые</span>
+            </button>
+        </div>
+        <div id="list"></div>
+        <div class="empty" hidden>
+            {% if year %}
+                <p>За {{ year }} год ничего не найдено</p>
+                <button type="button">Сбросить поиск</button>
+            {% else %}
+                <p>Результаты пока не опубликованы.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <template id="result-entry">
+        <div class="entry">
+            <span class="no"></span>
+            <time title="Дата окончания"></time>
+            <div class="event"></div>
+            <a class="more" hidden>
+                Подробнее
+                <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+            </a>
+            <a class="file" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M9 12h6m-6 4h5" /></svg>
+                <span></span>
+            </a>
+        </div>
+    </template>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/results.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

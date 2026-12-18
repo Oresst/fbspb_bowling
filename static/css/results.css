@@ -1,0 +1,408 @@
+main {
+    background: #f3f6fb;
+    min-height: 80vh;
+}
+
+.banner {
+    background: #041333;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.banner:before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 29%;
+    background: linear-gradient(90deg,#041333 0%,#041333e8 15%,transparent 54%),url(../images/results.png) center top/100% auto no-repeat;
+}
+
+.banner .wrap {
+    position: relative;
+    padding: 30px 0 36px;
+}
+
+.crumb {
+    font-size: 14px;
+    color: #c2d1ea;
+    margin-bottom: 23px;
+}
+
+.crumb a:hover {
+    text-decoration: underline;
+}
+
+.banner h1 {
+    font-size: clamp(44px,4.4vw,74px);
+    line-height: 1.15;
+}
+
+.banner h1 span {
+    display: inline;
+    color: #99c7ff;
+    font: inherit;
+    margin-left: .2em;
+    letter-spacing: inherit;
+}
+
+.collection {
+    padding: 32px 0 65px;
+}
+
+.tools, .seasons, .lookup, .overview, #order, .entry, .file, .more, .month {
+    display: flex;
+    align-items: center;
+}
+
+.tools, .overview {
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.seasons {
+    flex-wrap: wrap;
+    gap: 7px;
+    background: #e4ebf5;
+    border-radius: 11px;
+    padding: 5px;
+}
+
+.seasons a {
+    display: grid;
+    place-items: center;
+    height: 39px;
+    width: 83px;
+    font: bold 16px Arial;
+    border-radius: 8px;
+    color: #435877;
+}
+
+.seasons a:hover {
+    background: #fff;
+}
+
+.seasons [aria-current=page], .seasons [aria-current=page]:hover {
+    background: #0755c9;
+    color: white;
+    box-shadow: 0 3px 7px #0755c926;
+}
+
+.lookup {
+    border: 1px solid #d6dfec;
+    background: white;
+    color: #677a99;
+    gap: 11px;
+    border-radius: 10px;
+    padding: 0 16px;
+    width: 340px;
+    height: 48px;
+}
+
+.lookup:focus-within {
+    border-color: var(--blue);
+}
+
+.lookup input {
+    border: 0;
+    outline: none;
+    font: 16px Arial;
+    min-width: 0;
+    width: 100%;
+    color: #091936;
+}
+
+.overview {
+    margin: 28px 0 18px;
+    font-size: 15px;
+    color: #506584;
+}
+
+#order {
+    gap: 8px;
+    font-size: 14px;
+}
+
+#order:hover, .more {
+    color: var(--blue);
+}
+
+#order svg {
+    width: 18px;
+}
+
+.block {
+    background: white;
+    box-shadow: 0 3px 12px #122a5305;
+    border: 1px solid #dfe6ef;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 21px;
+}
+
+.month {
+    margin: 0;
+    background: #e9eff8;
+    gap: 14px;
+    font: 600 20px Oswald;
+    letter-spacing: .01em;
+    padding: 13px 26px;
+}
+
+.month:before {
+    width: 4px;
+    height: 18px;
+    box-shadow: 7px 0 var(--red);
+    margin: 0 5px 0 2px;
+}
+
+.entry {
+    padding: 18px 26px;
+    gap: 24px;
+    min-height: 80px;
+    border-top: 1px solid #e8edf5;
+}
+
+.entry:hover {
+    background: #f9fbff;
+}
+
+.no {
+    font: 15px Arial;
+    color: #647996;
+    width: 24px;
+    text-align: center;
+}
+
+.entry time {
+    color: #4b617e;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    width: 94px;
+}
+
+.event {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font: bold 18px/1.35 Arial;
+}
+
+.more[hidden] {
+    display: none;
+}
+
+#order[aria-pressed=true] svg {
+    transform: scaleY(-1);
+}
+
+.more {
+    gap: 6px;
+    font: bold 14px Arial;
+}
+
+.more svg {
+    width: 17px;
+}
+
+.more:hover {
+    text-decoration: underline;
+}
+
+.file {
+    gap: 9px;
+    color: #b81934;
+    background: #fff2f4;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font: bold 14px Arial;
+}
+
+.file svg {
+    width: 18px;
+    height: 20px;
+}
+
+.file:hover {
+    background: #ffdee4;
+}
+
+.file.xls {
+    color: #07664b;
+    background: #dcf9ed;
+}
+
+.empty {
+    padding: 50px 16px;
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+}
+
+.empty button {
+    color: var(--blue);
+    margin-top: 16px;
+}
+
+@media (max-width:1100px) {
+    .banner:before {
+        background-size: 100% 100%,max(940px,100%) auto;
+        background-position: center,40% top;
+    }
+
+    .banner h1 span {
+        display: block;
+        margin: 0;
+        font-size: .78em;
+    }
+
+    .banner .wrap {
+        padding: 22px 0;
+    }
+
+    .crumb {
+        margin-bottom: 15px;
+    }
+
+    .entry {
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .event {
+        font-size: 16px;
+    }
+
+    .seasons a {
+        width: 66px;
+    }
+
+    .lookup {
+        width: 290px;
+    }
+
+}
+
+@media (max-width:800px) {
+    .collection {
+        padding: 20px 0 40px;
+    }
+
+    .tools {
+        flex-direction: column;
+    }
+
+    .lookup, .seasons {
+        width: 100%;
+    }
+
+    .seasons a {
+        flex: 1;
+        min-width: 46px;
+        width: auto;
+        font-size: 15px;
+    }
+
+    .seasons {
+        gap: 2px;
+    }
+
+    .overview {
+        margin: 20px 0 14px;
+        font-size: 14px;
+    }
+
+    .month {
+        padding: 10px 16px;
+        font-size: 18px;
+    }
+
+    .entry {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px 12px;
+    }
+
+    .no {
+        width: auto;
+        font-size: 13px;
+    }
+
+    .no:before {
+        content: '№ ';
+    }
+
+    .entry time {
+        font-size: 13px;
+        width: auto;
+    }
+
+    .event {
+        grid-column: 1/3;
+    }
+
+    .file {
+        grid-column: 3;
+        grid-row: 1/3;
+        padding: 11px 9px;
+        gap: 5px;
+        font-size: 13px;
+    }
+
+    .more {
+        grid-column: 1/3;
+        grid-row: 3;
+        justify-self: start;
+        padding: 4px 0;
+    }
+
+    .banner:before {
+        left: 21%;
+        background-position: center,42% top;
+    }
+
+    .banner h1 {
+        font-size: 38px;
+    }
+
+}
+
+@media (max-width:540px) {
+    .banner:before {
+        left: 0;
+        background-size: 100% 100%,820px auto;
+        background-position: center,16% top;
+        opacity: .75;
+    }
+
+    .banner .wrap {
+        padding: 20px 0 24px;
+    }
+
+    .banner h1 {
+        font-size: clamp(29px,8vw,38px);
+    }
+
+    .crumb {
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    .event {
+        font-size: 15px;
+    }
+
+    .file {
+        flex-direction: column;
+        padding: 8px 12px;
+        gap: 4px;
+    }
+
+    .entry {
+        padding: 14px;
+        gap: 7px 10px;
+    }
+
+    .overview, #order {
+        font-size: 13px;
+    }
+
+}

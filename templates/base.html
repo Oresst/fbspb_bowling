@@ -34,7 +34,7 @@
                         <div>
                             <a href="{% url 'core:home' %}regulations.html">Регламенты</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/tournaments/">Отчеты</a>
-                            <a href="{% url 'core:home' %}results.html">Результаты</a>
+                            <a href="{% url 'core:results' %}"{% if request.resolver_match.url_name == 'results' %} aria-current="page"{% endif %}>Результаты</a>
                             <a href="{% url 'core:home' %}statistic.html">Статистика</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/studentsTournaments/">
                                 Студенческие турниры
