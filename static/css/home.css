@@ -1,5 +1,5 @@
 .hero {
-    background: linear-gradient(90deg,#020a24df 0%,#020a2499 33%,transparent 64%),url("../images/hero.png") center 60%/cover #030b26;
+    background: linear-gradient(90deg,#020a24df 0%,#020a2499 33%,transparent 64%),url("../images/hero-venom.jpg") center 60%/cover #030b26;
     color: white;
     display: flex;
     min-height: clamp(485px,40vw,730px);
@@ -304,10 +304,10 @@ td a {
 @media (max-width:640px) {
     .hero {
         min-height: 0;
-        background-image: linear-gradient(180deg,transparent 24%,#030b2690 40%,#030b26 57%),url("../images/hero.png");
+        background-image: linear-gradient(180deg,transparent 31%,#030b2670 40%,#030b26 56%),url("../images/hero-venom.jpg");
         background-repeat: no-repeat;
         background-size: 100% 100%,auto 62%;
-        background-position: center,87% top;
+        background-position: center,72% -22px;
     }
 
     .hero .wrap {

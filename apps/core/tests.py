@@ -40,7 +40,7 @@ class HomeTests(TestCase):
         self.assertIn("/static/css/base.css?version=2.3.4", base)
         css = Path(finders.find("css/base.css")).read_text()
         css += Path(finders.find("css/home.css")).read_text()
-        for asset in ("fonts/Oswald-Bold.ttf", "images/hero.png", "images/news.png"):
+        for asset in ("fonts/Oswald-Bold.ttf", "images/hero-venom.jpg", "images/news.png"):
             self.assertIn(f"../{asset}", css)
             self.assertIsNotNone(finders.find(asset))
 
