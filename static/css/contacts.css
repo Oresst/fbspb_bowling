@@ -1,0 +1,306 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    background: #f3f6fb;
+}
+
+.cover {
+    background: #03112c;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.cover:before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 23%;
+    background: linear-gradient(90deg,#03112c,transparent 56%),url("../images/news.png") center bottom/max(100%,1080px) auto no-repeat;
+}
+
+.cover .wrap {
+    position: relative;
+    padding: 30px 0 42px;
+}
+
+.crumb {
+    color: #c6d7f0;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.crumb a:hover {
+    text-decoration: underline;
+}
+
+.cover h1 {
+    font-size: clamp(46px,4.5vw,72px);
+    line-height: 1.16;
+}
+
+.channels {
+    padding: 40px 0 60px;
+}
+
+.channels h2 {
+    font-size: clamp(26px,2.35vw,36px);
+    margin: 0 0 23px;
+}
+
+.direct, .networks {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.direct {
+    margin-bottom: 40px;
+}
+
+.networks {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+.panel, .direct a, .panel i, .panel button {
+    display: flex;
+    align-items: center;
+}
+
+.panel {
+    border: 1px solid #dfe6f1;
+    border-radius: 15px;
+    background: white;
+    padding: 30px;
+    box-shadow: 0 4px 15px #03204805;
+}
+
+.panel i, .panel button {
+    justify-content: center;
+    flex: none;
+}
+
+.direct a {
+    min-width: 0;
+    gap: 21px;
+    flex: 1;
+}
+
+.direct i {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #e8f1ff;
+    color: var(--blue);
+}
+
+.direct i svg {
+    width: 30px;
+    height: 30px;
+}
+
+.panel span {
+    font-size: 15px;
+    color: #566986;
+    display: block;
+}
+
+.panel strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: clamp(21px,1.85vw,28px);
+    margin-top: 7px;
+    letter-spacing: -.02em;
+}
+
+.panel button {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    color: #47658b;
+    background: #f3f6fb;
+    margin-left: 10px;
+}
+
+.panel button:hover {
+    background: #e2edff;
+    color: var(--blue);
+}
+
+.panel a:hover strong, .networks a:hover {
+    color: var(--blue);
+}
+
+.networks .panel {
+    gap: 16px;
+    padding: 25px;
+    transition: .18s;
+}
+
+.networks strong {
+    font-size: 18px;
+    margin: 0 0 6px;
+}
+
+.networks .panel:hover {
+    border-color: #86b1eb;
+    transform: translateY(-2px);
+}
+
+.logo svg {
+    width: 46px;
+    height: 46px;
+    fill: #087bf4;
+    stroke: none;
+}
+
+.networks .youtube svg {
+    fill: #ed1833;
+}
+
+.networks a>svg {
+    margin-left: auto;
+    color: #5b7295;
+}
+
+@media (max-width:1100px) {
+    .panel, .networks .panel {
+        padding: 19px;
+    }
+
+    .direct a, .networks .panel {
+        gap: 12px;
+    }
+
+    .direct i {
+        width: 44px;
+        height: 44px;
+    }
+
+    .direct i svg {
+        width: 24px;
+    }
+
+    .networks strong {
+        font-size: 16px;
+    }
+
+    .direct strong {
+        font-size: 19px;
+    }
+
+    .direct, .networks {
+        gap: 12px;
+    }
+
+}
+
+@media (max-width:880px) {
+    .direct, .networks {
+        grid-template-columns: 1fr;
+    }
+
+    .channels {
+        padding: 27px 0 36px;
+    }
+
+    .direct {
+        margin-bottom: 28px;
+    }
+
+    .channels h2 {
+        margin-bottom: 16px;
+    }
+
+    .cover .wrap {
+        padding: 21px 0 29px;
+    }
+
+    .cover:before {
+        left: 0;
+        background-position: center,23% bottom;
+        background-size: 100% 100%,880px auto;
+    }
+
+    .networks .panel {
+        padding: 15px 19px;
+    }
+
+    .crumb {
+        margin-bottom: 17px;
+    }
+
+}
+
+@media (max-width:540px) {
+    .cover:before {
+        background-position: center,16% bottom;
+        background-size: 100% 100%,710px auto;
+    }
+
+    .cover h1 {
+        font-size: 38px;
+    }
+
+    .crumb {
+        font-size: 12px;
+    }
+
+    .channels h2 {
+        font-size: 23px;
+        gap: 14px;
+    }
+
+    .panel, .networks .panel {
+        padding: 15px 12px;
+    }
+
+    .panel span {
+        font-size: 13px;
+    }
+
+    .panel strong {
+        font-size: clamp(15px,4.4vw,19px);
+    }
+
+    .direct i, .logo svg {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+    }
+
+    .direct i svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .panel button {
+        margin-left: 3px;
+        width: 36px;
+        height: 40px;
+    }
+
+    .direct a {
+        gap: 9px;
+    }
+
+    .networks strong {
+        margin-bottom: 3px;
+    }
+
+}
+
+@media (max-width:355px) {
+    .direct i {
+        display: none;
+    }
+
+    .channels h2 {
+        font-size: 21px;
+    }
+
+}

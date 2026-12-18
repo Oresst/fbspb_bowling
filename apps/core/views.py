@@ -65,3 +65,7 @@ class CalendarView(CalendarContextMixin, TemplateView):
 
 class LeadershipView(TemplateView):
     template_name = "core/leadership.html"
+
+
+class ContactsView(TemplateView):
+    template_name = "core/contacts.html"

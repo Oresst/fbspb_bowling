@@ -2,7 +2,7 @@ from django.urls import path
 
 from apps.athletes.views import RatingView
 from apps.tournaments.views import ResultsView
-from .views import CalendarView, HomeView, LeadershipView
+from .views import CalendarView, ContactsView, HomeView, LeadershipView
 
 app_name = "core"
 urlpatterns = [
@@ -10,5 +10,6 @@ urlpatterns = [
     path("calendar/", CalendarView.as_view(), name="calendar"),
     path("results/", ResultsView.as_view(), name="results"),
     path("rating/", RatingView.as_view(), name="rating"),
+    path("contacts/", ContactsView.as_view(), name="contacts"),
     path("leadership/", LeadershipView.as_view(), name="leadership"),
 ]

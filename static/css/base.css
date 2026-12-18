@@ -374,3 +374,22 @@ nav [aria-current="page"], nav details:has([aria-current="page"]) summary {
     outline: 2px solid var(--blue);
     outline-offset: 3px;
 }
+
+.toast:not(:empty) {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 10px;
+    background: #091936;
+    color: white;
+    padding: 13px 20px;
+    z-index: 8;
+    text-align: center;
+}
+
+.clipboard-source {
+    position: fixed;
+    top: 0;
+    opacity: 0;
+}

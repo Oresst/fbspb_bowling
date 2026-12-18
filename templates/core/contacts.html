@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Контакты · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/contacts.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="cover">
+        <div class="wrap">
+            <div class="crumb">
+                <a href="{% url 'core:home' %}">Главная</a>　/　Контакты
+            </div>
+            <h1>Контакты</h1>
+        </div>
+    </div>
+
+    <div class="wrap channels">
+        <h2>Связаться с федерацией</h2>
+        <div class="direct">
+            <div class="panel">
+                <a href="tel:+79219364627">
+                    <i aria-hidden="true">
+                        <svg><use href="{% static 'images/icons.svg' %}#phone" /></svg>
+                    </i>
+                    <div>
+                        <span>Телефон</span>
+                        <strong>+7 (921) 936-46-27</strong>
+                    </div>
+                </a>
+                <button
+                    type="button"
+                    data-value="+79219364627"
+                    aria-label="Скопировать +7 (921) 936-46-27"
+                    title="Скопировать"
+                >
+                    <svg><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                </button>
+            </div>
+            <div class="panel">
+                <a href="mailto:fbspb.reg@gmail.com">
+                    <i aria-hidden="true">
+                        <svg><use href="{% static 'images/icons.svg' %}#mail" /></svg>
+                    </i>
+                    <div>
+                        <span>Электронная почта</span>
+                        <strong>fbspb.reg@gmail.com</strong>
+                    </div>
+                </a>
+                <button
+                    type="button"
+                    data-value="fbspb.reg@gmail.com"
+                    aria-label="Скопировать fbspb.reg@gmail.com"
+                    title="Скопировать"
+                >
+                    <svg><use href="{% static 'images/icons.svg' %}#copy" /></svg>
+                </button>
+            </div>
+        </div>
+
+        <h2>Социальные сети</h2>
+        <div class="networks">
+            <a class="panel" href="https://vk.com/fbpiter" target="_blank" rel="noopener">
+                <i class="logo" aria-hidden="true">
+                    <svg><use href="{% static 'images/icons.svg' %}#vk" /></svg>
+                </i>
+                <div>
+                    <strong>Федерация боулинга</strong>
+                    <span>ВКонтакте</span>
+                </div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13" /></svg>
+            </a>
+            <a class="panel" href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" target="_blank" rel="noopener">
+                <i class="logo youtube" aria-hidden="true">
+                    <svg><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
+                </i>
+                <div>
+                    <strong>Канал федерации</strong>
+                    <span>YouTube</span>
+                </div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13" /></svg>
+            </a>
+            <a class="panel" href="https://vk.com/bowling_student" target="_blank" rel="noopener">
+                <i class="logo" aria-hidden="true">
+                    <svg><use href="{% static 'images/icons.svg' %}#vk" /></svg>
+                </i>
+                <div>
+                    <strong>Студенческая лига</strong>
+                    <span>ВКонтакте</span>
+                </div>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13" /></svg>
+            </a>
+        </div>
+    </div>
+    <div class="toast" role="status"></div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/copy-contact.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

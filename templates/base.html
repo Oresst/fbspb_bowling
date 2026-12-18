@@ -44,7 +44,7 @@
                     </details>
                     <a href="{% url 'core:calendar' %}">Календарь</a>
                     <a href="{% url 'core:rating' %}"{% if request.resolver_match.url_name == 'rating' %} aria-current="page"{% endif %}>Рейтинг</a>
-                    <a href="https://xn--90aa5bhn.xn--p1ai/contacts/">Контакты</a>
+                    <a href="{% url 'core:contacts' %}"{% if request.resolver_match.url_name == 'contacts' %} aria-current="page"{% endif %}>Контакты</a>
                 </nav>
                 <div class="social">
                     <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
@@ -71,7 +71,7 @@
                     ФБСПБ
                 </a>
                 <div class="foot">
-                    <a href="https://xn--90aa5bhn.xn--p1ai/contacts/">Контакты</a>
+                    <a href="{% url 'core:contacts' %}">Контакты</a>
                 </div>
                 <div class="social">
                     <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">

@@ -1,5 +1,5 @@
 const notification = document.querySelector('.toast');
-const copyButtons = document.querySelectorAll('.method button[data-value]');
+const copyButtons = document.querySelectorAll('button[data-value]');
 let notificationTimer;
 
 // Копирует контакт через выделение текста, если Clipboard API недоступен.

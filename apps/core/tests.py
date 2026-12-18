@@ -106,6 +106,31 @@ class LeadershipTests(SimpleTestCase):
     @override_settings(SITE_VERSION="2.3.4")
     def test_assets(self):
         response = self.client.get(reverse("core:leadership"))
-        for asset in ("css/base.css", "css/leadership.css", "js/navigation.js", "js/leadership.js"):
+        for asset in ("css/base.css", "css/leadership.css", "js/navigation.js", "js/copy-contact.js"):
             self.assertContains(response, f"/static/{asset}?version=2.3.4")
             self.assertIsNotNone(finders.find(asset))
+
+
+class ContactsTests(SimpleTestCase):
+    def test_contacts_without_database(self):
+        response = self.client.get(reverse("core:contacts"))
+        self.assertTemplateUsed(response, "core/contacts.html")
+        self.assertTemplateUsed(response, "base.html")
+        self.assertContains(response, 'href="tel:+79219364627"')
+        self.assertContains(response, 'href="mailto:fbspb.reg@gmail.com"')
+        self.assertContains(response, 'data-value="+79219364627"')
+        self.assertContains(response, 'data-value="fbspb.reg@gmail.com"')
+        self.assertContains(response, 'href="https://vk.com/fbpiter"', count=3)
+        self.assertContains(response, 'href="https://vk.com/bowling_student"')
+        self.assertContains(response, 'href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ"', count=3)
+        self.assertContains(response, 'href="/contacts/" aria-current="page"')
+        self.assertNotContains(response, "base64,")
+
+    @override_settings(SITE_VERSION="2.3.4")
+    def test_contacts_assets_and_links(self):
+        response = self.client.get(reverse("core:contacts"))
+        for asset in ("css/contacts.css", "js/copy-contact.js"):
+            self.assertContains(response, f"/static/{asset}?version=2.3.4")
+            self.assertIsNotNone(finders.find(asset))
+        leadership = self.client.get(reverse("core:leadership"))
+        self.assertContains(leadership, 'href="/contacts/"', count=3)
