@@ -7,17 +7,23 @@ from apps.documents.models import DocumentType
 
 
 class TournamentType(models.TextChoices):
-    PINS_TOTAL = "pins_total", "Сумма кеглей (ПМ)"
-    ROUND_ROBIN = "round_robin", "Круговой финал (ПМ раунд робин)"
-    SERIES = "series", "Серии"
-    ELIMINATION = "elimination", "Выбывание по этапам (финал Б)"
-    PLAYOFF = "playoff", "Плей-офф"
-    SINGLES_CUP = "singles_cup", "Личный кубок"
-    TRIPLES_CUP = "triples_cup", "Кубок троек"
-    MIXED_FOURS = "mixed_fours", "Смешанные четвёрки"
-    SINGLES_CHAMPIONSHIP = "singles_championship", "Личный чемпионат"
+    PINS_TOTAL = "pins_total", "ПМ 6 игр"
+    ROUND_ROBIN = "round_robin", "ПМ раунд робин"
+    FINAL_A = "final_a", "Финал А"
+    FINAL_B = "final_b", "финал Б"
+
+    SPB_CUP = "spb_cup", "Кубок СПБ"
+    SPB_CHAMPIONSHIP = "spb_championship", "Чемпионат СПБ"
+
     DOUBLES = "doubles", "Пары"
     MIXED_DOUBLES = "mixed_doubles", "Смешанные пары"
+    TRIPLES = "triples", "Тройки"
+
+    MIXED_FOURS = "mixed_fours", "Смешанные четвёрки"
+    BAKER_FIVES = "baker_fives", "Команды по 5 человек (Бейкер)"
+
+    MASTERS = "masters", "Мастерс"
+    NON_RATED = "non_rated", "Без рейтинга"
 
 
 class Calendar(models.Model):

@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'admin/css/forms.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} delete-confirmation{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'admin:index' %}">Главная</a> ›
+        <a href="{% url 'admin:tournaments_calendar_changelist' %}">Календарь</a> ›
+        Удаление событий
+    </div>
+{% endblock %}
+
+{% block content %}
+    {% if count %}
+        <p>Будут удалены события <strong>за все годы</strong>, включая скрытые фильтрами. Всего записей — {{ count }}.</p>
+        <p>Документы, годы и результаты турниров сохранятся. Отменить удаление нельзя.</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="snapshot" value="{{ snapshot }}" />
+            <input type="submit" value="Да, удалить все события" />
+            <a class="button cancel-link" href="{% url 'admin:tournaments_calendar_changelist' %}">Отмена</a>
+        </form>
+    {% else %}
+        <p>В календаре нет событий.</p>
+        <a href="{% url 'admin:tournaments_calendar_changelist' %}">Вернуться к календарю</a>
+    {% endif %}
+{% endblock %}

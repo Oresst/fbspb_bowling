@@ -120,10 +120,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-# Read only the application credential from the local development file.
-MINIO_APP_PASSWORD = os.getenv("MINIO_APP_PASSWORD") or dotenv_values(
-    BASE_DIR / ".env", interpolate=False
-).get("MINIO_APP_PASSWORD")
+# Local development credentials are also available outside Compose.
+local_env = dotenv_values(BASE_DIR / ".env", interpolate=False)
+CALENDAR_API_TOKEN = os.getenv("CALENDAR_API_TOKEN", local_env.get("CALENDAR_API_TOKEN", ""))
+MINIO_APP_PASSWORD = os.getenv("MINIO_APP_PASSWORD") or local_env.get("MINIO_APP_PASSWORD")
 MINIO_PUBLIC_ENDPOINT = os.getenv("MINIO_PUBLIC_ENDPOINT", "http://127.0.0.1:9000")
 MINIO_OPTIONS = {
     "access_key": "fbspb-django",

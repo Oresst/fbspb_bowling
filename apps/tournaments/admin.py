@@ -1,6 +1,11 @@
+from hashlib import sha256
+
 from django import forms
-from django.contrib import admin
-from django.core.exceptions import ValidationError
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
@@ -16,6 +21,40 @@ class CalendarAdmin(FederationAdmin):
     search_fields = ("name", "venue", "regulation__title")
     list_select_related = ("year", "regulation")
     ordering = ("-year__year", "starts_on", "id")
+
+    def get_urls(self):
+        return [
+            path("clear/", self.admin_site.admin_view(self.clear_calendar),
+                 name="tournaments_calendar_clear"),
+        ] + super().get_urls()
+
+    @transaction.atomic
+    def clear_calendar(self, request):
+        """Удаляет подтверждённый список событий за все годы независимо от фильтров."""
+        if not self.has_delete_permission(request):
+            raise PermissionDenied
+        events = self.get_queryset(request).order_by("pk")
+        if request.method == "POST":
+            events = events.select_for_update()
+        ids = list(events.values_list("pk", flat=True))
+        snapshot = sha256(str(ids).encode()).hexdigest()
+        if request.method == "POST":
+            if ids and request.POST.get("snapshot") == snapshot:
+                confirmed = events.filter(pk__in=ids)
+                self.log_deletions(request, confirmed)
+                self.delete_queryset(request, confirmed)
+                self.message_user(request, f"Удалено событий календаря — {len(ids)}.")
+                return redirect("admin:tournaments_calendar_changelist")
+            self.message_user(request, "Список событий изменился. Проверьте его ещё раз.", messages.WARNING)
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Удалить все события календаря?",
+            "opts": self.model._meta,
+            "count": len(ids),
+            "snapshot": snapshot,
+        }
+        return TemplateResponse(request, "admin/tournaments/calendar/clear.html", context)
 
 
 class TournamentForm(forms.ModelForm):

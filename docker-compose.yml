@@ -55,6 +55,7 @@ services:
         condition: service_completed_successfully
     environment:
       MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?Run python3 init_env.py}
+      CALENDAR_API_TOKEN: ${CALENDAR_API_TOKEN:-}
       MINIO_ENDPOINT: http://minio:9000
       PGHOST: db
       PGPORT: "5432"

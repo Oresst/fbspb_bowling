@@ -2,14 +2,14 @@ import json
 from datetime import date
 from unittest.mock import patch
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.models import Year
 from apps.documents.models import Document, DocumentType
-from .models import Calendar
+from .models import Calendar, Tournament
 
 
 class CalendarTests(TestCase):
@@ -87,3 +87,45 @@ class CalendarTests(TestCase):
         self.assertNotContains(response, 'class="btn pdf"')
         self.assertEqual(response.context["tournament_data"], "[]")
         self.assertContains(response, 'data-year="2027"')
+
+    def test_clear_all_years_preserves_documents_and_results(self):
+        self.client.force_login(self.admin)
+        Calendar.objects.create(**self.details, regulation=self.regulation)
+        other_year = Year.objects.create(year=2027)
+        Calendar.objects.create(**dict(self.details, year=other_year, starts_on=date(2027, 1, 1),
+                                       ends_on=date(2027, 1, 1)))
+        result = Tournament.objects.create(**self.details, tournament_type="baker_fives")
+        listing = reverse("admin:tournaments_calendar_changelist")
+        url = reverse("admin:tournaments_calendar_clear")
+        self.assertContains(self.client.get(listing, {"year__id__exact": self.year.pk}), url)
+        confirmation = self.client.get(url)
+        self.assertEqual(confirmation.context["count"], 2)
+        self.assertEqual(Calendar.objects.count(), 2)
+        response = self.client.post(url, {"snapshot": confirmation.context["snapshot"]})
+        self.assertRedirects(response, listing)
+        self.assertFalse(Calendar.objects.exists())
+        self.assertTrue(Tournament.objects.filter(pk=result.pk).exists())
+        self.assertTrue(Document.objects.filter(pk=self.regulation.pk).exists())
+        self.assertEqual(Year.objects.count(), 2)
+        self.assertNotContains(self.client.get(listing), url)
+
+    def test_clear_requires_fresh_confirmation(self):
+        self.client.force_login(self.admin)
+        url = reverse("admin:tournaments_calendar_clear")
+        Calendar.objects.create(**self.details)
+        snapshot = self.client.get(url).context["snapshot"]
+        Calendar.objects.create(**dict(self.details, name="Новый турнир"))
+        self.client.post(url, {"snapshot": snapshot})
+        self.client.post(url)
+        self.assertEqual(Calendar.objects.count(), 2)
+
+    def test_clear_requires_delete_permission(self):
+        staff = User.objects.create_user(username="viewer", is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="view_calendar"))
+        self.client.force_login(staff)
+        Calendar.objects.create(**self.details)
+        url = reverse("admin:tournaments_calendar_clear")
+        self.assertNotContains(self.client.get(reverse("admin:tournaments_calendar_changelist")), url)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(Calendar.objects.count(), 1)
