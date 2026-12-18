@@ -166,7 +166,7 @@ def import_report(tournament_id, report):
     if questions:
         raise Conflict("ambiguous_names", "Уточните спортсменов и повторите полный запрос.", questions=questions)
     ratings = {}
-    created = 0
+    created_names = []
     games = 0
     for index, division in enumerate(report.divisions, 1):
         base = dict(tournament=event, div=division.code)
@@ -177,7 +177,7 @@ def import_report(tournament_id, report):
             athlete = identities[division.code, person.ref]
             if athlete.pk is None:
                 athlete.save()
-                created += 1
+                created_names.append(athlete.name)
             if athlete.pk in seen:
                 raise ValueError(f"{person.ref}: повтор спортсмена внутри зачёта.")
             seen.add(athlete.pk)
@@ -201,7 +201,8 @@ def import_report(tournament_id, report):
     Rating.objects.bulk_create(list(ratings.values()))
     article = save_news(event, report.news)
     result = {
-        "tournament_id": event.pk, "dry_run": report.dry_run, "created_athletes": created,
+        "tournament_id": event.pk, "dry_run": report.dry_run,
+        "created_athletes": len(created_names), "created_athlete_names": created_names,
         "members": len(identities), "games": games, "news_id": None if report.dry_run else article.pk,
         "published": bool(article.published_at and article.published_at <= timezone.now()),
         "ratings": [{"name": row.sportsman.name, "points": row.points} for row in ratings.values()],

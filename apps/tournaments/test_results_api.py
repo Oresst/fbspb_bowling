@@ -66,6 +66,9 @@ class ResultsApiTests(TestCase):
     def test_dry_run_then_commit_and_duplicate(self):
         preview = self.post(example("results"))
         self.assertEqual(preview.status_code, 200, preview.content)
+        expected_names = ["Иванов Иван", "Петров Пётр"]
+        self.assertEqual(preview.json()["created_athletes"], 2)
+        self.assertEqual(preview.json()["created_athlete_names"], expected_names)
         self.assertEqual([row["points"] for row in preview.json()["ratings"]], [20, 19])
         self.no_results()
         self.assertFalse(Athlete.objects.exists())
@@ -74,10 +77,21 @@ class ResultsApiTests(TestCase):
         self.assertEqual(Game.objects.count(), 12)
         self.assertEqual(Rating.objects.count(), 2)
         self.assertIsNone(News.objects.get().published_at)
+        self.assertEqual(response.json()["created_athlete_names"], expected_names)
+        self.assertEqual(response.json()["created_athletes"], 2)
         self.assertEqual(self.post().status_code, 409)
         self.assertEqual(Athlete.objects.count(), 2)
         self.assertEqual(Game.objects.count(), 12)
         self.assertEqual(Rating.objects.count(), 2)
+
+    def test_only_new_athletes_are_listed(self):
+        Athlete.objects.create(name="Иванов Иван", gender="male")
+        preview = self.post(example("results"))
+        self.assertEqual(preview.json()["created_athlete_names"], ["Петров Пётр"])
+        Athlete.objects.create(name="Петров Петр", gender="male")
+        response = self.post()
+        self.assertEqual(response.json()["created_athlete_names"], [])
+        self.assertEqual(response.json()["created_athletes"], 0)
 
     def test_name_question_and_confirmation(self):
         known = Athlete.objects.create(name="Иванов Иван", gender="male")
@@ -139,6 +153,7 @@ class ResultsApiTests(TestCase):
         response = self.post(payload)
         self.assertEqual(response.status_code, 201, response.content)
         self.assertEqual(Athlete.objects.count(), 24)
+        self.assertCountEqual(response.json()["created_athlete_names"], Athlete.objects.values_list("name", flat=True))
         self.assertEqual(Game.objects.count(), 116)
         self.assertFalse(Rating.objects.exists())
         article = News.objects.get()

@@ -126,7 +126,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Первый запрос отправляй с dry_run=true. До записи и после неё выведи все имена из created_athlete_names. Если список пуст, сообщи об этом."
       }
     }
   },
@@ -888,8 +889,26 @@
                 }
               }
             }
+          },
+          "created_athlete_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Имена только новых спортсменов в порядке создания. При dry_run=true это предварительный список. Если новых спортсменов нет, массив пуст."
           }
-        }
+        },
+        "required": [
+          "tournament_id",
+          "dry_run",
+          "created_athletes",
+          "games",
+          "members",
+          "news_id",
+          "published",
+          "ratings",
+          "created_athlete_names"
+        ]
       },
       "Problem": {
         "type": "object",
