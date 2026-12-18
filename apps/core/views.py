@@ -6,12 +6,11 @@ from django.utils import timezone
 from django.utils.dates import MONTHS
 from django.views.generic import TemplateView
 
+from apps.documents.models import Document, DocumentType
 from apps.tournaments.models import Calendar
 
 
-class HomeView(TemplateView):
-    template_name = "core/home.html"
-
+class CalendarContextMixin:
     @cached_property
     def today(self):
         return timezone.localdate()
@@ -44,6 +43,23 @@ class HomeView(TemplateView):
             for number, label in MONTHS.items()
         ]
 
+        return context
+
+
+class HomeView(CalendarContextMixin, TemplateView):
+    template_name = "core/home.html"
+
+
+class CalendarView(CalendarContextMixin, TemplateView):
+    template_name = "core/calendar.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["calendar_document"] = (
+            Document.objects.filter(year__year=self.today.year, type=DocumentType.CALENDAR)
+            .order_by("-pk")
+            .first()
+        )
         return context
 
 

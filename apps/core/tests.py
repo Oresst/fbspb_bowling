@@ -75,7 +75,10 @@ class HomeTests(TestCase):
     def test_seed_is_repeatable(self):
         call_command("seed_calendar_2026")
         count = Calendar.objects.filter(year__year=2026).count()
-        self.assertGreater(count, 1)
+        self.assertEqual(count, 44)
+        self.assertEqual(Calendar.objects.filter(venue="Санкт-Петербург").count(), 32)
+        self.assertEqual(Calendar.objects.get(name="Кубок России").venue, "Ростов-на-Дону")
+        self.assertEqual(Calendar.objects.get(starts_on=date(2026, 11, 30)).ends_on, date(2026, 12, 1))
         call_command("seed_calendar_2026")
         self.assertEqual(Calendar.objects.count(), count)
         self.assertEqual(Year.objects.count(), 1)

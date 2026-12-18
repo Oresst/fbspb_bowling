@@ -62,3 +62,28 @@ class CalendarTests(TestCase):
         events = json.loads(response.context["tournament_data"])
         self.assertEqual(events[0]["regulation_url"], self.regulation.file_key.url)
         self.assertIsNone(events[1]["regulation_url"])
+
+    @patch("apps.core.views.timezone.localdate", return_value=date(2026, 5, 31))
+    def test_full_calendar(self, _today):
+        Calendar.objects.create(**self.details, regulation=self.regulation)
+        previous = Year.objects.create(year=2025)
+        Document.objects.create(
+            year=previous, type=DocumentType.CALENDAR, title="Прошлый год",
+            filename="2025.pdf", file_key="2025/calendar/plan.pdf",
+        )
+        with self.assertNumQueries(2):
+            response = self.client.get(reverse("core:calendar"))
+        self.assertTemplateUsed(response, "core/calendar.html")
+        self.assertContains(response, self.docs[DocumentType.CALENDAR].file_key.url)
+        self.assertNotContains(response, "2025/calendar/plan.pdf")
+        self.assertEqual(len(response.context["months"]), 12)
+        home = self.client.get(reverse("core:home"))
+        self.assertContains(home, reverse("core:calendar"), count=3)
+        self.assertEqual(response.context["tournament_data"], home.context["tournament_data"])
+
+    @patch("apps.core.views.timezone.localdate", return_value=date(2027, 1, 1))
+    def test_calendar_without_document_or_events(self, _today):
+        response = self.client.get(reverse("core:calendar"))
+        self.assertNotContains(response, 'class="btn pdf"')
+        self.assertEqual(response.context["tournament_data"], "[]")
+        self.assertContains(response, 'data-year="2027"')

@@ -15,7 +15,7 @@
                 <span>Санкт-Петербурга</span>
             </h1>
             <div class="actions">
-                <a class="btn" href="calendar.html">
+                <a class="btn" href="{% url 'core:calendar' %}">
                     <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
                     Календарь соревнований
                 </a>
@@ -96,7 +96,7 @@
         <div class="wrap">
             <div class="heading">
                 <h2>Календарь соревнований</h2>
-                <a class="all" href="calendar.html">
+                <a class="all" href="{% url 'core:calendar' %}">
                     Весь календарь
                     <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
                 </a>

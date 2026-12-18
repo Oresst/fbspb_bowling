@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Календарь соревнований {{ today.year }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/calendar.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="hero">
+        <div class="wrap">
+            <div class="crumb">
+                <a href="{% url 'core:home' %}">Главная</a>　/　Календарь
+            </div>
+            <h1>Календарь соревнований</h1>
+            {% if calendar_document %}
+                <a class="btn pdf" href="{{ calendar_document.file_key.url }}" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
+                    Календарь {{ today.year }} · PDF
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="wrap season" data-year="{{ today.year }}" data-tournaments="{{ tournament_data }}">
+        <div class="tools">
+            <div class="period">
+                <button id="prev" aria-label="Предыдущий месяц">
+                    <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+                </button>
+                <h2 aria-live="polite">{{ today|date:"F Y" }}</h2>
+                <button id="next" aria-label="Следующий месяц">
+                    <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+                </button>
+            </div>
+            <div class="switch" role="group" aria-label="Вид календаря">
+                <button aria-pressed="true" aria-label="Месяц">
+                    <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                    Месяц
+                </button>
+                <button aria-pressed="false" aria-label="Список">
+                    <svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1" /></svg>
+                    Список
+                </button>
+            </div>
+        </div>
+        <div class="strip" role="group" aria-label="Месяцы {{ today.year }} года">
+            {% for month, label in months %}
+                <button aria-pressed="{% if month.month == today.month %}true{% else %}false{% endif %}">{{ label }}</button>
+            {% endfor %}
+        </div>
+        <div class="layout">
+            <div class="sheet">
+                <div class="weekdays">
+                    <div>Пн</div>
+                    <div>Вт</div>
+                    <div>Ср</div>
+                    <div>Чт</div>
+                    <div>Пт</div>
+                    <div>Сб</div>
+                    <div>Вс</div>
+                </div>
+                <div class="grid"></div>
+            </div>
+            <aside>
+                <h3>Турниры месяца <span></span></h3>
+                <div class="agenda"></div>
+                <p class="none" hidden>На этот месяц соревнований пока нет.</p>
+            </aside>
+        </div>
+    </div>
+
+    <template id="event-card">
+        <button class="event">
+            <span class="eventtop">
+                <span class="dates">
+                    <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                    <span></span>
+                </span>
+                <span class="duration"></span>
+            </span>
+            <strong></strong>
+            <span class="city">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z" />
+                    <circle cx="12" cy="9" r="2.7" />
+                </svg>
+                <span></span>
+            </span>
+            <span class="meta">
+                Подробнее
+                <svg><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+            </span>
+        </button>
+    </template>
+    <dialog aria-labelledby="event-name">
+        <button class="close" aria-label="Закрыть">×</button>
+        <div class="dates"></div>
+        <h3 id="event-name"></h3>
+        <div class="city"></div>
+        <a class="regulation-link" title="Открыть регламент" aria-label="Открыть регламент"></a>
+    </dialog>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/calendar.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

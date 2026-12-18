@@ -19,23 +19,6 @@ h1 span {
     gap: 14px;
 }
 
-.btn {
-    background: var(--red);
-    border: 1px solid transparent;
-    height: 54px;
-    border-radius: 8px;
-    padding: 0 24px;
-    gap: 12px;
-    font-weight: bold;
-    font-size: 15px;
-    transition: .2s;
-}
-
-.btn:hover {
-    background: #c41532;
-    transform: translateY(-2px);
-}
-
 .btn+.btn {
     border-color: #ffffff8a;
     background: #07193980;
@@ -396,44 +379,6 @@ td a {
 .results th:last-child,
 .results td:last-child {
     text-align: center;
-}
-
-.regulation-icon,
-.regulation-link::before {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    vertical-align: middle;
-    background: currentColor;
-    mask: url("../images/regulation.svg") center / contain no-repeat;
-}
-
-.regulation-link {
-    display: inline-grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: #eaf2ff;
-    color: var(--blue);
-    vertical-align: middle;
-}
-
-.regulation-link::before {
-    content: "";
-    width: 23px;
-    height: 23px;
-}
-
-.regulation-link:hover,
-.regulation-link:focus-visible {
-    background: var(--blue);
-    color: white;
-}
-
-.regulation-link:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
 }
 
 .results td {
