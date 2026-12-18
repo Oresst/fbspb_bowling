@@ -36,31 +36,35 @@ class ScoreTests(SimpleTestCase):
 
 
 class RatingPageTests(TestCase):
-    def test_archive_and_links(self):
+    def test_empty_standings_and_links(self):
         url = reverse("core:rating")
         self.assertContains(self.client.get(reverse("core:home")), f'href="{url}"', count=2)
         response = self.client.get(url)
         attribute = re.search(r'data-ratings="([^"]+)"', response.content.decode())
         self.assertIsNotNone(attribute)
         data = json.loads(unescape(attribute[1]))
-        self.assertEqual(response.context["seasons"], [2026, 2025, 2024, 2023])
-        self.assertEqual(response.context["year"], 2026)
-        self.assertEqual(set(data), {"male", "female", "events", "from_archive"})
-        self.assertTrue(data["from_archive"])
-        self.assertTrue(data["female"])
-        self.assertContains(response, 'name="year"')
-        first = data["male"][0]
-        self.assertEqual((first["total"], first["adjusted"]), (260, 253))
+        self.assertEqual(response.context["seasons"], [])
+        self.assertIsNone(response.context["year"])
+        self.assertEqual(data, {"male": [], "female": [], "events": []})
+        self.assertContains(response, "Рейтинговых начислений пока нет")
         self.assertContains(response, 'aria-current="page"')
 
     def test_only_selected_season_is_embedded(self):
+        athlete = Athlete.objects.create(name="Игрок", gender="female")
+        for number in (2025, 2026):
+            year = Year.objects.create(year=number)
+            tournament = Tournament.objects.create(
+                year=year, name=f"Кубок {number}", tournament_type=TournamentType.SPB_CUP,
+                starts_on=date(number, 1, 1), ends_on=date(number, 1, 1), venue="СПб",
+            )
+            Rating.objects.create(year=year, tournament=tournament, sportsman=athlete, points=5)
         url = reverse("core:rating")
         response = self.client.get(url, {"year": "2025"})
-        self.assertEqual(response.context["year"], 2025)
+        self.assertEqual(response.context["seasons"], [2026, 2025])
         self.assertContains(response, '<option value="2025" selected>')
         season = json.loads(response.context["rating_data"])
-        self.assertEqual(season["male"][0]["name"], "Афанасьев Олег")
-        self.assertEqual(season["female"][0]["name"], "Липкина Светлана")
+        self.assertEqual(season["events"], ["Кубок 2025"])
+        self.assertEqual(season["female"][0]["name"], "Игрок")
         for invalid in ("unknown", "1999"):
             self.assertEqual(self.client.get(url, {"year": invalid}).context["year"], 2026)
 
@@ -85,10 +89,12 @@ class RatingPageTests(TestCase):
         with self.assertNumQueries(2):
             response = self.client.get(url, {"year": 2026})
         season = json.loads(response.context["rating_data"])
-        self.assertFalse(season["from_archive"])
-        with self.assertNumQueries(1):
-            archive = self.client.get(url, {"year": 2025})
-        self.assertTrue(archive.context["from_archive"])
+        self.assertEqual(response.context["seasons"], [2026])
+        home = self.client.get(reverse("core:home"))
+        leaders = home.context["rating_groups"][0][1]
+        self.assertEqual([row["name"] for row in leaders], ["Второй", "Первый"])
+        self.assertContains(home, f'href="{leaders[0]["profile_url"]}"')
+        self.assertContains(home, "<td>28</td>")
         self.assertEqual(len(season["events"]), 4)
         a, b = season["male"]
         self.assertEqual((a["name"], a["total"], a["adjusted"]), ("Первый", "33.25", "18.25"))
@@ -116,7 +122,7 @@ class RatingPageTests(TestCase):
         self.assertEqual(season["male"][0]["name"], name)
         self.assertEqual(season["female"], [])
         previous = self.client.get(reverse("core:rating"), {"year": 2026})
-        self.assertNotIn(name, previous.context["rating_data"])
+        self.assertEqual(previous.context["year"], 2027)
 
     def test_final_types_always_count_even_when_missed(self):
         year = Year.objects.create(year=2026)

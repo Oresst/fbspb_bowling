@@ -58,7 +58,7 @@ class HomeTests(TestCase):
                 year=season, name=name, venue="Санкт-Петербург",
                 starts_on=date(season.year, month, 1), ends_on=date(season.year, month, 2),
             )
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             response = self.client.get(reverse("core:home"))
         html = response.content.decode()
         attribute = re.search(r'data-tournaments="([^"]+)"', html)

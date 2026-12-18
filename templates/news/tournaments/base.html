@@ -13,20 +13,26 @@
         <div class="wrap">
             <div class="trail">
                 <a href="{% url 'core:home' %}">Главная</a>　/　
-                <a href="{% url 'core:news' %}">Новости</a>　/　{{ article.title }}
+                <a href="{% url 'core:news' %}">Новости</a>　/　{{ headline|default:article.title }}
             </div>
             <div class="stamp">
-                <span>Результаты</span>
+                <span>{{ stamp|default:"Результаты" }}</span>
                 <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"j E Y" }}</time>
             </div>
-            <h1>{{ article.title }}</h1>
+            <h1>{{ headline|default:article.title }}</h1>
             {% if lead %}<p>{{ lead }}</p>{% endif %}
         </div>
     </div>
     <div class="wrap story">
         <div class="venue">
             <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
-            {% if tournament.starts_on != tournament.ends_on %}{{ tournament.starts_on|date:"j E Y" }} — {% endif %}
+            {% if tournament.starts_on != tournament.ends_on %}
+                {% if tournament.starts_on.year == tournament.ends_on.year %}
+                    {{ tournament.starts_on|date:"j E" }} –
+                {% else %}
+                    {{ tournament.starts_on|date:"j E Y" }} –
+                {% endif %}
+            {% endif %}
             {{ tournament.ends_on|date:"j E Y" }}
             <span></span>
             <svg viewBox="0 0 24 24">

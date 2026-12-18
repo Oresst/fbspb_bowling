@@ -84,6 +84,38 @@ class ResultsApiTests(TestCase):
         self.assertEqual(Game.objects.count(), 12)
         self.assertEqual(Rating.objects.count(), 2)
 
+    def test_import_fills_only_missing_grades_after_commit(self):
+        first = Athlete.objects.create(name="Иванов Иван", gender="male")
+        second = Athlete.objects.create(name="Петров Пётр", gender="male", grade="МС")
+        self.first["grade"] = "КМС"
+        self.div["members"][1].update(athlete_id=second.pk, grade="1")
+
+        preview = self.post(dict(self.payload, dry_run=True))
+        self.assertEqual(preview.status_code, 200, preview.content)
+        first.refresh_from_db()
+        self.assertIsNone(first.grade)
+        self.no_results()
+
+        response = self.post()
+        self.assertEqual(response.status_code, 201, response.content)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(first.grade, "КМС")
+        self.assertEqual(second.grade, "МС")
+        self.assertEqual(Member.objects.get(sportsman=second).grade, "1")
+        self.assertEqual(response.json()["created_athletes"], 0)
+
+    def test_explicit_id_with_blank_grade_and_missing_protocol_grade(self):
+        first = Athlete.objects.create(name="Иванов Иван", gender="male", grade="")
+        second = Athlete.objects.create(name="Петров Пётр", gender="male")
+        self.first.update(athlete_id=first.pk, grade="1")
+        response = self.post()
+        self.assertEqual(response.status_code, 201, response.content)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(first.grade, "1")
+        self.assertIsNone(second.grade)
+
     def test_only_new_athletes_are_listed(self):
         Athlete.objects.create(name="Иванов Иван", gender="male")
         preview = self.post(example("results"))

@@ -57,7 +57,7 @@ class CalendarTests(TestCase):
     def test_regulation_links(self, _today):
         Calendar.objects.create(**self.details, regulation=self.regulation)
         Calendar.objects.create(**dict(self.details, name="Финал"))
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             response = self.client.get(reverse("core:home"))
         events = json.loads(response.context["tournament_data"])
         self.assertEqual(events[0]["regulation_url"], self.regulation.file_key.url)

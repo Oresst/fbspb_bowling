@@ -1,0 +1,67 @@
+<div data-stage="{{ final|yesno:'final,qual' }}"{% if not final and group.final %} hidden{% endif %}>
+    <p class="rule">
+        {% if final %}
+            Итог — сумма кеглей за квалификацию ({{ group.qual_count }} игр) и финал ({{ group.final_count }} игр) с учётом бонусов.
+        {% else %}
+            Место определяется по сумме кеглей в квалификации ({{ group.qual_count }} игр).
+        {% endif %}
+        Нажмите «+», чтобы посмотреть результаты по играм.
+    </p>
+    <table aria-label="{{ group.title }} · {{ final|yesno:'Итоговый зачёт,Квалификация' }}">
+        <thead>
+            <tr>
+                <th>Место</th>
+                <th>Спортсмен</th>
+                {% if final %}
+                    <th>Квалификация</th>
+                    <th>Финал</th>
+                    <th>Бонусы</th>
+                {% else %}
+                    <th>Разряд</th>
+                    <th>Игры</th>
+                {% endif %}
+                <th title="Средний результат за игру без бонусов">Средний</th>
+                <th>{{ final|yesno:"Итог,Сумма" }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr class="line">
+                    <td><span class="place p{{ row.place }}">{{ row.place|default:"—" }}</span></td>
+                    <td>
+                        <div class="person">
+                            <a href="{{ row.profile }}">{{ row.name }}</a>
+                            <button aria-expanded="false" aria-label="Игры · {{ row.name }}">+</button>
+                        </div>
+                    </td>
+                    {% if final %}
+                        <td>{{ row.carry|floatformat:"0g" }}</td>
+                        <td>{{ row.final.total|floatformat:"0g" }}</td>
+                        <td>+{{ row.final.bonus }}</td>
+                    {% else %}
+                        <td>{{ row.grade|default:"—" }}</td>
+                        <td>{{ row.qual.games|length }}</td>
+                    {% endif %}
+                    <td>{{ row.average|floatformat:2|default:"—" }}</td>
+                    <td>{{ row.total|floatformat:"0g" }}</td>
+                </tr>
+                <tr class="detail" hidden>
+                    <td colspan="{{ final|yesno:'7,6' }}">
+                        <div class="breakout">
+                            <strong>{{ row.name }}{% if row.grade %} · {{ row.grade }}{% endif %}</strong>
+                            <a href="{{ row.profile }}">Профиль спортсмена ↗</a>
+                        </div>
+                        {% include "news/tournaments/round_games.html" with series=row.qual bonuses=False %}
+                        {% if final %}
+                            {% include "news/tournaments/round_games.html" with series=row.final bonuses=True %}
+                            <div class="scoreHead">
+                                <b>{{ row.carry|floatformat:"0g" }} + {{ row.final.total|floatformat:"0g" }} + {{ row.final.bonus }} = {{ row.total|floatformat:"0g" }}</b>
+                                <span>Средний за все игры без бонусов — {{ row.average|floatformat:2|default:"—" }}</span>
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

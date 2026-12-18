@@ -178,6 +178,9 @@ def import_report(tournament_id, report):
             if athlete.pk is None:
                 athlete.save()
                 created_names.append(athlete.name)
+            elif person.grade and not (athlete.grade or "").strip():
+                athlete.grade = person.grade
+                athlete.save(update_fields=["grade"])
             if athlete.pk in seen:
                 raise ValueError(f"{person.ref}: повтор спортсмена внутри зачёта.")
             seen.add(athlete.pk)

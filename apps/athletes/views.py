@@ -17,7 +17,6 @@ class RatingView(TemplateView):
         context["year"] = year
         context["seasons"] = seasons
         context["events"] = standings["events"]
-        context["from_archive"] = standings["from_archive"]
         context["rating_data"] = json.dumps(
             standings, cls=DjangoJSONEncoder, ensure_ascii=False, separators=(",", ":"),
         )

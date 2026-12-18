@@ -1,7 +1,4 @@
-import json
-from functools import lru_cache
 from operator import itemgetter
-from pathlib import Path
 
 from apps.tournaments.models import TournamentType
 from apps.tournaments.scoring import UNRATED
@@ -9,23 +6,16 @@ from .models import Athlete, Rating
 from .statistics import profile_url
 
 
-@lru_cache(maxsize=1)
-def archived_seasons():
-    """Читает данные исходного макета для сезонов без начислений в БД."""
-    path = Path(__file__).parent / "data" / "ratings.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def database_season(entries):
+def database_season(entries, year):
     """Собирает общую сетку турниров и очки обеих категорий за один год."""
     events = {}
     athletes = {}
     finals = set()
-    for event_id, event_name, event_type, athlete_id, name, gender, points in entries:
+    for event_id, event_name, event_type, athlete_id, name, gender, grade, points in entries:
         events[event_id] = event_name
         if event_type in (TournamentType.FINAL_A, TournamentType.FINAL_B):
             finals.add(event_id)
-        athlete = athletes.setdefault(athlete_id, {"name": name, "gender": gender, "points": {}})
+        athlete = athletes.setdefault(athlete_id, {"name": name, "gender": gender, "grade": grade, "points": {}})
         athlete["points"][event_id] = points
 
     season = {gender: [] for gender in Athlete.Gender.values}
@@ -33,14 +23,15 @@ def database_season(entries):
     for athlete_id, athlete in athletes.items():
         season[athlete["gender"]].append({
             "name": athlete["name"],
-            "athlete_id": athlete_id,
+            "profile_url": profile_url(athlete_id, year),
+            "grade": athlete["grade"],
             "scores": [athlete["points"].get(key, 0) for key in events],
         })
     final_indices = {index for index, key in enumerate(events) if key in finals}
     return season, final_indices
 
 
-def calculate_row(name, scores, profile_url=None, *, final_indices=()):
+def calculate_row(name, scores, profile_url=None, *, grade=None, final_indices=()):
     """При равных очках первыми вычитаются более ранние турниры."""
     eligible = (index for index in range(len(scores)) if index not in final_indices)
     excluded = sorted(eligible, key=scores.__getitem__)[:2]
@@ -48,15 +39,16 @@ def calculate_row(name, scores, profile_url=None, *, final_indices=()):
     return {
         "name": name,
         "profile_url": profile_url,
+        "grade": grade,
         "total": total,
         "adjusted": total - sum(scores[index] for index in excluded),
         "scores": [(points, index in excluded) for index, points in enumerate(scores)],
     }
 
 
-def season_standings(data, final_indices, *, from_archive):
+def season_standings(data, final_indices):
     """Сохраняет порядок по сумме и место с вычетом для каждой категории."""
-    season = {"events": data["events"], "from_archive": from_archive}
+    season = {"events": data["events"]}
     for gender in Athlete.Gender.values:
         rows = [calculate_row(**athlete, final_indices=final_indices) for athlete in data[gender]]
         rows.sort(key=itemgetter("total"), reverse=True)
@@ -71,30 +63,18 @@ def season_standings(data, final_indices, *, from_archive):
 def get_standings(requested_year):
     """Для списка сезонов выбирает только годы, а очки загружает за один сезон."""
     ratings = Rating.objects.exclude(tournament__tournament_type__in=UNRATED)
-    database_years = set(ratings.values_list("year__year", flat=True).distinct())
-    archive = archived_seasons()
-    seasons = sorted(database_years.union(map(int, archive)), reverse=True)
-    year = next((value for value in seasons if str(value) == requested_year), seasons[0])
-
-    if year in database_years:
+    seasons = list(ratings.order_by("-year__year").values_list("year__year", flat=True).distinct())
+    latest = seasons[0] if seasons else None
+    year = next((value for value in seasons if str(value) == requested_year), latest)
+    entries = ratings.none()
+    if year is not None:
         entries = (
             ratings.filter(year__year=year)
             .order_by("tournament__starts_on", "tournament_id", "sportsman_id")
             .values_list(
                 "tournament_id", "tournament__name", "tournament__tournament_type",
-                "sportsman_id", "sportsman__name", "sportsman__gender", "points",
+                "sportsman_id", "sportsman__name", "sportsman__gender", "sportsman__grade", "points",
             )
         )
-        data, finals = database_season(entries)
-    else:
-        data = archive[str(year)]
-        # В макете есть только заголовки столбцов без кодов турниров.
-        finals = {i for i, title in enumerate(data["events"]) if title in ("Финал А", "Финал Б")}
-
-    archived = year not in database_years
-    if not archived:
-        for gender in Athlete.Gender.values:
-            for athlete in data[gender]:
-                athlete["profile_url"] = profile_url(athlete.pop("athlete_id"), year)
-    standings = season_standings(data, finals, from_archive=archived)
-    return year, seasons, standings
+    data, finals = database_season(entries, year)
+    return year, seasons, season_standings(data, finals)
