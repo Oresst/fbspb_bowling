@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Рейтинг спортсменов {{ year }} · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/rating.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="hero">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Рейтинг</div>
+            <h1>Рейтинг спортсменов</h1>
+            <p>
+                Очки начисляются за рейтинговые турниры федерации. По итогам сезона
+                формируется сборная Санкт-Петербурга на следующий календарный год.
+            </p>
+        </div>
+    </div>
+
+    <div class="wrap content" id="rating" data-ratings="{{ rating_data }}">
+        <div class="filters">
+            <div class="gender" role="group" aria-label="Категория">
+                <button type="button" value="male" aria-pressed="true">Мужчины</button>
+                <button type="button" value="female" aria-pressed="false">Женщины</button>
+            </div>
+            <form class="year" action="{% url 'core:rating' %}" method="get">
+                <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
+                <select name="year" aria-label="Сезон">
+                    {% for season in seasons %}
+                        <option value="{{ season }}"{% if season == year %} selected{% endif %}>Сезон {{ season }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="standings">
+            <div class="leaders" aria-label="Лидеры по рейтингу с вычетом"></div>
+            <template id="leader-card">
+                <article>
+                    <b class="medal"></b>
+                    <div>
+                        <h3></h3>
+                        <p class="points"><strong class="score"></strong> <span>с вычетом</span></p>
+                    </div>
+                </article>
+            </template>
+            <div class="heading">
+                <h2>Турнирная таблица</h2>
+                <label class="search">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="10" cy="10" r="7" />
+                        <path d="m15 15 6 6" />
+                    </svg>
+                    <input type="search" placeholder="Найти спортсмена" aria-label="Найти спортсмена" />
+                </label>
+            </div>
+            <div class="board">
+                <table aria-label="Очки спортсменов по турнирам">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="position">№</th>
+                            <th scope="col" class="name">Спортсмен</th>
+                            {% for event in events %}
+                                <th scope="col" class="round" title="{{ event }}"><span>{{ event }}</span></th>
+                            {% endfor %}
+                            <th scope="col" class="total" aria-sort="descending">
+                                <button type="button" value="total">Сумма</button>
+                            </th>
+                            <th scope="col" class="adjusted">
+                                <button type="button" value="adjusted">Рейтинг<br />с вычетом</button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <template id="participant-row">
+                    <tr class="participant">
+                        <td class="position"></td>
+                        <th scope="row" class="name">
+                            <button class="sport" aria-expanded="false"></button>
+                            <a class="profile" hidden>Профиль спортсмена ↗</a>
+                        </th>
+                        <td class="total"></td>
+                        <td class="adjusted"></td>
+                    </tr>
+                </template>
+                <div class="no" hidden>
+                    По этому запросу никого не нашли.
+                    <button>Сбросить поиск</button>
+                </div>
+                <div class="pager">
+                    <span role="status"></span>
+                    <div></div>
+                </div>
+            </div>
+        </div>
+        <p class="no empty-category" hidden>За этот сезон в выбранной категории пока нет начислений.</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/rating.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

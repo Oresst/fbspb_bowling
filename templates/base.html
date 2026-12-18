@@ -43,7 +43,7 @@
                         </div>
                     </details>
                     <a href="{% url 'core:calendar' %}">Календарь</a>
-                    <a href="{% url 'core:home' %}rating.html">Рейтинг</a>
+                    <a href="{% url 'core:rating' %}"{% if request.resolver_match.url_name == 'rating' %} aria-current="page"{% endif %}>Рейтинг</a>
                     <a href="https://xn--90aa5bhn.xn--p1ai/contacts/">Контакты</a>
                 </nav>
                 <div class="social">

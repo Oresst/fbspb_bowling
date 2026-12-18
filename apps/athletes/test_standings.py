@@ -1,0 +1,142 @@
+import json
+import re
+from datetime import date
+from html import unescape
+
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from apps.core.models import Year
+from apps.tournaments.models import Tournament, TournamentType
+from .models import Athlete, Rating
+from .standings import calculate_row
+
+
+class ScoreTests(SimpleTestCase):
+    def test_two_lowest_including_a_miss(self):
+        row = calculate_row("А", [20, 0, 3, 17])
+        self.assertEqual(row["total"], 40)
+        self.assertEqual(row["adjusted"], 37)
+        self.assertEqual(row["scores"], [(20, False), (0, True), (3, True), (17, False)])
+
+    def test_equal_scores_exclude_only_first_two(self):
+        for value in (0, 5):
+            row = calculate_row("Б", [value, value, value, 10])
+            self.assertEqual(row["adjusted"], value + 10)
+            self.assertEqual([removed for _, removed in row["scores"]], [True, True, False, False])
+
+    def test_only_finals_and_one_other_event(self):
+        for scores in ([1, 2], [1, 2, 15]):
+            row = calculate_row("Игрок", scores, final_indices={0, 1})
+            self.assertEqual(row["adjusted"], 3)
+
+    def test_short_season(self):
+        for scores in ([], [10], [10, 12]):
+            self.assertEqual(calculate_row("В", scores)["adjusted"], 0)
+
+
+class RatingPageTests(TestCase):
+    def test_archive_and_links(self):
+        url = reverse("core:rating")
+        self.assertContains(self.client.get(reverse("core:home")), f'href="{url}"', count=2)
+        response = self.client.get(url)
+        attribute = re.search(r'data-ratings="([^"]+)"', response.content.decode())
+        self.assertIsNotNone(attribute)
+        data = json.loads(unescape(attribute[1]))
+        self.assertEqual(response.context["seasons"], [2026, 2025, 2024, 2023])
+        self.assertEqual(response.context["year"], 2026)
+        self.assertEqual(set(data), {"male", "female", "events", "from_archive"})
+        self.assertTrue(data["from_archive"])
+        self.assertTrue(data["female"])
+        self.assertContains(response, 'name="year"')
+        first = data["male"][0]
+        self.assertEqual((first["total"], first["adjusted"]), (260, 253))
+        self.assertContains(response, 'aria-current="page"')
+
+    def test_only_selected_season_is_embedded(self):
+        url = reverse("core:rating")
+        response = self.client.get(url, {"year": "2025"})
+        self.assertEqual(response.context["year"], 2025)
+        self.assertContains(response, '<option value="2025" selected>')
+        season = json.loads(response.context["rating_data"])
+        self.assertEqual(season["male"][0]["name"], "Афанасьев Олег")
+        self.assertEqual(season["female"][0]["name"], "Липкина Светлана")
+        for invalid in ("unknown", "1999"):
+            self.assertEqual(self.client.get(url, {"year": invalid}).context["year"], 2026)
+
+    def test_database_scores_sorting_and_missing_tournaments(self):
+        year = Year.objects.create(year=2026)
+        first = Athlete.objects.create(name="Первый", gender="male")
+        second = Athlete.objects.create(name="Второй", gender="male")
+        woman = Athlete.objects.create(name="Третья", gender="female")
+        for day, scores in enumerate([("9.25", "12"), ("9", "4"), ("8", None), ("7", "16"), ("100", None)], 1):
+            event = Tournament.objects.create(
+                name=f"Турнир {day}", year=year, starts_on=date(2026, 1, day),
+                ends_on=date(2026, 1, day), venue="СПб",
+                tournament_type=TournamentType.NON_RATED if day == 5 else TournamentType.PINS_TOTAL,
+            )
+            for athlete, points in zip((first, second), scores):
+                if points is not None:
+                    Rating.objects.create(sportsman=athlete, year=year, tournament=event, points=points)
+            if day == 3:
+                Rating.objects.create(sportsman=woman, year=year, tournament=event, points=6)
+
+        url = reverse("core:rating")
+        with self.assertNumQueries(2):
+            response = self.client.get(url, {"year": 2026})
+        season = json.loads(response.context["rating_data"])
+        self.assertFalse(season["from_archive"])
+        with self.assertNumQueries(1):
+            archive = self.client.get(url, {"year": 2025})
+        self.assertTrue(archive.context["from_archive"])
+        self.assertEqual(len(season["events"]), 4)
+        a, b = season["male"]
+        self.assertEqual((a["name"], a["total"], a["adjusted"]), ("Первый", "33.25", "18.25"))
+        self.assertEqual(b["scores"][2], [0, True])
+        self.assertEqual(b["adjusted"], "28.00")
+        self.assertEqual(b["rating_rank"], 1)
+        self.assertEqual(a["rating_rank"], 2)
+        self.assertContains(response, "Лидеры по рейтингу с вычетом")
+        self.assertEqual(len(season["female"]), 1)
+        self.assertEqual(season["female"][0]["adjusted"], "6.00")
+
+    def test_embedded_data_is_escaped_and_empty_category_is_preserved(self):
+        year = Year.objects.create(year=2027)
+        name = 'Иванов "<спортсмен>" & Иван'
+        athlete = Athlete.objects.create(name=name, gender="male")
+        event = Tournament.objects.create(
+            year=year, name="Кубок", tournament_type=TournamentType.PINS_TOTAL,
+            starts_on=date(2027, 1, 1), ends_on=date(2027, 1, 1), venue="СПб",
+        )
+        Rating.objects.create(year=year, tournament=event, sportsman=athlete, points=4)
+        response = self.client.get(reverse("core:rating"))
+        self.assertNotContains(response, "<спортсмен>")
+        attribute = re.search(r'data-ratings="([^"]+)"', response.content.decode())
+        season = json.loads(unescape(attribute[1]))
+        self.assertEqual(season["male"][0]["name"], name)
+        self.assertEqual(season["female"], [])
+        previous = self.client.get(reverse("core:rating"), {"year": 2026})
+        self.assertNotIn(name, previous.context["rating_data"])
+
+    def test_final_types_always_count_even_when_missed(self):
+        year = Year.objects.create(year=2026)
+        athlete = Athlete.objects.create(name="Игрок", gender="male")
+        other = Athlete.objects.create(name="Другой", gender="male")
+        for day, (kind, points) in enumerate([
+            (TournamentType.FINAL_A, 1), (TournamentType.FINAL_B, None),
+            (TournamentType.PINS_TOTAL, 5), (TournamentType.ROUND_ROBIN, 7),
+            (TournamentType.PINS_TOTAL, 10),
+        ], 1):
+            event = Tournament.objects.create(
+                year=year, name=f"Турнир {day}", tournament_type=kind,
+                starts_on=date(2026, 1, day), ends_on=date(2026, 1, day), venue="СПб",
+            )
+            Rating.objects.create(year=year, tournament=event, sportsman=other, points=2)
+            if points is not None:
+                Rating.objects.create(year=year, tournament=event, sportsman=athlete, points=points)
+        response = self.client.get(reverse("core:rating"))
+        first = json.loads(response.context["rating_data"])["male"][0]
+        self.assertEqual(first["adjusted"], "11.00")
+        self.assertEqual(first["scores"], [
+            ["1.00", False], [0, False], ["5.00", True], ["7.00", True], ["10.00", False],
+        ])
