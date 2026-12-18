@@ -1,0 +1,24 @@
+<tr class="detail" hidden>
+    <td colspan="{{ columns }}">
+        <div class="breakout">
+            <strong>{{ player.name }}{% if player.place %} · {{ player.place }} место{% endif %}</strong>
+            <a href="{{ player.profile }}">Профиль спортсмена ↗</a>
+        </div>
+        <div class="journey">
+            {% for leg in player.legs %}
+                {% if leg %}
+                    <div class="leg{% if leg.final %} finish{% endif %}">
+                        <b>{{ leg.title }}</b>
+                        {% if leg.final %}
+                            <p>Одна игра</p>
+                            <strong>Результат {{ leg.total|default_if_none:"—" }}</strong>
+                        {% else %}
+                            <p>{{ leg.scores|join:" + "|default:"—" }}</p>
+                            <strong>Сумма {{ leg.total|default_if_none:"—" }}</strong>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </td>
+</tr>

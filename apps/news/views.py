@@ -5,12 +5,14 @@ from django.views.generic import DetailView, TemplateView
 
 from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
+from .final_b import final_b_context
 from .masters import database_matches, match_panels
 from .models import News
 from .round_robin import round_robin_context
 
 
 TOURNAMENT_TEMPLATES = {
+    TournamentType.FINAL_B: "news/tournaments/final_b.html",
     TournamentType.ROUND_ROBIN: "news/tournaments/round_robin.html",
     TournamentType.MASTERS: "news/tournaments/masters.html",
 }
@@ -109,6 +111,8 @@ class NewsDetailView(DetailView):
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))
             context["panels"] = match_panels(matches, tournament.year.year)
+        elif tournament.tournament_type == TournamentType.FINAL_B:
+            context.update(final_b_context(article))
         elif tournament.tournament_type == TournamentType.ROUND_ROBIN:
             context.update(round_robin_context(article))
         return context

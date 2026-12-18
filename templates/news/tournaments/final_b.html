@@ -1,0 +1,104 @@
+{% extends "news/tournaments/scores.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/final-b.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block stage_buttons %}
+    <button value="summary" aria-pressed="true">Итоги</button>
+    {% for group in groups %}
+        {% for panel in group.panels %}
+            <button value="{{ panel.key }}" data-division="division-{{ group.code }}" aria-pressed="false"
+                    {% if not forloop.parentloop.first %}hidden{% endif %}>{{ panel.title }}</button>
+        {% endfor %}
+    {% endfor %}
+{% endblock %}
+
+{% block division_tables %}
+    <div data-stage="summary">
+        <p class="rule">
+            На каждом этапе учитывалась сумма двух игр. В финале победителя определила одна игра.
+            Нажмите «+», чтобы увидеть все партии спортсмена.
+        </p>
+        <table aria-label="{{ group.title }} · Итоги">
+            <thead>
+                <tr>
+                    <th>Место</th>
+                    <th>Спортсмен</th>
+                    {% for panel in group.panels %}<th>{{ panel.title }}</th>{% endfor %}
+                    <th>Очки</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in group.players %}
+                    <tr class="line">
+                        <td><span class="place p{{ player.place }}">{{ player.place|default:"—" }}</span></td>
+                        {% include "news/tournaments/final_b_person.html" %}
+                        {% for leg in player.legs %}
+                            <td class="{% if not leg %}out{% elif leg.final %}wins{% endif %}">
+                                {% if leg %}{{ leg.total|default_if_none:"—" }}{% else %}—{% endif %}
+                            </td>
+                        {% endfor %}
+                        <td>{{ player.points|floatformat:"-2"|default:"—" }}</td>
+                    </tr>
+                    {% include "news/tournaments/final_b_detail.html" with columns=group.panels|length|add:3 %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% for panel in group.panels %}
+        <div data-stage="{{ panel.key }}" hidden>
+            <p class="rule">
+                {% if panel.final %}
+                    Финалисты сыграли по одной партии.
+                    {% if panel.difference != None %}Разница в кеглях — {{ panel.difference }}.{% endif %}
+                {% else %}
+                    В следующий этап прошли {{ panel.passed }} из {{ panel.rows|length }} по сумме двух игр.
+                {% endif %}
+            </p>
+            <table class="stage" aria-label="{{ group.title }} · {{ panel.title }}">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Спортсмен</th>
+                        {% if panel.final %}
+                            <th>Игра</th>
+                        {% else %}
+                            <th>1-я игра</th>
+                            <th>2-я игра</th>
+                            <th>Сумма</th>
+                        {% endif %}
+                        <th>Результат</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in panel.rows %}
+                        <tr class="line">
+                            <td><span class="place{% if panel.final %} p{{ row.rank }}{% endif %}">{{ row.rank|default:"—" }}</span></td>
+                            {% include "news/tournaments/final_b_person.html" with player=row.player leg=row.leg %}
+                            {% if panel.final %}
+                                <td>{{ row.leg.total|default_if_none:"—" }}</td>
+                            {% else %}
+                                <td>{{ row.leg.scores.0|floatformat:0|default:"—" }}</td>
+                                <td>{{ row.leg.scores.1|floatformat:0|default:"—" }}</td>
+                                <td>{{ row.leg.total|default_if_none:"—" }}</td>
+                            {% endif %}
+                            <td class="{% if row.passed %}pass{% elif row.player.place and row.player.place <= 3 %}medal{% endif %}">
+                                {% if row.passed %}
+                                    Дальше →
+                                {% elif row.player.place %}
+                                    {{ row.player.place }} место
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% include "news/tournaments/final_b_detail.html" with player=row.player columns=panel.final|yesno:"4,6" %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
+{% endblock %}

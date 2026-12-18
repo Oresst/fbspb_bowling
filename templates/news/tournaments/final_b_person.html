@@ -1,0 +1,14 @@
+<td>
+    <div class="person">
+        <div>
+            <a href="{{ player.profile }}">{{ player.name }}</a>
+            {% if leg %}
+                <span class="mobile-result">
+                    {% if leg.scores|length > 1 %}{{ leg.scores|join:" + " }} = {% endif %}
+                    {{ leg.total|default_if_none:"—" }}
+                </span>
+            {% endif %}
+        </div>
+        <button aria-expanded="false" aria-label="Игры · {{ player.name }}">+</button>
+    </div>
+</td>

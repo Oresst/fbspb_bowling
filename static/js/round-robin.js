@@ -6,7 +6,7 @@ const search = document.querySelector('.query input');
 const empty = document.querySelector('.nothing');
 const counter = document.querySelector('.bottom [role="status"]');
 let division = document.getElementById(divisions[0].getAttribute('aria-controls'));
-let stage = 'final';
+let stage = stages[0].value;
 
 // Синхронизируем видимость партий и состояние кнопки в строке.
 function toggleGames(row, open) {
@@ -41,15 +41,19 @@ function filterPlayers() {
     counter.textContent = 'Показано ' + visibleCount + ' из ' + rows.length;
 }
 
-// Если финал ещё не внесён, открываем квалификацию.
+// При смене категории сохраняем этап, если он есть в новом зачёте.
 function selectStage(value) {
-    const hasFinal = Boolean(division.querySelector('[data-stage="final"]'));
-    stage = hasFinal ? value : 'qual';
+    const panels = division.querySelectorAll('[data-stage]');
+    const available = Array.from(panels, (panel) => {
+        return panel.dataset.stage;
+    });
+    stage = available.includes(value) ? value : available[0];
     for (const button of stages) {
-        button.hidden = button.value === 'final' && !hasFinal;
-        button.setAttribute('aria-pressed', String(button.value === stage));
+        const owner = button.dataset.division;
+        button.hidden = !available.includes(button.value) || Boolean(owner && owner !== division.id);
+        button.setAttribute('aria-pressed', String(!button.hidden && button.value === stage));
     }
-    for (const panel of division.querySelectorAll('[data-stage]')) {
+    for (const panel of panels) {
         panel.hidden = panel.dataset.stage !== stage;
     }
     filterPlayers();

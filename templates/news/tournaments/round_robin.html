@@ -1,50 +1,13 @@
-{% extends "news/tournaments/base.html" %}
-{% load static %}
+{% extends "news/tournaments/scores.html" %}
 
-{% block styles %}
-    {{ block.super }}
-    <link rel="stylesheet" href="{% static 'css/round-robin.css' %}?version={{ site_version|urlencode:'' }}">
+{% block stage_buttons %}
+    <button value="final" aria-pressed="true">Итоговый зачёт</button>
+    <button value="qual" aria-pressed="false">Квалификация</button>
 {% endblock %}
 
-{% block results %}
-    {% if groups %}
-        <div class="heading">
-            <h2>Результаты турнира</h2>
-            <div class="tabs" role="group" aria-label="Категория">
-                {% for group in groups %}
-                    <button aria-pressed="{{ forloop.first|yesno:'true,false' }}" aria-controls="division-{{ group.code }}">{{ group.title }}</button>
-                {% endfor %}
-            </div>
-        </div>
-        <div class="scores">
-            <div class="switcher">
-                <div class="stages" role="group" aria-label="Этап">
-                    <button value="final" aria-pressed="true">Итоговый зачёт</button>
-                    <button value="qual" aria-pressed="false">Квалификация</button>
-                </div>
-                <label class="query">
-                    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-                    <input type="search" aria-label="Поиск по имени или фамилии" placeholder="Найти спортсмена">
-                </label>
-            </div>
-            {% for group in groups %}
-                <div id="division-{{ group.code }}"{% if not forloop.first %} hidden{% endif %}>
-                    {% if group.final %}
-                        {% include "news/tournaments/round_table.html" with rows=group.final final=True %}
-                    {% endif %}
-                    {% include "news/tournaments/round_table.html" with rows=group.qual final=False %}
-                </div>
-            {% endfor %}
-            <div class="nothing" hidden>Спортсмен не найден. <button>Сбросить поиск</button></div>
-            <div class="bottom">
-                <span role="status"></span>
-            </div>
-        </div>
+{% block division_tables %}
+    {% if group.final %}
+        {% include "news/tournaments/round_table.html" with rows=group.final final=True %}
     {% endif %}
-{% endblock %}
-
-{% block scripts %}
-    {% if groups %}
-        <script src="{% static 'js/round-robin.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
-    {% endif %}
+    {% include "news/tournaments/round_table.html" with rows=group.qual final=False %}
 {% endblock %}
