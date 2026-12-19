@@ -40,6 +40,15 @@ class ResultsApiTests(TestCase):
         for model in (Division, Member, Stage, StageResult, PersonalResult, Game, TeamRound, News, Rating):
             self.assertFalse(model.objects.exists(), model.__name__)
 
+    def test_shutova_results_belong_to_kudrina(self):
+        athlete = Athlete.objects.create(name="Кудрина Полина", gender="female")
+        self.first.update(name="Шутова Полина", gender="female")
+        response = self.post()
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()["created_athlete_names"], ["Петров Пётр"])
+        self.assertTrue(Rating.objects.filter(tournament=self.event, sportsman=athlete).exists())
+        self.assertFalse(Athlete.objects.filter(name="Шутова Полина").exists())
+
     def test_token_validation_and_unknown_tournament(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(self.client.post(self.url).status_code, 401)

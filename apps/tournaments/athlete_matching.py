@@ -3,6 +3,10 @@ import unicodedata
 from apps.athletes.models import Athlete
 
 
+# В старых протоколах Полина Кудрина выступала под фамилией Шутова.
+PROTOCOL_NAMES = {"шутова полина": "Кудрина Полина"}
+
+
 def normalized(name):
     """Убирает различия регистра, пробелов, ё и разложения букв при чтении PDF."""
     return " ".join(unicodedata.normalize("NFC", name).casefold().replace("ё", "е").split())
@@ -31,7 +35,10 @@ def resolve_members(divisions):
     questions = []
     for division in divisions:
         for person in division.members:
-            name = normalized(person.name)
+            full_name = " ".join(unicodedata.normalize("NFC", person.name).split())
+            if person.gender == Athlete.Gender.FEMALE:
+                full_name = PROTOCOL_NAMES.get(normalized(full_name), full_name)
+            name = normalized(full_name)
             if person.athlete_id:
                 athlete = existing.get(person.athlete_id)
                 if not athlete or athlete.gender != person.gender or distance(name, normalized(athlete.name)) > 2:
@@ -58,8 +65,7 @@ def resolve_members(divisions):
                             "candidates": similar,
                         })
                         continue
-                    athlete = Athlete(name=" ".join(unicodedata.normalize("NFC", person.name).split()),
-                                      gender=person.gender, grade=person.grade)
+                    athlete = Athlete(name=full_name, gender=person.gender, grade=person.grade)
                     candidates.append((name, athlete))
             resolved[division.code, person.ref] = athlete
     return resolved, questions
