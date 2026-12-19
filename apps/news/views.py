@@ -7,19 +7,22 @@ from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
 from .final_b import final_b_context
 from .masters import database_matches, match_panels
+from .mixed_doubles import mixed_doubles_context
 from .mixed_fours import mixed_fours_context
 from .models import News
 from .pins_total import pins_total_context
 from .round_robin import round_robin_context
 from .spb_championship import championship_context
-from .spb_cup import cup_context
+from .spb_cup import playoff_context
 from .triples import triples_context
 
 
 TOURNAMENT_TEMPLATES = {
+    TournamentType.FINAL_A: "news/tournaments/final_a.html",
     TournamentType.SPB_CUP: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CHAMPIONSHIP: "news/tournaments/spb_championship.html",
     TournamentType.TRIPLES: "news/tournaments/triples.html",
+    TournamentType.MIXED_DOUBLES: "news/tournaments/mixed_doubles.html",
     TournamentType.MIXED_FOURS: "news/tournaments/mixed_fours.html",
     TournamentType.PINS_TOTAL: "news/tournaments/pins_total.html",
     TournamentType.FINAL_B: "news/tournaments/final_b.html",
@@ -121,12 +124,14 @@ class NewsDetailView(DetailView):
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))
             context["panels"] = match_panels(matches, tournament.year.year)
-        elif tournament.tournament_type == TournamentType.SPB_CUP:
-            context.update(cup_context(article))
+        elif tournament.tournament_type in (TournamentType.SPB_CUP, TournamentType.FINAL_A):
+            context.update(playoff_context(article))
         elif tournament.tournament_type == TournamentType.SPB_CHAMPIONSHIP:
             context.update(championship_context(article))
         elif tournament.tournament_type == TournamentType.TRIPLES:
             context.update(triples_context(article))
+        elif tournament.tournament_type == TournamentType.MIXED_DOUBLES:
+            context.update(mixed_doubles_context(article))
         elif tournament.tournament_type == TournamentType.MIXED_FOURS:
             context.update(mixed_fours_context(article))
         elif tournament.tournament_type == TournamentType.PINS_TOTAL:

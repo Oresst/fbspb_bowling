@@ -1,0 +1,26 @@
+{% extends "news/tournaments/base.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/round-robin.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/triples.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/mixed-doubles.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block results %}
+    {% if groups %}
+        {% include "news/tournaments/team_results.html" with mixed_pairs=True results_title="Результаты турнира" %}
+    {% endif %}
+    {% if doubles_news %}
+        <div class="also">
+            <a href="{% url 'core:news_detail' doubles_news.pk %}">Мужские и женские пары →</a>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {% if groups %}
+        <script src="{% static 'js/triples.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
+{% endblock %}

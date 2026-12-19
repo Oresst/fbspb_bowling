@@ -1,0 +1,7 @@
+{% extends "news/tournaments/spb_cup.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/final-a.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}

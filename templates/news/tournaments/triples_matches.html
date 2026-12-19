@@ -9,6 +9,8 @@
                 <div class="teamhead">
                     {% if panel.key == "final" %}
                         <span class="badge place-{{ team.place }}">{{ team.place|default:"—" }} место</span>
+                    {% elif panel.key == "first" %}
+                        <span class="badge{% if team.winner %} advance{% endif %}">{{ team.winner|yesno:"В полуфинал,Выбыли" }}</span>
                     {% else %}
                         <span class="badge{% if team.winner %} advance{% endif %}">{{ team.winner|yesno:"В финал,За бронзу" }}</span>
                     {% endif %}
@@ -21,12 +23,12 @@
                     </div>
                 {% endfor %}
                 <div class="sidefoot">
-                    {% if panel.key == "final" %}
+                    {% if panel.key == "final" and not mixed_pairs %}
                         <span>Средний за турнир</span>
                         <b>{{ team.average|floatformat:2|default:"—" }}</b>
                     {% else %}
                         <span>Квалификация</span>
-                        <b>{{ team.seed|default:"—" }} место</b>
+                        <b>{{ team.seed|default:"—" }}{% if mixed_pairs and team.seed %}-е{% endif %} место</b>
                     {% endif %}
                 </div>
             </div>
@@ -34,6 +36,11 @@
     </article>
 {% endfor %}
 <p class="captionNote">
-    Каждый участник сыграл одну партию. Счёт команды — сумма результатов трёх игроков.
-    {% if panel.key == "final" %}Средние за турнир приведены по официальному протоколу.{% endif %}
+    {% if mixed_pairs %}
+        Каждый спортсмен играет одну партию. Побеждает пара с большей суммой кеглей.
+        {% if panel.key == "first" %}Название раунда «1/8 финала» сохранено по протоколу.{% endif %}
+    {% else %}
+        Каждый участник сыграл одну партию. Счёт команды — сумма результатов трёх игроков.
+        {% if panel.key == "final" %}Средние за турнир приведены по официальному протоколу.{% endif %}
+    {% endif %}
 </p>

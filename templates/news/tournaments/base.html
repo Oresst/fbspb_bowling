@@ -19,7 +19,9 @@
     <div class="wrap story">
         <div class="venue">
             <svg><use href="{% static 'images/icons.svg' %}#cal" /></svg>
-            {% if tournament.starts_on != tournament.ends_on %}
+            {% if separate_dates %}
+                {{ tournament.starts_on|date:"j" }} и
+            {% elif tournament.starts_on != tournament.ends_on %}
                 {% if tournament.starts_on.year == tournament.ends_on.year %}
                     {{ tournament.starts_on|date:"j E" }} –
                 {% else %}

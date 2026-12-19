@@ -1,10 +1,10 @@
 from collections import defaultdict
 
-from apps.tournaments.models import MatchKind, Outcome, Stage
+from apps.tournaments.models import MatchKind, Outcome, Stage, TournamentType
 from .individual import individual_context, individual_divisions
 
 
-def cup_panels(people, results, games, stages):
+def playoff_panels(people, results, games, stages):
     """Собирает пары каждого раунда, посев и итоговые места из протокола."""
     matches = defaultdict(lambda: defaultdict(list))
     qualification = []
@@ -54,6 +54,10 @@ def cup_panels(people, results, games, stages):
         for (kind, number), sides in matches[stage.code].items():
             if len(sides) != 2:
                 continue
+            left, right = sides
+            if left["total"] is not None and right["total"] is not None and left["total"] != right["total"]:
+                left["winner"] = left["total"] > right["total"]
+                right["winner"] = not left["winner"]
             title = {MatchKind.GOLD: "За 1-е место", MatchKind.BRONZE: "За 3-е место"}.get(kind, f"Матч {number}")
             cards.append({"title": title, "sides": sides})
         if cards:
@@ -83,14 +87,16 @@ def cup_panels(people, results, games, stages):
     return panels
 
 
-def cup_context(article):
-    """Использует порядок этапов своего зачёта для каждой сетки Кубка."""
+def playoff_context(article):
+    """Строит отдельные сетки личного Кубка и Финала А по порядку этапов."""
     groups = []
     stages = defaultdict(list)
     for stage in Stage.objects.filter(tournament=article.tournament).order_by("position"):
         stages[stage.div].append(stage)
     for division, people, results, games in individual_divisions(article.tournament):
-        panels = cup_panels(people, results, games, stages[division.div])
+        panels = playoff_panels(people, results, games, stages[division.div])
         if panels:
             groups.append({"code": division.div, "title": division.title, "panels": panels})
+    if article.tournament.tournament_type == TournamentType.FINAL_A:
+        return {"groups": groups, "stamp": "Результаты"}
     return individual_context(article, groups)

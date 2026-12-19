@@ -60,6 +60,6 @@ class MastersTests(TestCase):
         results = self.client.get(reverse("core:results"), {"year": 2026})
         self.assertEqual(json.loads(results.context["results_data"])[0]["news_url"], url)
 
-        tournament.tournament_type = TournamentType.FINAL_A
+        tournament.tournament_type = TournamentType.NON_RATED
         tournament.save()
         self.assertTemplateUsed(self.client.get(url), "news/detail.html")

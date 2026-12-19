@@ -5,19 +5,21 @@ from apps.athletes.statistics import profile_url
 from apps.tournaments.models import Game, MatchKind, Member, Outcome, StageResult
 
 
+def player_result(member, scores, year):
+    """Готовит личные партии для строки команды или индивидуального зачёта."""
+    total = sum(scores) if scores else None
+    return {
+        "name": member.sportsman.name,
+        "surname": member.sportsman.name.partition(" ")[0],
+        "grade": member.grade or member.sportsman.grade,
+        "profile": profile_url(member.sportsman_id, year),
+        "games": scores, "total": total, "average": total / len(scores) if scores else None,
+    }
+
+
 def team_result(result, members, games, year):
-    """Собирает партии тройки по номерам игр, не заменяя пропуски нулями."""
-    people = []
-    for member in members:
-        scores = games[member.pk, result.stage_code]
-        total = sum(scores) if scores else None
-        people.append({
-            "name": member.sportsman.name,
-            "surname": member.sportsman.name.partition(" ")[0],
-            "grade": member.grade or member.sportsman.grade,
-            "profile": profile_url(member.sportsman_id, year),
-            "games": scores, "total": total, "average": total / len(scores) if scores else None,
-        })
+    """Собирает партии команды по номерам игр, не заменяя пропуски нулями."""
+    people = [player_result(member, games[member.pk, result.stage_code], year) for member in members]
     totals = [
         sum(score for score in column if score is not None)
         for column in zip_longest(*(person["games"] for person in people))
@@ -36,7 +38,7 @@ def team_result(result, members, games, year):
     }
 
 
-def division_panels(rows, members, games, year):
+def division_panels(rows, members, games, year, *, preserve_sides=False):
     """Связывает квалификацию с матчами по номеру команды внутри зачёта."""
     qualification = {}
     matches = defaultdict(list)
@@ -52,7 +54,8 @@ def division_panels(rows, members, games, year):
 
     finals = []
     semifinals = []
-    for (kind, _, number), sides in matches.items():
+    first = []
+    for (kind, code, number), sides in matches.items():
         if len(sides) != 2:
             continue
         for team in sides:
@@ -64,11 +67,14 @@ def division_panels(rows, members, games, year):
         if all(team["total"] is not None for team in sides):
             difference = abs(sides[0]["total"] - sides[1]["total"])
         match = {"sides": sides, "difference": difference}
-        if kind == MatchKind.REGULAR:
+        if kind == MatchKind.REGULAR and code == "first":
+            first.append(dict(match, title=f"Матч {number}"))
+        elif kind == MatchKind.REGULAR:
             semifinals.append(dict(match, title=f"Полуфинал {number}"))
         else:
             gold = kind == MatchKind.GOLD
-            sides.sort(key=lambda team: team["place"] or 99)
+            if not preserve_sides:
+                sides.sort(key=lambda team: team["place"] or 99)
             finals.append(dict(match, gold=gold, title="Матч за золото" if gold else "Матч за бронзу"))
 
     panels = []
@@ -77,15 +83,16 @@ def division_panels(rows, members, games, year):
         panels.append({"key": "final", "title": "Финалы", "matches": finals})
     if semifinals:
         panels.append({"key": "semi", "title": "Полуфиналы", "matches": semifinals})
+    if first:
+        panels.append({"key": "first", "title": "1/8 финала", "matches": first})
     if qualification:
         teams = sorted(qualification.values(), key=lambda team: team["seed"] or team["number"])
         panels.append({"key": "qual", "title": "Квалификация", "teams": teams})
     return panels
 
 
-def triples_context(article):
+def team_data(tournament):
     """Загружает составы и результаты всех этапов без запросов для отдельных спортсменов."""
-    tournament = article.tournament
     members = defaultdict(list)
     for member in Member.objects.filter(tournament=tournament).select_related("sportsman").order_by("slot"):
         members[member.div, member.result_no].append(member)
@@ -95,6 +102,13 @@ def triples_context(article):
     rows = defaultdict(list)
     for row in StageResult.objects.filter(tournament=tournament).order_by("match_no", "side"):
         rows[row.div].append(row)
+    return members, games, rows
+
+
+def triples_context(article):
+    """Разделяет результаты троек по зачётам."""
+    tournament = article.tournament
+    members, games, rows = team_data(tournament)
     groups = []
     for division in tournament.divisions.order_by("position"):
         panels = division_panels(rows[division.div], members, games, tournament.year.year)

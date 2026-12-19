@@ -18,6 +18,13 @@ for (const category of categories) {
         const division = document.getElementById(category.getAttribute('aria-controls'));
         const stages = division.querySelectorAll('.stagebar button');
         const target = division.querySelector('.stagebar [value="' + stage.value + '"]');
+        // При переходе между парным и личным зачётами сбрасываем прежний поиск.
+        if (!target && division.querySelector('.qualification')) {
+            for (const input of division.querySelectorAll('.qualification input')) {
+                input.value = '';
+                input.dispatchEvent(new Event('input'));
+            }
+        }
         selectTab(categories, category);
         selectTab(stages, target || stages[0]);
     });
@@ -48,7 +55,7 @@ function normalizePlayer(text) {
     return text.trim().toLowerCase().replaceAll('ё', 'е');
 }
 
-// Показываем целиком каждую тройку, в которой найден спортсмен.
+// Показываем целиком каждую команду, в которой найден спортсмен.
 for (const panel of document.querySelectorAll('.qualification')) {
     const input = panel.querySelector('input');
     const empty = panel.querySelector('.nothing');

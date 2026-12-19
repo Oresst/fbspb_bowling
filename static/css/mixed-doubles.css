@@ -1,0 +1,265 @@
+.pair h3 {
+    grid-column: 1/-1;
+}
+
+.team+.team {
+    border-top: 0;
+    border-left: 1px solid #dbe5f2;
+}
+
+.pair .member {
+    min-height: 44px;
+    height: auto;
+}
+
+.sidefoot {
+    flex-wrap: wrap;
+}
+
+.member b {
+    flex: none;
+    white-space: nowrap;
+}
+
+.member a {
+    min-width: 0;
+}
+
+.cover:before {
+    background-image: url("../images/results.png");
+    background-position: center 50%;
+}
+
+.cover h1 {
+    font-size: clamp(42px,4.3vw,68px);
+    max-width: 10em;
+    text-wrap: balance;
+}
+
+.cover p {
+    max-width: min(550px,47%);
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.member a, .member span {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.teamhead strong {
+    line-height: 1.2;
+}
+
+.pair:first-child h3 {
+    background: #0759cb;
+}
+
+.story .heading {
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.pairs[hidden], .stagebar [hidden] {
+    display: none;
+}
+
+.stagebar {
+    margin-top: -4px;
+}
+
+.stagebar button:hover, .also a {
+    color: #0755c9;
+}
+
+.also {
+    margin: 22px 0;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.also a:hover {
+    text-decoration: underline;
+}
+
+.qrow a {
+    font-weight: bold;
+}
+
+.qrow a:hover {
+    color: #0755c9;
+}
+
+.qtitle .seed {
+    flex: none;
+}
+
+.captionNote {
+    margin: 0;
+}
+
+.filters p {
+    max-width: 75%;
+}
+
+.tabs {
+    flex-shrink: 0;
+}
+
+@media (max-width: 940px) {
+    .cover p {
+        font-size: 16px;
+    }
+
+    .story .tabs button {
+        font-size: 14px;
+        padding: 11px 14px;
+    }
+}
+
+@media (max-width: 760px) {
+    .cover .wrap {
+        display: block;
+    }
+
+    .cover h1 {
+        font-size: clamp(28px,5.6vw,42px);
+        margin: 12px 0;
+    }
+
+    .cover p {
+        font-size: 15px;
+    }
+
+    .stagebar {
+        gap: 8px;
+    }
+
+    .stagebar button {
+        font-size: 13px;
+    }
+
+    .story .tabs button {
+        padding: 11px 8px;
+        font-size: 13px;
+        flex: auto;
+    }
+
+    .pair .member {
+        font-size: 13px;
+        min-height: 58px;
+    }
+
+    .member a {
+        max-width: none;
+    }
+
+    .teamhead strong {
+        font-size: 25px;
+    }
+
+    .filters p {
+        max-width: none;
+    }
+
+    .qtitle b {
+        font-size: 14px;
+    }
+
+    .teamhead {
+        flex-wrap: nowrap;
+    }
+
+    .pair h3 span {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover h1 {
+        font-size: clamp(28px,8vw,44px);
+    }
+
+    .cover p {
+        max-width: none;
+    }
+
+    .cover:before {
+        background-position: 46% 50%;
+    }
+
+    .trail {
+        font-size: 10px;
+    }
+
+    .stagebar {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 4px 12px;
+    }
+
+    .stagebar button {
+        font-size: 14px;
+        padding: 9px 0;
+    }
+
+    .stamp span {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 365px) {
+    .trail {
+        font-size: 9px;
+    }
+
+    .story .tabs button {
+        font-size: 12px;
+    }
+
+    .member {
+        font-size: 12px;
+    }
+
+    .badge {
+        padding: 4px;
+        font-size: 10px;
+    }
+
+    .teamhead strong {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 760px) {
+    .cover .wrap {
+        padding: 22px 0 30px;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover .wrap {
+        padding: 17px 0 24px;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover .trail {
+        margin-bottom: 132px;
+    }
+
+    .stamp {
+        gap: 10px;
+    }
+
+    .stamp span {
+        font-size: 10px;
+    }
+
+    .stamp time {
+        font-size: 12px;
+    }
+}
