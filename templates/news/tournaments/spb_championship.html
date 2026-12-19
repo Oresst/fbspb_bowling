@@ -1,4 +1,4 @@
-{% extends "news/tournaments/scores.html" %}
+{% extends "news/tournaments/individual.html" %}
 {% load static %}
 
 {% block styles %}
@@ -9,17 +9,6 @@
 
 {% block cover %}
     {% include "news/tournaments/photo_cover.html" %}
-{% endblock %}
-
-{% block stage_buttons %}
-    {% for group in groups %}
-        {% for panel in group.panels %}
-            <button value="{{ panel.key }}" data-division="division-{{ group.code }}"
-                    aria-pressed="{{ forloop.first|yesno:'true,false' }}"{% if not forloop.parentloop.first %} hidden{% endif %}>
-                {{ panel.title }}
-            </button>
-        {% endfor %}
-    {% endfor %}
 {% endblock %}
 
 {% block division_tables %}
@@ -63,8 +52,6 @@
         </div>
     {% endfor %}
 {% endblock %}
-
-{% block counter %}{% endblock %}
 
 {% block report %}
     {% if article.description %}

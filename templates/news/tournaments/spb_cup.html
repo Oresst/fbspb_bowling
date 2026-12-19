@@ -1,0 +1,83 @@
+{% extends "news/tournaments/individual.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/spb-cup.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block division_tables %}
+    {% for panel in group.panels %}
+        <div data-stage="{{ panel.key }}"{% if not forloop.first %} hidden{% endif %}>
+            {% if panel.key == "qual" %}
+                <p class="rule">
+                    {% if panel.entries %}
+                        {% for entry in panel.entries %}
+                            {{ entry.first }}{% if entry.first != entry.last %}–{{ entry.last }}-е места{% else %}-е место{% endif %}
+                            — {{ entry.title }}{% if not forloop.last %}, {% else %}.{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        Результаты квалификации по сумме шести игр.
+                    {% endif %}
+                </p>
+                <div class="round qualification">
+                    {% for row in panel.rows %}
+                        <div class="seed" data-entry>
+                            <span class="place p{{ row.seed }}">{{ row.seed|default:"—" }}</span>
+                            <a href="{{ row.profile }}">
+                                <span data-player>{{ row.name }}</span>
+                                <small{% if row.entry %} class="passed"{% endif %}>
+                                    {% if row.grade %}{{ row.grade }} · {% endif %}{{ row.entry|default:"Вне плей-офф" }}
+                                </small>
+                            </a>
+                            <div class="games">
+                                {% for pins in row.games %}
+                                    <span><small>Игра {{ forloop.counter }}</small><b{% if pins == 300 %} class="perfect"{% endif %}>{{ pins }}</b></span>
+                                {% endfor %}
+                            </div>
+                            <span><small>Средний</small><b>{{ row.average|floatformat:2|default:"—" }}</b></span>
+                            <span><small>Сумма</small><strong>{{ row.total|default_if_none:"—" }}</strong></span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% elif panel.key == "standings" %}
+                <p class="rule">Итоговые места по протоколу турнира.</p>
+                <div class="round ranks">
+                    {% for row in panel.rows %}
+                        <a href="{{ row.profile }}" data-entry>
+                            <span class="place p{{ row.place }}">{{ row.place }}</span>
+                            <span data-player>{{ row.name }}</span>
+                            <small>Профиль ↗</small>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="rule">Побеждает игрок с большей суммой за две игры. Победители выделены синим.</p>
+                <div class="round">
+                    {% for match in panel.matches %}
+                        <div class="duel" data-entry>
+                            <div class="cap">
+                                <strong>{{ match.title }}</strong><span>Игра 1</span><span>Игра 2</span><span>Сумма</span>
+                            </div>
+                            {% for player in match.sides %}
+                                <div{% if player.winner %} class="win"{% endif %}>
+                                    <div>
+                                        <a href="{{ player.profile }}" data-player>{{ player.name }}</a>
+                                        <small>
+                                            {% if player.place %}{{ player.place }}-е место
+                                            {% elif panel.key == "semi" and not player.winner %}Матч за 3-е место
+                                            {% elif player.winner %}{{ panel.advance }}{% endif %}
+                                        </small>
+                                    </div>
+                                    <span{% if player.games.0 == 300 %} class="perfect"{% endif %}>{{ player.games.0|default_if_none:"—" }}</span>
+                                    <span{% if player.games.1 == 300 %} class="perfect"{% endif %}>{{ player.games.1|default_if_none:"—" }}</span>
+                                    <b>{{ player.total|default_if_none:"—" }}</b>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,222 @@
+.cover:before {
+    background-position: center top;
+}
+
+.cover h1 {
+    max-width: 10em;
+}
+
+.duel > div {
+    grid-template-columns: minmax(0,1fr) repeat(3,14%);
+}
+
+.seed a, .ranks a {
+    overflow-wrap: anywhere;
+}
+
+.scores .perfect {
+    color: #925000;
+    background: #fff1bd;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.round.ranks {
+    display: block;
+}
+
+.ranks a:not([hidden]) {
+    display: grid;
+    grid-template-columns: 12% 1fr 18%;
+    align-items: center;
+    min-height: 54px;
+    border-top: 1px solid #dce5f1;
+    font-weight: bold;
+}
+
+.ranks a:hover {
+    background: #eef5ff;
+}
+
+.ranks small {
+    text-align: right;
+    color: #0755c9;
+}
+
+.cover h1 {
+    font-size: clamp(44px,4.4vw,74px);
+}
+
+.switcher .stages {
+    gap: 5px;
+}
+
+.switcher .stages button {
+    padding: 11px 12px;
+}
+
+.round.qualification {
+    display: block;
+}
+
+.seed:not([hidden]) {
+    display: grid;
+}
+
+.seed {
+    border-top: 1px solid #dfe6f2;
+    align-items: center;
+    grid-template-columns: 6% 24% 1fr 11% 9%;
+    font-size: 15px;
+    padding: 13px 6px;
+    gap: 0;
+    text-align: center;
+}
+
+.seed a {
+    text-align: left;
+    font-weight: bold;
+}
+
+.seed a:hover {
+    color: #0755c9;
+}
+
+.seed small {
+    display: block;
+    color: #526984;
+    margin-top: 5px;
+    font-weight: normal;
+}
+
+.seed .passed {
+    color: #0755c9;
+}
+
+.seed strong {
+    color: #0755c9;
+    font: 600 19px Oswald;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(6,1fr);
+}
+
+.games span {
+    display: grid;
+    gap: 5px;
+}
+
+.games small, .seed > span > small {
+    font-size: 12px;
+    margin: 0 0 4px;
+}
+
+@media (max-width: 1100px) {
+    .switcher .stages button {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .switcher .stages {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: start;
+    }
+
+    .switcher .stages button {
+        flex: auto;
+        width: auto;
+    }
+}
+
+@media (max-width: 820px) {
+    .seed {
+        grid-template-columns: 12% 1fr 18% 17%;
+        font-size: 13px;
+        padding: 14px 0;
+    }
+
+    .games {
+        grid-column: 1/-1;
+        grid-row: 2;
+        margin-top: 12px;
+        background: #f1f6fd;
+        padding: 7px 0;
+        border-radius: 6px;
+    }
+
+    .seed strong {
+        font-size: 16px;
+    }
+
+    .seed a {
+        padding-left: 6px;
+    }
+
+    .switcher .stages button {
+        padding: 10px 5px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover h1 {
+        font-size: clamp(30px,8.6vw,44px);
+    }
+
+    .trail {
+        font-size: 10px;
+    }
+
+    .cover:before {
+        background-position: center top;
+    }
+
+    .stamp span {
+        font-size: 11px;
+    }
+
+    .seed small {
+        font-size: 10px;
+    }
+}
+
+.seed small {
+    text-transform: none;
+    letter-spacing: normal;
+    font-family: Arial,sans-serif;
+}
+
+@media (max-width: 540px) {
+    .seed {
+        grid-template-columns: 11% 1fr 21% 17%;
+    }
+
+    .seed a {
+        overflow-wrap: anywhere;
+    }
+
+    .seed > span > small {
+        font-size: 10px;
+    }
+
+    .games span {
+        gap: 1px;
+    }
+}
+
+@media (max-width: 355px) {
+    .seed > span > small {
+        font-size: 9px;
+    }
+
+    .seed a {
+        font-size: 12px;
+    }
+
+    .seed b {
+        font-size: 12px;
+    }
+}

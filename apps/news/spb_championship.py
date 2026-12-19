@@ -1,7 +1,7 @@
 from collections import defaultdict
 
-from apps.athletes.statistics import profile_url
-from apps.tournaments.models import Game, MatchKind, Member, Outcome, StageResult
+from apps.tournaments.models import MatchKind, Outcome
+from .individual import individual_context, individual_divisions
 
 
 def qualification_row(person, result, pins, advanced):
@@ -81,37 +81,19 @@ def championship_panels(people, results, games):
 
 
 def championship_context(article):
-    """Загружает участников, партии и места отдельно для каждого зачёта."""
-    tournament = article.tournament
-    people = defaultdict(dict)
-    results = defaultdict(list)
-    games = defaultdict(lambda: defaultdict(list))
-    for member in Member.objects.filter(tournament=tournament).select_related("sportsman"):
-        grade = member.grade or member.sportsman.grade
-        people[member.div][member.result_no] = {
-            "name": member.sportsman.name,
-            "grade": f"{grade} разряд" if grade in ("1", "2", "3") else grade,
-            "profile": profile_url(member.sportsman_id, tournament.year.year),
-        }
-    for row in StageResult.objects.filter(tournament=tournament).order_by("match_no", "side"):
-        results[row.div].append(row)
-    for game in Game.objects.filter(tournament=tournament).order_by("block_no", "game_no"):
-        games[game.div][game.stage_code, game.result_no].append(game.pins)
+    """Проверяет, совпали ли результаты победителей обоих финалов."""
     groups = []
     champion_scores = []
-    for division in tournament.divisions.order_by("position"):
+    for division, people, results, games in individual_divisions(article.tournament):
         code = division.div
-        panels = championship_panels(people[code], results[code], games[code])
+        panels = championship_panels(people, results, games)
         if panels:
             for match in panels[0].get("matches", []):
                 for side in match["sides"]:
                     if side["place"] == 1:
                         champion_scores.append(side["score"])
             groups.append({"code": code, "title": division.title, "panels": panels})
-    headline = article.title.removesuffix(" — Личные соревнования")
-    return {
-        "groups": groups, "stamp": "Личные соревнования", "headline": headline,
-        "heading": headline.replace("Санкт-Петербург", "Санкт‑Петербург"),
-        "protocol_title": headline,
-        "shared_score": champion_scores[0] if len(champion_scores) == 2 and len(set(champion_scores)) == 1 else None,
-    }
+    context = individual_context(article, groups)
+    if len(champion_scores) == 2 and len(set(champion_scores)) == 1:
+        context["shared_score"] = champion_scores[0]
+    return context

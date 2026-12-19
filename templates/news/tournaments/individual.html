@@ -1,0 +1,20 @@
+{% extends "news/tournaments/scores.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/individual.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block stage_buttons %}
+    {% for group in groups %}
+        {% for panel in group.panels %}
+            <button value="{{ panel.key }}" data-division="division-{{ group.code }}"
+                    aria-pressed="{{ forloop.first|yesno:'true,false' }}"{% if not forloop.parentloop.first %} hidden{% endif %}>
+                {{ panel.title }}
+            </button>
+        {% endfor %}
+    {% endfor %}
+{% endblock %}
+
+{% block counter %}{% endblock %}
