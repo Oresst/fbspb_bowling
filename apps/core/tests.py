@@ -154,4 +154,21 @@ class ContactsTests(SimpleTestCase):
             self.assertContains(response, f"/static/{asset}?version=2.3.4")
             self.assertIsNotNone(finders.find(asset))
         leadership = self.client.get(reverse("core:leadership"))
-        self.assertContains(leadership, 'href="/contacts/"', count=3)
+        self.assertContains(leadership, 'href="/contacts/"', count=2)
+
+
+class PaymentTests(SimpleTestCase):
+    @override_settings(SITE_VERSION="2.3.4")
+    def test_payment_codes_and_navigation(self):
+        response = self.client.get(reverse("core:payment"))
+        self.assertTemplateUsed(response, "core/payment.html")
+        self.assertContains(response, 'href="/payment/" aria-current="page"')
+        self.assertContains(response, "/static/css/payment.css?version=2.3.4")
+        self.assertContains(response, "750 ₽")
+        self.assertContains(response, "2 250 ₽")
+        self.assertContains(response, "Игровая лицензия <span>2026</span>")
+        self.assertNotContains(response, "2025")
+        self.assertNotContains(response, 'class="warning"')
+        for filename in ("qr-membership.png", "qr-license-2026.png"):
+            self.assertIsNotNone(finders.find(f"images/{filename}"))
+            self.assertContains(response, f'/static/images/{filename}" download')

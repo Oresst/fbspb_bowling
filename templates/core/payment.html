@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Оплата · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/payment.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="payment-cover">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Турниры</div>
+            <h1>Оплата</h1>
+        </div>
+    </div>
+    <div class="wrap payment">
+        <section class="instructions">
+            <h2>Как оплатить</h2>
+            <ol>
+                <li>В приложении банка откройте «Платежи» или «Переводы» и выберите оплату по QR-коду.</li>
+                <li>Отсканируйте нужный код. Если вы на телефоне, сохраните код и выберите его из галереи в приложении банка.</li>
+                <li>В назначении платежа укажите год, фамилию, имя и отчество спортсмена, за которого платите.</li>
+                <li><span>Проверьте получателя <strong>РОО «ФБСПБ»</strong>, сумму и назначение платежа. Подтвердите перевод.</span></li>
+            </ol>
+            <div class="example">
+                <strong>Пример назначения платежа</strong>
+                <p>Членский взнос за {% now "Y" %} год от Иванова Ивана Ивановича</p>
+            </div>
+        </section>
+        <article class="payment-card">
+            <h2>Членский взнос</h2>
+            <p class="amount">750 ₽</p>
+            {% include "core/payment_code.html" with filename="images/qr-membership.png" purpose="членского взноса" %}
+        </article>
+        <article class="payment-card">
+            <h2>Игровая лицензия <span>2026</span></h2>
+            <p class="amount">2 250 ₽</p>
+            {% include "core/payment_code.html" with filename="images/qr-license-2026.png" purpose="игровой лицензии 2026 года" %}
+        </article>
+    </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load static %}
+{% static filename as qr_url %}
+<img src="{{ qr_url }}" width="260" height="260" alt="QR-код для оплаты {{ purpose }}" />
+<a class="download" href="{{ qr_url }}" download aria-label="Скачать QR-код для оплаты {{ purpose }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+    </svg>
+    Скачать QR-код
+</a>

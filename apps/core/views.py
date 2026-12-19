@@ -88,3 +88,7 @@ class LeadershipView(TemplateView):
 
 class ContactsView(TemplateView):
     template_name = "core/contacts.html"
+
+
+class PaymentView(TemplateView):
+    template_name = "core/payment.html"

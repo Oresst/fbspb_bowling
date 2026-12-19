@@ -4,7 +4,7 @@ from apps.athletes.views import ProfileView, RatingView, StatisticView
 from apps.documents.views import DocumentsView, RegulationsView, document_download, document_section
 from apps.news.views import NewsDetailView, NewsView
 from apps.tournaments.views import ResultsView
-from .views import CalendarView, ContactsView, GoalsView, HomeView, LeadershipView
+from .views import CalendarView, ContactsView, GoalsView, HomeView, LeadershipView, PaymentView
 
 app_name = "core"
 urlpatterns = [
@@ -12,6 +12,7 @@ urlpatterns = [
     path("news/", NewsView.as_view(), name="news"),
     path("news/<int:pk>/", NewsDetailView.as_view(), name="news_detail"),
     path("calendar/", CalendarView.as_view(), name="calendar"),
+    path("payment/", PaymentView.as_view(), name="payment"),
     path("regulations/", RegulationsView.as_view(), name="regulations"),
     path("results/", ResultsView.as_view(), name="results"),
     path("rating/", RatingView.as_view(), name="rating"),

@@ -1,0 +1,181 @@
+main {
+    background: #f3f6fb;
+    min-height: 80vh;
+}
+
+.payment-cover {
+    color: white;
+    background:
+        linear-gradient(90deg, #03112c 29%, transparent 70%),
+        url("../images/results.png") right bottom / max(76%, 960px) auto no-repeat #03112c;
+    padding: 28px 0 36px;
+}
+
+.crumb {
+    font-size: 14px;
+    color: #c2d1ea;
+    margin-bottom: 23px;
+}
+
+.crumb a:hover {
+    text-decoration: underline;
+}
+
+.payment-cover h1 {
+    font-size: clamp(40px, 4.4vw, 74px);
+}
+
+.payment {
+    display: grid;
+    grid-template-columns: 1.28fr 1fr 1fr;
+    gap: 22px;
+    padding: 40px 0 64px;
+}
+
+.instructions {
+    padding: 12px 18px 0 0;
+    line-height: 1.5;
+}
+
+.instructions h2 {
+    font-size: 32px;
+}
+
+.instructions ol {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0;
+    counter-reset: step;
+}
+
+.instructions li {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    counter-increment: step;
+}
+
+.instructions li::before {
+    content: counter(step);
+    background: #dfebff;
+    color: var(--blue);
+    font-weight: bold;
+    border-radius: 50%;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+}
+
+.example {
+    background: #e4edfc;
+    color: #183966;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.example p {
+    margin-top: 5px;
+}
+
+.payment-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: white;
+    border: 1px solid #dfe6ef;
+    border-radius: 16px;
+    padding: 30px 18px 20px;
+    text-align: center;
+    min-width: 0;
+}
+
+.payment-card h2 {
+    display: block;
+    font-size: clamp(20px, 1.75vw, 26px);
+}
+
+.payment-card h2::before {
+    display: none;
+}
+
+.payment-card h2 span {
+    color: var(--blue);
+}
+
+.amount {
+    margin: 12px 0 4px;
+    font: bold 34px Oswald;
+    color: var(--blue);
+}
+
+.payment-card img {
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--blue);
+    color: white;
+    border-radius: 9px;
+    padding: 14px;
+    width: min(100%, 260px);
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.download:hover {
+    background: #0948a7;
+}
+
+@media (max-width: 1150px) {
+    .payment {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .instructions {
+        grid-column: 1 / -1;
+        padding: 0;
+    }
+}
+
+@media (max-width: 650px) {
+    .payment-cover {
+        background-size: 100% 100%, 700px auto;
+        padding: 20px 0 24px;
+    }
+
+    .payment {
+        grid-template-columns: 1fr;
+        padding: 24px 0 40px;
+        gap: 16px;
+    }
+
+    .instructions {
+        font-size: 15px;
+    }
+
+    .instructions h2 {
+        font-size: 26px;
+    }
+
+    .instructions ol {
+        margin: 16px 0;
+    }
+
+    .instructions li {
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .payment-card {
+        padding: 22px 12px;
+    }
+}

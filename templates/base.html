@@ -33,7 +33,7 @@
                             <a href="{% url 'core:regulations' %}"{% if request.resolver_match.url_name == 'regulations' %} aria-current="page"{% endif %}>Регламенты</a>
                             <a href="{% url 'core:results' %}"{% if request.resolver_match.url_name == 'results' %} aria-current="page"{% endif %}>Результаты</a>
                             <a href="{% url 'core:statistic' %}"{% if request.resolver_match.url_name == 'statistic' %} aria-current="page"{% endif %}>Статистика</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/payment/">Оплата</a>
+                            <a href="{% url 'core:payment' %}"{% if request.resolver_match.url_name == 'payment' %} aria-current="page"{% endif %}>Оплата</a>
                         </div>
                     </details>
                     <a href="{% url 'core:calendar' %}">Календарь</a>
@@ -64,9 +64,6 @@
                     <img alt="" src="{% static 'images/logo.png' %}" />
                     ФБСПБ
                 </a>
-                <div class="foot">
-                    <a href="{% url 'core:contacts' %}">Контакты</a>
-                </div>
                 <div class="social">
                     <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
                         <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>

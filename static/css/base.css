@@ -192,12 +192,6 @@ footer {
     padding: 14px 0;
 }
 
-.foot {
-    display: flex;
-    gap: 30px;
-    font-size: 15px;
-}
-
 @media (max-width:1000px) {
     .wrap {
         width: 92%;
@@ -258,12 +252,6 @@ footer {
         width: 90%;
     }
 
-    .foot {
-        gap: 12px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
     h2 {
         font-size: 30px;
     }
@@ -297,13 +285,6 @@ footer {
         flex-wrap: wrap;
         height: auto;
         gap: 20px;
-    }
-
-    .foot {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-        font-size: 13px;
     }
 
 }
