@@ -1,8 +1,9 @@
 from collections import defaultdict
 from itertools import zip_longest
 
+from apps.athletes.models import Athlete
 from apps.athletes.statistics import profile_url
-from apps.tournaments.models import Game, MatchKind, Member, Outcome, StageResult
+from apps.tournaments.models import Game, MatchKind, Member, Outcome, PersonalResult, StageResult
 
 
 def player_result(member, scores, year):
@@ -105,15 +106,52 @@ def team_data(tournament):
     return members, games, rows
 
 
+def add_personal_results(groups, tournament, members, games):
+    """Собирает личные места квалификации, включая спортсменов без команды."""
+    roster = {member.pk: member for team in members.values() for member in team}
+    rows = defaultdict(list)
+    results = PersonalResult.objects.filter(tournament=tournament, place__isnull=False).order_by("place", "member_id")
+    for result in results:
+        member = roster[result.member_id]
+        scores = games[result.member_id, result.stage_code]
+        player = player_result(member, scores, tournament.year.year)
+        if result.official_total is not None:
+            player["total"] = result.official_total
+        rows[member.sportsman.gender].append({
+            "number": member.pk, "seed": result.place, "people": [player],
+            "total": player["total"], "average": player["average"], "games": scores,
+            "unpaired": member.result_no is None,
+        })
+
+    panels = []
+    for gender, title in ((Athlete.Gender.MALE, "Мужчины"), (Athlete.Gender.FEMALE, "Женщины")):
+        if rows[gender]:
+            panels.append({
+                "key": gender, "title": title, "personal": True, "teams": rows[gender],
+                "unpaired": sum(row["unpaired"] for row in rows[gender]),
+            })
+    if panels:
+        groups.append({
+            "code": "personal", "title": "Личные результаты",
+            "label": "Личная квалификация", "panels": panels,
+        })
+
+
 def triples_context(article):
     """Разделяет результаты троек по зачётам."""
     tournament = article.tournament
     members, games, rows = team_data(tournament)
     groups = []
+    genders = {code: team[0].sportsman.gender for (code, _), team in members.items() if team}
+    titles = {"Мужчины": "Мужские тройки", "Женщины": "Женские тройки"}
     for division in tournament.divisions.order_by("position"):
         panels = division_panels(rows[division.div], members, games, tournament.year.year)
         if panels:
-            groups.append({"title": division.title, "code": division.div, "panels": panels})
+            groups.append({
+                "title": titles.get(division.title, division.title), "code": division.div,
+                "gender": genders.get(division.div), "panels": panels,
+            })
+    add_personal_results(groups, tournament, members, games)
     headline = article.title.removesuffix(" — Тройки")
     return {
         "groups": groups, "stamp": "Тройки", "headline": headline, "protocol_title": headline,

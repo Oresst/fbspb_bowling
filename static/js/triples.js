@@ -14,11 +14,15 @@ function selectTab(buttons, selected) {
 // При смене категории оставляем тот же этап, если он есть в обоих зачётах.
 for (const category of categories) {
     category.addEventListener('click', () => {
-        const stage = document.querySelector('.division:not([hidden]) .stagebar [aria-pressed=true]');
+        const current = document.querySelector('.division:not([hidden])');
+        const stage = current.querySelector('.stagebar [aria-pressed=true]');
         const division = document.getElementById(category.getAttribute('aria-controls'));
         const stages = division.querySelectorAll('.stagebar button');
         const target = division.querySelector('.stagebar [value="' + stage.value + '"]');
-        // При переходе между парным и личным зачётами сбрасываем прежний поиск.
+        // При переходе от троек к личным результатам сохраняем пол участников.
+        const personal = Array.from(stages).find((button) => {
+            return button.value === current.dataset.gender;
+        });
         if (!target && division.querySelector('.qualification')) {
             for (const input of division.querySelectorAll('.qualification input')) {
                 input.value = '';
@@ -26,7 +30,7 @@ for (const category of categories) {
             }
         }
         selectTab(categories, category);
-        selectTab(stages, target || stages[0]);
+        selectTab(stages, target || personal || stages[0]);
     });
 }
 

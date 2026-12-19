@@ -14,7 +14,9 @@
 
 {% block results %}
     {% if groups %}
-        {% include "news/tournaments/team_results.html" %}
+        <div class="triples-results">
+            {% include "news/tournaments/team_results.html" with results_title="Результаты турнира" %}
+        </div>
     {% endif %}
 {% endblock %}
 

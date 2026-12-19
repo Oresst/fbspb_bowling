@@ -1,37 +1,8 @@
-from collections import defaultdict
 from datetime import date
 
-from apps.athletes.models import Athlete
-from apps.tournaments.models import PersonalResult, TournamentType
+from apps.tournaments.models import TournamentType
 from .catalog import published_news
-from .triples import division_panels, player_result, team_data
-
-
-def personal_panels(tournament, members, games):
-    """Собирает личные места квалификации, включая спортсменов без пары."""
-    roster = {member.pk: member for team in members.values() for member in team}
-    rows = defaultdict(list)
-    results = PersonalResult.objects.filter(tournament=tournament, place__isnull=False).order_by("place", "member_id")
-    for result in results:
-        member = roster[result.member_id]
-        scores = games[result.member_id, result.stage_code]
-        player = player_result(member, scores, tournament.year.year)
-        if result.official_total is not None:
-            player["total"] = result.official_total
-        rows[member.sportsman.gender].append({
-            "number": member.pk, "seed": result.place, "people": [player],
-            "total": player["total"], "average": player["average"], "games": scores,
-            "unpaired": member.result_no is None,
-        })
-
-    panels = []
-    for gender, title in ((Athlete.Gender.MALE, "Мужчины"), (Athlete.Gender.FEMALE, "Женщины")):
-        if rows[gender]:
-            panels.append({
-                "key": gender, "title": title, "personal": True, "teams": rows[gender],
-                "unpaired": sum(row["unpaired"] for row in rows[gender]),
-            })
-    return panels
+from .triples import add_personal_results, division_panels, team_data
 
 
 def mixed_doubles_context(article):
@@ -47,12 +18,7 @@ def mixed_doubles_context(article):
         if panels:
             groups.append({"code": code, "title": "Пары", "panels": panels})
 
-    personal = personal_panels(tournament, members, games)
-    if personal:
-        groups.append({
-            "code": "personal", "title": "Личные результаты",
-            "label": "Личная квалификация", "panels": personal,
-        })
+    add_personal_results(groups, tournament, members, games)
     headline = article.title.removesuffix(" — Смешанные пары")
     doubles = published_news().filter(
         tournament__year=tournament.year, tournament__tournament_type=TournamentType.DOUBLES,

@@ -45,6 +45,8 @@ class TriplesTests(TestCase):
                 result_no=number, match_no=1, side=number, match_kind="gold",
                 final_place=3 - number, official_average=195.79 if number == 1 else 196.5,
             ))
+        members.append(dict(ref="solo", name="Васильев", gender="male"))
+        qual["performances"].append(dict(ref="solo", games=[150] * 6, personal_place=7))
         report = Report(
             tournament_type="triples", news={"title": self.event.name, "publish": True},
             divisions=[dict(code="men", title="Мужчины", team_size=3, members=members, stages=[qual, final])],
@@ -61,3 +63,13 @@ class TriplesTests(TestCase):
         self.assertContains(response, 'class="perfect"')
         self.assertContains(response, team["people"][0]["profile"])
         self.assertEqual(self.event.rating_set.get(sportsman__name="Алимпиев").points, 20)
+        self.assertContains(response, "Личные результаты")
+        personal = response.context["groups"][1]["panels"][0]
+        self.assertEqual(personal["key"], "male")
+        self.assertEqual(personal["unpaired"], 1)
+        self.assertEqual(len(qualification["teams"]), 2)
+        self.assertEqual([row["seed"] for row in personal["teams"]], list(range(1, 8)))
+        leader = personal["teams"][0]
+        self.assertEqual(leader["games"], [300, 199, 199, 199, 199, 199])
+        self.assertEqual(leader["total"], 1295)
+        self.assertEqual(personal["teams"][-1]["people"][0]["name"], "Васильев")

@@ -490,3 +490,28 @@
     font-weight: bold;
     padding: 3px 5px;
 }
+
+.triples-results .heading {
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+@media (max-width: 940px) {
+    .triples-results .tabs {
+        width: 100%;
+    }
+
+    .triples-results .tabs button {
+        flex: 1;
+        padding: 10px 6px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 540px) {
+    .triples-results .tabs button {
+        font-size: 13px;
+        padding: 9px 10px;
+        text-wrap: balance;
+    }
+}

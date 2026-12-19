@@ -9,7 +9,8 @@
     </div>
 </div>
 {% for group in groups %}
-    <div class="division" id="division-{{ group.code }}"{% if not forloop.first %} hidden{% endif %}>
+    <div class="division" id="division-{{ group.code }}"
+         {% if group.gender %}data-gender="{{ group.gender }}"{% endif %}{% if not forloop.first %} hidden{% endif %}>
         <div class="stagebar" role="group" aria-label="{{ group.label|default:'Этап соревнования' }}">
             {% for panel in group.panels %}
                 <button value="{{ panel.key }}" aria-controls="{{ group.code }}-{{ panel.key }}"

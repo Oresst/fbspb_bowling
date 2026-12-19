@@ -24,9 +24,6 @@
                 {% for block in row.blocks %}
                     <span class="partial"><small>Блок {{ forloop.counter }}</small><b>{{ block.total }}</b></span>
                 {% endfor %}
-                {% if panel.key == "qual12" %}
-                    <span class="partial"><small>Блок 3</small><b>—</b></span>
-                {% endif %}
                 <span class="average"><small>Средний</small><b>{{ row.average|floatformat:2|default:"—" }}</b></span>
                 <span class="sum"><small>Сумма</small><b>{{ row.total|default_if_none:"—" }}</b></span>
                 <em aria-hidden="true"></em>

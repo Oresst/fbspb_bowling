@@ -80,9 +80,13 @@
     list-style: none;
     display: grid;
     align-items: center;
-    grid-template-columns: 45px 1fr repeat(5,10%) 32px;
+    grid-template-columns: 45px 1fr repeat(var(--score-columns, 5), 10%) 32px;
     gap: 5px;
     padding: 13px 5px;
+}
+
+[data-stage="qual12"] .qual {
+    --score-columns: 4;
 }
 
 .qual summary:after {
