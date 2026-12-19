@@ -78,6 +78,15 @@ def check_division(division, kind):
             if len(pair) != 2 or {row.side for row in pair} != {1, 2} or pair[0].match_kind != pair[1].match_kind:
                 raise ValueError(f"{stage.code}: нужны две стороны одного матча.")
         unique((line.ref for line in stage.performances), "участник на этапе")
+        if kind == Type.VETERANS and matches:
+            # В сетке ветеранов счёт матча — результат единственной партии.
+            counts = {
+                people[line.ref].result_no: len(line.games)
+                for line in stage.performances if line.ref in people
+            }
+            for result in stage.results:
+                if result.match_no and counts.get(result.result_no) != 1:
+                    raise ValueError(f"{stage.code}: в матче ветеранов нужна одна игра на спортсмена.")
         for line in stage.performances:
             if kind in (Type.MIXED_FOURS, Type.BAKER_FIVES) and line.games:
                 raise ValueError("Командные партии передавайте в team_rounds.")

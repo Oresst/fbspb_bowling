@@ -20,6 +20,7 @@ from .triples import triples_context
 
 TOURNAMENT_TEMPLATES = {
     TournamentType.FINAL_A: "news/tournaments/final_a.html",
+    TournamentType.VETERANS: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CUP: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CHAMPIONSHIP: "news/tournaments/spb_championship.html",
     TournamentType.TRIPLES: "news/tournaments/triples.html",
@@ -136,7 +137,7 @@ class NewsDetailView(DetailView):
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))
             context["panels"] = match_panels(matches, tournament.year.year)
-        elif tournament.tournament_type in (TournamentType.SPB_CUP, TournamentType.FINAL_A):
+        elif tournament.tournament_type in (TournamentType.SPB_CUP, TournamentType.FINAL_A, TournamentType.VETERANS):
             context.update(playoff_context(article))
         elif tournament.tournament_type == TournamentType.SPB_CHAMPIONSHIP:
             context.update(championship_context(article))

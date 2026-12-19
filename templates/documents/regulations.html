@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регламенты · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/results.css' %}?version={{ site_version|urlencode:'' }}" />
+    <link rel="stylesheet" href="{% static 'css/regulations.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="banner">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Турниры</div>
+            <h1>Регламенты</h1>
+        </div>
+    </div>
+    <div class="wrap collection">
+        <aside class="notice">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Z"/><path d="m8 12 3 3 5-6"/>
+            </svg>
+            <div>
+                <b>Страховка для участия в турнирах</b>
+                На официальных турнирах федерации у каждого спортсмена должна быть страховка.
+                Условия указаны в общих положениях.
+            </div>
+        </aside>
+        {% if groups %}
+            <div class="tools">
+                <div class="seasons" role="group" aria-label="Год документа">
+                    <a href="{% url 'core:regulations' %}" data-year="" aria-current="page">Все годы</a>
+                    {% for year in groups %}
+                        <a href="?year={{ year }}" data-year="{{ year }}">{{ year }}</a>
+                    {% endfor %}
+                </div>
+                <label class="lookup">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                    </svg>
+                    <input type="search" placeholder="Поиск по документам" aria-label="Поиск по документам" />
+                </label>
+            </div>
+            <div aria-live="polite">
+                {% for year, documents in groups.items %}
+                    <div class="block" data-year="{{ year }}">
+                        <h2 class="month">{{ year }}<span></span></h2>
+                        {% for document in documents %}
+                            <a class="entry" href="{{ document.url }}" target="_blank" rel="noopener">
+                                <span class="no">{{ forloop.counter|stringformat:"02d" }}</span>
+                                <span class="event">{{ document.title }}</span>
+                                <span class="file">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4"/>
+                                    </svg>
+                                    {{ document.extension }}
+                                </span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="empty" hidden>
+                    <p>Документы не найдены</p>
+                    <button type="button">Сбросить фильтры</button>
+                </div>
+            </div>
+        {% else %}
+            <p>Регламенты пока не опубликованы.</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if groups %}
+        <script src="{% static 'js/regulations.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
+{% endblock %}

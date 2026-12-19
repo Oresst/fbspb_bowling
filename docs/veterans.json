@@ -1,0 +1,1140 @@
+{
+  "tournament_type": "veterans",
+  "dry_run": true,
+  "divisions": [
+    {
+      "code": "male",
+      "title": "Мужчины",
+      "team_size": 1,
+      "members": [
+        {
+          "ref": "1",
+          "name": "Евдокимов Сергей",
+          "gender": "male",
+          "grade": "КМС",
+          "result_no": 1,
+          "slot": 1
+        },
+        {
+          "ref": "2",
+          "name": "Яковлев Алексей",
+          "gender": "male",
+          "grade": "МС",
+          "result_no": 2,
+          "slot": 1
+        },
+        {
+          "ref": "3",
+          "name": "Цапин Олег",
+          "gender": "male",
+          "grade": null,
+          "result_no": 3,
+          "slot": 1
+        },
+        {
+          "ref": "4",
+          "name": "Киркиж Владимир",
+          "gender": "male",
+          "grade": "КМС",
+          "result_no": 4,
+          "slot": 1
+        },
+        {
+          "ref": "5",
+          "name": "Антонов Павел",
+          "gender": "male",
+          "grade": null,
+          "result_no": 5,
+          "slot": 1
+        },
+        {
+          "ref": "6",
+          "name": "Пашковский Александр",
+          "gender": "male",
+          "grade": "МС",
+          "result_no": 6,
+          "slot": 1
+        },
+        {
+          "ref": "7",
+          "name": "Игнатик Михаил",
+          "gender": "male",
+          "grade": null,
+          "result_no": 7,
+          "slot": 1
+        },
+        {
+          "ref": "8",
+          "name": "Липкин Илья",
+          "gender": "male",
+          "grade": "КМС",
+          "result_no": 8,
+          "slot": 1
+        },
+        {
+          "ref": "9",
+          "name": "Холмогоров Алексей",
+          "gender": "male",
+          "grade": null,
+          "result_no": 9,
+          "slot": 1
+        },
+        {
+          "ref": "10",
+          "name": "Кириченко Сергей",
+          "gender": "male",
+          "grade": null,
+          "result_no": 10,
+          "slot": 1
+        },
+        {
+          "ref": "11",
+          "name": "Хлопушин Владимир",
+          "gender": "male",
+          "grade": null,
+          "result_no": 11,
+          "slot": 1
+        },
+        {
+          "ref": "12",
+          "name": "Цегельник Алексей",
+          "gender": "male",
+          "grade": "МС",
+          "result_no": 12,
+          "slot": 1
+        },
+        {
+          "ref": "13",
+          "name": "Водолин Федор",
+          "gender": "male",
+          "grade": "КМС",
+          "result_no": 13,
+          "slot": 1
+        },
+        {
+          "ref": "14",
+          "name": "Брокан Владимир",
+          "gender": "male",
+          "grade": "КМС",
+          "result_no": 14,
+          "slot": 1
+        },
+        {
+          "ref": "15",
+          "name": "Никитин Алексей",
+          "gender": "male",
+          "grade": "1",
+          "result_no": 15,
+          "slot": 1
+        },
+        {
+          "ref": "16",
+          "name": "Чанышев Андрей",
+          "gender": "male",
+          "grade": null,
+          "result_no": 16,
+          "slot": 1
+        },
+        {
+          "ref": "17",
+          "name": "Сидоров Алексей",
+          "gender": "male",
+          "grade": "МС",
+          "result_no": 17,
+          "slot": 1
+        },
+        {
+          "ref": "18",
+          "name": "Грунин Виталий",
+          "gender": "male",
+          "grade": null,
+          "result_no": 18,
+          "slot": 1
+        },
+        {
+          "ref": "19",
+          "name": "Андрианов Алексей",
+          "gender": "male",
+          "grade": null,
+          "result_no": 19,
+          "slot": 1
+        }
+      ],
+      "stages": [
+        {
+          "code": "qual",
+          "title": "Квалификация",
+          "results": [
+            {
+              "result_no": 1,
+              "stage_place": 1,
+              "official_total": 1200,
+              "official_average": 200.0,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 2,
+              "stage_place": 2,
+              "official_total": 1196,
+              "official_average": 199.33,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 3,
+              "stage_place": 3,
+              "official_total": 1192,
+              "official_average": 198.67,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 4,
+              "stage_place": 4,
+              "official_total": 1178,
+              "official_average": 196.33,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 5,
+              "stage_place": 5,
+              "official_total": 1154,
+              "official_average": 192.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 6,
+              "stage_place": 6,
+              "official_total": 1148,
+              "official_average": 191.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 7,
+              "stage_place": 7,
+              "official_total": 1139,
+              "official_average": 189.83,
+              "source_page": 1
+            },
+            {
+              "result_no": 8,
+              "stage_place": 8,
+              "official_total": 1129,
+              "official_average": 188.17,
+              "source_page": 1
+            },
+            {
+              "result_no": 9,
+              "stage_place": 9,
+              "official_total": 1125,
+              "official_average": 187.5,
+              "source_page": 1
+            },
+            {
+              "result_no": 10,
+              "stage_place": 10,
+              "official_total": 1105,
+              "official_average": 184.17,
+              "source_page": 1
+            },
+            {
+              "result_no": 11,
+              "stage_place": 11,
+              "official_total": 1104,
+              "official_average": 184.0,
+              "source_page": 1
+            },
+            {
+              "result_no": 12,
+              "stage_place": 12,
+              "official_total": 1088,
+              "official_average": 181.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 13,
+              "stage_place": 13,
+              "official_total": 1078,
+              "official_average": 179.67,
+              "source_page": 1
+            },
+            {
+              "result_no": 14,
+              "stage_place": 14,
+              "official_total": 1061,
+              "official_average": 176.83,
+              "source_page": 1
+            },
+            {
+              "result_no": 15,
+              "stage_place": 15,
+              "official_total": 1051,
+              "official_average": 175.17,
+              "source_page": 1
+            },
+            {
+              "result_no": 16,
+              "stage_place": 16,
+              "official_total": 1025,
+              "official_average": 170.83,
+              "source_page": 1
+            },
+            {
+              "result_no": 17,
+              "stage_place": 17,
+              "official_total": 1015,
+              "official_average": 169.17,
+              "source_page": 1
+            },
+            {
+              "result_no": 18,
+              "stage_place": 18,
+              "official_total": 1014,
+              "official_average": 169.0,
+              "source_page": 1
+            },
+            {
+              "result_no": 19,
+              "stage_place": 19,
+              "official_total": 971,
+              "official_average": 161.83,
+              "source_page": 1
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                208,
+                236,
+                169,
+                209,
+                191,
+                187
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "2",
+              "games": [
+                206,
+                171,
+                182,
+                210,
+                247,
+                180
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "3",
+              "games": [
+                205,
+                159,
+                246,
+                167,
+                235,
+                180
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "4",
+              "games": [
+                151,
+                176,
+                185,
+                235,
+                212,
+                219
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "5",
+              "games": [
+                188,
+                178,
+                201,
+                221,
+                167,
+                199
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "6",
+              "games": [
+                168,
+                215,
+                203,
+                189,
+                201,
+                172
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "7",
+              "games": [
+                186,
+                176,
+                211,
+                181,
+                181,
+                204
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "8",
+              "games": [
+                172,
+                176,
+                172,
+                195,
+                216,
+                198
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "9",
+              "games": [
+                189,
+                211,
+                211,
+                171,
+                164,
+                179
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "10",
+              "games": [
+                172,
+                205,
+                171,
+                200,
+                169,
+                188
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "11",
+              "games": [
+                180,
+                177,
+                158,
+                214,
+                152,
+                223
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "12",
+              "games": [
+                193,
+                189,
+                160,
+                177,
+                189,
+                180
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "13",
+              "games": [
+                182,
+                192,
+                161,
+                183,
+                187,
+                173
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "14",
+              "games": [
+                188,
+                172,
+                177,
+                197,
+                176,
+                151
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "15",
+              "games": [
+                187,
+                167,
+                164,
+                191,
+                182,
+                160
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "16",
+              "games": [
+                174,
+                146,
+                175,
+                198,
+                163,
+                169
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "17",
+              "games": [
+                174,
+                157,
+                159,
+                131,
+                180,
+                214
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "18",
+              "games": [
+                148,
+                168,
+                127,
+                173,
+                173,
+                225
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "19",
+              "games": [
+                147,
+                214,
+                159,
+                133,
+                176,
+                142
+              ],
+              "source_page": 1
+            }
+          ]
+        },
+        {
+          "code": "semi",
+          "title": "Полуфиналы",
+          "results": [
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "official_total": 223,
+              "outcome": "won",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 4,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "official_total": 183,
+              "outcome": "lost",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "official_total": 141,
+              "outcome": "won",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 3,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "official_total": 0,
+              "outcome": "lost",
+              "source_page": 2,
+              "next_stage": "final"
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                223
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "4",
+              "games": [
+                183
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "2",
+              "games": [
+                141
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "3",
+              "games": [
+                0
+              ],
+              "source_page": 2
+            }
+          ]
+        },
+        {
+          "code": "final",
+          "title": "Финалы",
+          "results": [
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 1,
+              "official_total": 163,
+              "outcome": "lost",
+              "source_page": 2,
+              "final_place": 2
+            },
+            {
+              "result_no": 2,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 2,
+              "official_total": 165,
+              "outcome": "won",
+              "source_page": 2,
+              "final_place": 1
+            },
+            {
+              "result_no": 3,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 1,
+              "official_total": 0,
+              "outcome": "lost",
+              "source_page": 2,
+              "final_place": 4
+            },
+            {
+              "result_no": 4,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 2,
+              "official_total": 120,
+              "outcome": "won",
+              "source_page": 2,
+              "final_place": 3
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                163
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "2",
+              "games": [
+                165
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "3",
+              "games": [
+                0
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "4",
+              "games": [
+                120
+              ],
+              "source_page": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "female",
+      "title": "Женщины",
+      "team_size": 1,
+      "members": [
+        {
+          "ref": "1",
+          "name": "Цегельник Алевтина",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 1,
+          "slot": 1
+        },
+        {
+          "ref": "2",
+          "name": "Васильева Галина",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 2,
+          "slot": 1
+        },
+        {
+          "ref": "3",
+          "name": "Липкина Светлана",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 3,
+          "slot": 1
+        },
+        {
+          "ref": "4",
+          "name": "Полянская Алена",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 4,
+          "slot": 1
+        },
+        {
+          "ref": "5",
+          "name": "Ломтева Наталья",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 5,
+          "slot": 1
+        },
+        {
+          "ref": "6",
+          "name": "Смелкова Маргарита",
+          "gender": "female",
+          "grade": "1",
+          "result_no": 6,
+          "slot": 1
+        },
+        {
+          "ref": "7",
+          "name": "Петрова Юлия",
+          "gender": "female",
+          "grade": "1",
+          "result_no": 7,
+          "slot": 1
+        },
+        {
+          "ref": "8",
+          "name": "Ярцева Наталья",
+          "gender": "female",
+          "grade": "КМС",
+          "result_no": 8,
+          "slot": 1
+        },
+        {
+          "ref": "9",
+          "name": "Исакова Татьяна",
+          "gender": "female",
+          "grade": null,
+          "result_no": 9,
+          "slot": 1
+        },
+        {
+          "ref": "10",
+          "name": "Антонова Елена",
+          "gender": "female",
+          "grade": null,
+          "result_no": 10,
+          "slot": 1
+        }
+      ],
+      "stages": [
+        {
+          "code": "qual",
+          "title": "Квалификация",
+          "results": [
+            {
+              "result_no": 1,
+              "stage_place": 1,
+              "official_total": 1128,
+              "official_average": 188.0,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 2,
+              "stage_place": 2,
+              "official_total": 1076,
+              "official_average": 179.33,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 3,
+              "stage_place": 3,
+              "official_total": 1054,
+              "official_average": 175.67,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 4,
+              "stage_place": 4,
+              "official_total": 1026,
+              "official_average": 171.0,
+              "source_page": 1,
+              "next_stage": "semi"
+            },
+            {
+              "result_no": 5,
+              "stage_place": 5,
+              "official_total": 1004,
+              "official_average": 167.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 6,
+              "stage_place": 6,
+              "official_total": 992,
+              "official_average": 165.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 7,
+              "stage_place": 7,
+              "official_total": 909,
+              "official_average": 151.5,
+              "source_page": 1
+            },
+            {
+              "result_no": 8,
+              "stage_place": 8,
+              "official_total": 885,
+              "official_average": 147.5,
+              "source_page": 1
+            },
+            {
+              "result_no": 9,
+              "stage_place": 9,
+              "official_total": 878,
+              "official_average": 146.33,
+              "source_page": 1
+            },
+            {
+              "result_no": 10,
+              "stage_place": 10,
+              "official_total": 793,
+              "official_average": 132.17,
+              "source_page": 1
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                248,
+                214,
+                169,
+                168,
+                169,
+                160
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "2",
+              "games": [
+                162,
+                165,
+                185,
+                180,
+                197,
+                187
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "3",
+              "games": [
+                202,
+                144,
+                167,
+                181,
+                182,
+                178
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "4",
+              "games": [
+                154,
+                171,
+                175,
+                187,
+                153,
+                186
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "5",
+              "games": [
+                150,
+                172,
+                151,
+                183,
+                183,
+                165
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "6",
+              "games": [
+                143,
+                161,
+                167,
+                184,
+                178,
+                159
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "7",
+              "games": [
+                156,
+                127,
+                153,
+                146,
+                168,
+                159
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "8",
+              "games": [
+                113,
+                146,
+                179,
+                160,
+                142,
+                145
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "9",
+              "games": [
+                162,
+                139,
+                138,
+                126,
+                189,
+                124
+              ],
+              "source_page": 1
+            },
+            {
+              "ref": "10",
+              "games": [
+                127,
+                135,
+                156,
+                133,
+                138,
+                104
+              ],
+              "source_page": 1
+            }
+          ]
+        },
+        {
+          "code": "semi",
+          "title": "Полуфиналы",
+          "results": [
+            {
+              "result_no": 1,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 1,
+              "official_total": 150,
+              "outcome": "lost",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 4,
+              "match_no": 1,
+              "match_kind": "regular",
+              "side": 2,
+              "official_total": 176,
+              "outcome": "won",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 1,
+              "official_total": 0,
+              "outcome": "lost",
+              "source_page": 2,
+              "next_stage": "final"
+            },
+            {
+              "result_no": 3,
+              "match_no": 2,
+              "match_kind": "regular",
+              "side": 2,
+              "official_total": 184,
+              "outcome": "won",
+              "source_page": 2,
+              "next_stage": "final"
+            }
+          ],
+          "performances": [
+            {
+              "ref": "1",
+              "games": [
+                150
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "4",
+              "games": [
+                176
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "2",
+              "games": [
+                0
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "3",
+              "games": [
+                184
+              ],
+              "source_page": 2
+            }
+          ]
+        },
+        {
+          "code": "final",
+          "title": "Финалы",
+          "results": [
+            {
+              "result_no": 3,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 1,
+              "official_total": 178,
+              "outcome": "lost",
+              "source_page": 2,
+              "final_place": 2
+            },
+            {
+              "result_no": 4,
+              "match_no": 1,
+              "match_kind": "gold",
+              "side": 2,
+              "official_total": 196,
+              "outcome": "won",
+              "source_page": 2,
+              "final_place": 1
+            },
+            {
+              "result_no": 1,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 1,
+              "official_total": 201,
+              "outcome": "won",
+              "source_page": 2,
+              "final_place": 3
+            },
+            {
+              "result_no": 2,
+              "match_no": 2,
+              "match_kind": "bronze",
+              "side": 2,
+              "official_total": 0,
+              "outcome": "lost",
+              "source_page": 2,
+              "final_place": 4
+            }
+          ],
+          "performances": [
+            {
+              "ref": "3",
+              "games": [
+                178
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "4",
+              "games": [
+                196
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "1",
+              "games": [
+                201
+              ],
+              "source_page": 2
+            },
+            {
+              "ref": "2",
+              "games": [
+                0
+              ],
+              "source_page": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "news": {
+    "title": "Первенство Федерации боулинга Санкт-Петербурга среди ветеранов",
+    "short_description": "Алексей Яковлев выиграл финал у Сергея Евдокимова со счётом 165:163. У женщин Алена Полянская победила Светлану Липкину со счётом 196:178.",
+    "publish": true
+  }
+}

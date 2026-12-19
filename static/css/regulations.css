@@ -1,0 +1,186 @@
+.banner:before {
+    background-position: center,center bottom;
+    background-size: 100% 100%,max(100%,1050px) auto;
+}
+
+.banner {
+    background: #03112c;
+}
+
+.banner .wrap {
+    padding: 27px 0 34px;
+}
+
+.notice {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: #e2edff;
+    color: #173863;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 26px;
+    line-height: 1.5;
+}
+
+.notice svg {
+    color: #0755c9;
+    width: 30px;
+    height: 32px;
+}
+
+.notice b {
+    display: block;
+    color: #0a336e;
+    margin-bottom: 2px;
+}
+
+.tools {
+    margin-bottom: 22px;
+}
+
+.lookup {
+    flex-shrink: 0;
+}
+
+.seasons a:first-child {
+    min-width: 94px;
+    width: auto;
+    padding: 0 12px;
+}
+
+.month {
+    justify-content: flex-start;
+}
+
+.month span {
+    margin-left: auto;
+    font: 14px Arial;
+    color: #465f83;
+    text-transform: none;
+}
+
+.entry {
+    min-height: 70px;
+    padding: 14px 26px;
+    gap: 20px;
+}
+
+.entry .event {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.entry:hover .event {
+    color: var(--blue);
+}
+
+.entry:hover .file {
+    background: #ffdee4;
+}
+
+.entry:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: -3px;
+}
+
+.entry .file {
+    flex: none;
+}
+
+.entry .no {
+    font-variant-numeric: tabular-nums;
+}
+
+.collection [hidden] {
+    display: none;
+}
+
+@media (max-width:800px) {
+    .banner .wrap {
+        padding: 19px 0 24px;
+    }
+
+    .banner:before {
+        background-position: center,30% bottom;
+        background-size: 100% 100%,840px auto;
+    }
+
+    .entry {
+        display: flex;
+        gap: 14px;
+        padding: 15px 16px;
+    }
+
+    .entry .event {
+        font-size: 15px;
+        line-height: 1.42;
+        overflow-wrap: anywhere;
+    }
+
+    .entry .no {
+        display: none;
+    }
+
+    .seasons a:first-child {
+        flex: 1.45;
+    }
+
+    .notice {
+        align-items: flex-start;
+        padding: 15px;
+        gap: 11px;
+        font-size: 14px;
+        margin-bottom: 18px;
+    }
+
+    .notice svg {
+        width: 23px;
+        height: 25px;
+    }
+
+    .notice b {
+        font-size: 15px;
+    }
+
+    .tools {
+        margin-bottom: 17px;
+    }
+
+    .month span {
+        font-size: 13px;
+    }
+
+}
+
+@media (max-width:540px) {
+    .banner:before {
+        background-position: center,19% bottom;
+        background-size: 100% 100%,665px auto;
+        opacity: .67;
+    }
+
+    .banner:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg,#03112caf 35%,transparent 85%);
+        pointer-events: none;
+    }
+
+    .banner .wrap {
+        z-index: 1;
+    }
+
+    .banner h1 {
+        font-size: 36px;
+    }
+
+    .entry .file {
+        padding: 9px 10px;
+    }
+
+}
+

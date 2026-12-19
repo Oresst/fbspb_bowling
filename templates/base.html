@@ -24,15 +24,13 @@
                         <div>
                             <a href="{% url 'core:goals' %}"{% if request.resolver_match.url_name == 'goals' %} aria-current="page"{% endif %}>Цели и задачи</a>
                             <a href="{% url 'core:leadership' %}"{% if request.resolver_match.url_name == 'leadership' %} aria-current="page"{% endif %}>Руководство</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/documents/">Документы</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/protocols/">Протоколы</a>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/anti-doping/">Антидопинг</a>
+                            <a href="{% url 'core:documents' %}"{% if request.resolver_match.url_name == 'documents' %} aria-current="page"{% endif %}>Документы</a>
                         </div>
                     </details>
                     <details>
                         <summary>Турниры</summary>
                         <div>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/regulations/">Регламенты</a>
+                            <a href="{% url 'core:regulations' %}"{% if request.resolver_match.url_name == 'regulations' %} aria-current="page"{% endif %}>Регламенты</a>
                             <a href="{% url 'core:results' %}"{% if request.resolver_match.url_name == 'results' %} aria-current="page"{% endif %}>Результаты</a>
                             <a href="{% url 'core:statistic' %}"{% if request.resolver_match.url_name == 'statistic' %} aria-current="page"{% endif %}>Статистика</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/payment/">Оплата</a>

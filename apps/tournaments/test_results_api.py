@@ -204,8 +204,54 @@ class ResultsApiTests(TestCase):
         self.assertEqual(profile.context["seasons"], [2026])
         self.assertEqual(StageResult.objects.filter(series_score="1.5").count(), 2)
 
+    def test_veterans_keep_protocol_zeros_without_rating(self):
+        self.event.tournament_type = TournamentType.VETERANS
+        self.event.save()
+        payload = example("veterans")
+        preview = self.post(payload)
+        self.assertEqual(preview.status_code, 200, preview.content)
+        self.assertEqual(preview.json()["ratings"], [])
+        self.no_results()
+        payload["dry_run"] = False
+        saved = self.post(payload)
+        self.assertEqual(saved.status_code, 201, saved.content)
+        self.assertFalse(Rating.objects.exists())
+        self.assertEqual(Game.objects.count(), 190)
+        self.assertEqual(Game.objects.filter(pins=0).count(), 4)
+        detail = self.client.get(reverse("core:news_detail", args=[saved.json()["news_id"]]))
+        self.assertTemplateUsed(detail, "news/tournaments/spb_cup.html")
+        self.assertNotContains(detail, "<span>Игра 2</span>")
+        self.assertContains(detail, "Каждый матч состоит из одной игры.")
+        for group in detail.context["groups"]:
+            final, semi, qual, standings = group["panels"]
+            self.assertEqual([final["key"], semi["key"], qual["key"]], ["final", "semi", "qual"])
+            count = {"male": 19, "female": 10}[group["code"]]
+            rows = standings["rows"]
+            self.assertEqual([row["place"] for row in rows], list(range(1, count + 1)))
+            champion = {"male": "Яковлев Алексей", "female": "Полянская Алена"}[group["code"]]
+            self.assertEqual(rows[0]["name"], champion)
+            self.assertEqual([row["name"] for row in rows[4:]], [row["name"] for row in qual["rows"][4:]])
+        self.assertContains(detail, "остальные — по результатам квалификации", count=2)
+        stats = self.client.get(reverse("core:statistic"), {"year": 2026})
+        data = json.loads(stats.context["statistics_data"])
+        self.assertEqual(sum(row["games"] for rows in data.values() for row in rows), 186)
+        for gender, name in (("male", "Цапин Олег"), ("female", "Васильева Галина")):
+            player = next(row for row in data[gender] if row["name"] == name)
+            profile = self.client.get(player["profile_url"])
+            self.assertEqual(profile.context["stats"]["games"], 6)
+            self.assertGreater(profile.context["stats"]["worst"], 0)
+            self.assertEqual(profile.context["results"][0]["place"], 4)
+
+    def test_veterans_reject_two_game_duels(self):
+        self.event.tournament_type = TournamentType.VETERANS
+        self.event.save()
+        payload = example("veterans")
+        payload["divisions"][0]["stages"][1]["performances"][0]["games"].append(180)
+        self.assertEqual(self.post(payload).status_code, 400)
+        self.no_results()
+
     def test_rating_scales(self):
-        for kind in ("masters", "mixed_fours", "baker_fives", "non_rated"):
+        for kind in ("masters", "veterans", "mixed_fours", "baker_fives", "non_rated"):
             self.assertIsNone(rating_points(kind, "male", 1))
         for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples"):
             self.assertEqual(rating_points(kind, "male", 1), 20)

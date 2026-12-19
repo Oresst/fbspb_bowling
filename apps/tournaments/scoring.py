@@ -3,7 +3,7 @@ from .models import TournamentType as Type
 
 
 PERSONAL = {Type.DOUBLES, Type.MIXED_DOUBLES, Type.TRIPLES}
-UNRATED = {Type.MASTERS, Type.NON_RATED, Type.MIXED_FOURS, Type.BAKER_FIVES}
+UNRATED = {Type.VETERANS, Type.MASTERS, Type.NON_RATED, Type.MIXED_FOURS, Type.BAKER_FIVES}
 FINAL_POINTS = {
     "male": (6, 5, 4, 3, 3, 3, 3, 3, 2),
     "female": (4, 3, 2),

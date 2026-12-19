@@ -10,6 +10,10 @@
     grid-template-columns: minmax(0,1fr) repeat(3,14%);
 }
 
+.single-game .duel > div {
+    grid-template-columns: minmax(0, 1fr) 5em;
+}
+
 .seed a, .ranks a {
     overflow-wrap: anywhere;
 }

@@ -22,6 +22,7 @@ class TournamentType(models.TextChoices):
     MIXED_FOURS = "mixed_fours", "Смешанные четвёрки"
     BAKER_FIVES = "baker_fives", "Команды по 5 человек (Бейкер)"
 
+    VETERANS = "veterans", "Первенство ветеранов"
     MASTERS = "masters", "Мастерс"
     NON_RATED = "non_rated", "Без рейтинга"
 

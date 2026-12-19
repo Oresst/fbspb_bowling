@@ -1,0 +1,339 @@
+main {
+    background: #f3f6fb;
+    min-height: 80vh;
+}
+
+.documents-cover {
+    color: white;
+    background:
+        linear-gradient(90deg, #041330 25%, #041330db 38%, transparent 70%),
+        url("../images/results.png") right top / max(76%, 880px) auto no-repeat #041330;
+}
+
+.documents-cover .wrap {
+    padding: 28px 0 42px;
+}
+
+.crumb {
+    color: #c6d7f0;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.crumb a:hover {
+    text-decoration: underline;
+}
+
+.documents-cover h1 {
+    font-size: clamp(46px, 4.5vw, 72px);
+}
+
+.library {
+    padding-block: 36px 64px;
+    display: grid;
+    grid-template-columns: minmax(252px, 24%) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+    align-items: start;
+}
+
+.library [hidden], .section-select {
+    display: none;
+}
+
+.sections, .group ul {
+    border: 1px solid #dfe6f1;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 4px 14px #102e5d05;
+}
+
+.sections {
+    position: sticky;
+    top: 20px;
+    padding: 12px;
+}
+
+.sections h2 {
+    margin: 10px 12px 20px;
+    font-size: 24px;
+}
+
+.sections a, .filter-state, .filters, .search, .group li, .open-file {
+    display: flex;
+    align-items: center;
+}
+
+.sections a {
+    padding: 14px 12px;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: bold;
+    gap: 6px;
+    border-radius: 8px;
+}
+
+.sections a span {
+    font-weight: normal;
+    font-size: 13px;
+    min-width: 26px;
+    text-align: center;
+    background: #edf2fa;
+    color: #415474;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.sections a:hover, .save-file {
+    color: var(--blue);
+    background: #eef5ff;
+}
+
+.sections a[aria-current] {
+    background: var(--blue);
+    color: white;
+}
+
+.sections a[aria-current] span {
+    background: #ffffff30;
+    color: white;
+}
+
+.filters {
+    gap: 14px;
+}
+
+.search, .filters select {
+    background: white;
+    border-radius: 9px;
+    border: 1px solid #cfd9e8;
+    height: 50px;
+    padding: 0 15px;
+    min-width: 0;
+    color: #152c50;
+    font: inherit;
+}
+
+.search {
+    color: #627594;
+    flex: 1;
+    gap: 12px;
+}
+
+.search input {
+    border: none;
+    outline: none;
+    font: inherit;
+    width: 100%;
+    min-width: 0;
+    color: #091936;
+}
+
+.search:focus-within, .filters select:focus-visible {
+    outline: 2px solid var(--blue);
+}
+
+.filters select {
+    cursor: pointer;
+}
+
+.year-select {
+    width: 156px;
+}
+
+.filter-state {
+    margin-top: 20px;
+    justify-content: space-between;
+    gap: 8px;
+    color: #495e7c;
+    font-size: 14px;
+}
+
+.filter-state button {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+.group h2 {
+    font-size: clamp(24px, 2.1vw, 32px);
+    margin: 32px 0 16px;
+}
+
+.group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 22px;
+}
+
+.group li {
+    gap: 22px;
+}
+
+.group li + li {
+    border-top: 1px solid #e3eaf3;
+}
+
+.open-file {
+    flex: 1;
+    min-width: 0;
+    gap: 18px;
+    padding: 19px 0;
+}
+
+.file-title {
+    line-height: 1.4;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.open-file:hover .file-title, .filter-state button:hover {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+.file-year {
+    color: #526785;
+    font-size: 14px;
+    margin-left: auto;
+}
+
+.file-icon {
+    position: relative;
+    flex: none;
+    width: 34px;
+    color: #d91e3e;
+}
+
+.file-icon svg {
+    display: block;
+    width: 100%;
+    height: 38px;
+    stroke-width: 2.2;
+}
+
+.file-icon b {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    font: bold 10px/16px Arial, sans-serif;
+    background: #d91e3e;
+    color: white;
+    border-radius: 3px;
+    padding: 0 4px;
+    max-width: 38px;
+    overflow: hidden;
+}
+
+.save-file {
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    width: 42px;
+    height: 42px;
+}
+
+.save-file:hover {
+    color: white;
+    background: var(--blue);
+}
+
+@media (max-width: 860px) {
+    .library {
+        display: block;
+        padding-block: 24px 40px;
+    }
+
+    .sections {
+        display: none;
+    }
+
+    .section-select {
+        display: block;
+        max-width: 42%;
+    }
+
+    .documents-cover {
+        background-position: center, left 15vw top;
+    }
+
+    .filters {
+        gap: 8px;
+    }
+
+    .year-select {
+        width: 125px;
+    }
+}
+
+@media (max-width: 620px) {
+    .documents-cover {
+        background:
+            linear-gradient(90deg, #041330 4%, #041330c9 33%, transparent 94%),
+            url("../images/results.png") left 2vw top / 670px auto no-repeat #041330;
+    }
+
+    .documents-cover .wrap {
+        padding: 20px 0 27px;
+    }
+
+    .crumb {
+        font-size: 12px;
+        margin-bottom: 17px;
+    }
+
+    .documents-cover h1 {
+        font-size: 39px;
+        text-shadow: 0 1px 8px #041330;
+    }
+
+    .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 108px;
+    }
+
+    .search {
+        grid-column: 1 / -1;
+    }
+
+    .filters select {
+        width: 100%;
+        max-width: none;
+        padding: 0 8px;
+        font-size: 14px;
+        height: 44px;
+    }
+
+    .group h2 {
+        margin: 24px 0 12px;
+        font-size: 22px;
+    }
+
+    .group ul {
+        padding: 0 13px;
+    }
+
+    .group li {
+        gap: 10px;
+    }
+
+    .open-file {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 4px 12px;
+        padding: 15px 0;
+    }
+
+    .file-title {
+        font-size: 15px;
+    }
+
+    .file-icon {
+        grid-row: span 2;
+        width: 30px;
+    }
+
+    .file-year {
+        margin: 0;
+        font-size: 13px;
+    }
+}

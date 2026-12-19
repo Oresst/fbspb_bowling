@@ -41,7 +41,13 @@
                     {% endfor %}
                 </div>
             {% elif panel.key == "standings" %}
-                <p class="rule">Итоговые места по протоколу турнира.</p>
+                <p class="rule">
+                    {% if panel.has_qualifying_places %}
+                        Первые четыре места определены в плей-офф, остальные — по результатам квалификации.
+                    {% else %}
+                        Итоговые места по протоколу турнира.
+                    {% endif %}
+                </p>
                 <div class="round ranks">
                     {% for row in panel.rows %}
                         <a href="{{ row.profile }}" data-entry>
@@ -52,12 +58,21 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="rule">Побеждает игрок с большей суммой за две игры. Победители выделены синим.</p>
-                <div class="round">
+                <p class="rule">
+                    {% if single_game %}Каждый матч состоит из одной игры.
+                    {% else %}Побеждает игрок с большей суммой за две игры.{% endif %}
+                    Победители выделены синим.
+                </p>
+                <div class="round{% if single_game %} single-game{% endif %}">
                     {% for match in panel.matches %}
                         <div class="duel" data-entry>
                             <div class="cap">
-                                <strong>{{ match.title }}</strong><span>Игра 1</span><span>Игра 2</span><span>Сумма</span>
+                                <strong>{{ match.title }}</strong>
+                                {% if single_game %}
+                                    <span>Кегли</span>
+                                {% else %}
+                                    <span>Игра 1</span><span>Игра 2</span><span>Сумма</span>
+                                {% endif %}
                             </div>
                             {% for player in match.sides %}
                                 <div{% if player.winner %} class="win"{% endif %}>
@@ -69,9 +84,13 @@
                                             {% elif player.winner %}{{ panel.advance }}{% endif %}
                                         </small>
                                     </div>
-                                    <span{% if player.games.0 == 300 %} class="perfect"{% endif %}>{{ player.games.0|default_if_none:"—" }}</span>
-                                    <span{% if player.games.1 == 300 %} class="perfect"{% endif %}>{{ player.games.1|default_if_none:"—" }}</span>
-                                    <b>{{ player.total|default_if_none:"—" }}</b>
+                                    {% if single_game %}
+                                        <b{% if player.games.0 == 300 %} class="perfect"{% endif %}>{{ player.games.0|default_if_none:"—" }}</b>
+                                    {% else %}
+                                        <span{% if player.games.0 == 300 %} class="perfect"{% endif %}>{{ player.games.0|default_if_none:"—" }}</span>
+                                        <span{% if player.games.1 == 300 %} class="perfect"{% endif %}>{{ player.games.1|default_if_none:"—" }}</span>
+                                        <b>{{ player.total|default_if_none:"—" }}</b>
+                                    {% endif %}
                                 </div>
                             {% endfor %}
                         </div>

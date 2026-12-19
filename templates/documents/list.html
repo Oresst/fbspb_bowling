@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Документы · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/documents.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="documents-cover">
+        <div class="wrap">
+            <div class="crumb"><a href="{% url 'core:home' %}">Главная</a>　/　Федерация</div>
+            <h1>Документы</h1>
+        </div>
+    </div>
+    <div class="wrap library">
+        {% if sections %}
+            <aside class="sections" aria-label="Разделы документов">
+                <h2>Разделы</h2>
+                <a href="{% url 'core:documents' %}" data-section="" aria-current="true">
+                    Все документы <span>{{ total }}</span>
+                </a>
+                {% for section in sections %}
+                    <a href="?section={{ section.slug }}" data-section="{{ section.slug }}">
+                        {{ section.title }} <span>{{ section.items|length }}</span>
+                    </a>
+                {% endfor %}
+            </aside>
+            <div class="catalog">
+                <div class="filters">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                        </svg>
+                        <input type="search" placeholder="Найти документ" aria-label="Поиск по документам" />
+                    </label>
+                    <select class="section-select" aria-label="Раздел">
+                        <option value="">Все документы ({{ total }})</option>
+                        {% for section in sections %}
+                            <option value="{{ section.slug }}">{{ section.title }} ({{ section.items|length }})</option>
+                        {% endfor %}
+                    </select>
+                    <select class="year-select" aria-label="Год документа">
+                        <option value="">Все годы</option>
+                        {% for year in years %}
+                            <option value="{{ year }}">{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-state" hidden>
+                    <span role="status"></span>
+                    <button type="button">Сбросить фильтры</button>
+                </div>
+                {% for section in sections %}
+                    <section class="group" data-group="{{ section.slug }}">
+                        <h2>{{ section.title }}</h2>
+                        <ul>
+                            {% for item in section.items %}
+                                <li data-year="{{ item.year }}">
+                                    <a class="open-file" href="{{ item.url }}" target="_blank" rel="noopener">
+                                        <span class="file-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 36 42"><path d="M5 2h17l10 10v28H5zM22 2v10h10"/></svg>
+                                            <b>{{ item.extension }}</b>
+                                        </span>
+                                        <span class="file-title">{{ item.title }}</span>
+                                        <span class="file-year">{{ item.year }}</span>
+                                    </a>
+                                    <a class="save-file" href="{% url 'core:document_download' item.id %}"
+                                       aria-label="Скачать {{ item.title }}" title="Скачать {{ item.extension }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+                                        </svg>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Документы пока не опубликованы.</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if sections %}
+        <script src="{% static 'js/documents.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
+{% endblock %}

@@ -63,16 +63,18 @@ class StatisticsTests(TestCase):
         self.assertEqual([(row["place"], row["average"]) for row in data["male"]], [(1, 240), (2, 190)])
         self.assertEqual(data["female"][0]["place"], 1)
 
-    def test_profile_ignores_zero_tournaments_but_counts_individual_zero_games(self):
+    def test_profile_and_statistics_exclude_all_zero_games(self):
         athlete = Athlete.objects.create(name="Игрок", gender="male")
         self.add_games(athlete, TournamentType.PINS_TOTAL, [[0, 0]])
         self.add_games(athlete, TournamentType.FINAL_B, [[0, 300], [150]])
         self.add_games(athlete, TournamentType.MASTERS, [[225]], year=2025)
         player = self.statistics(year=2026)["male"][0]
-        self.assertEqual(player["games"], 3)
+        self.assertEqual(player["games"], 2)
+        self.assertEqual(player["worst"], 150)
+        self.assertEqual(player["average"], 225)
         response = self.client.get(player["profile_url"])
         self.assertEqual(response.context["seasons"], [2026, 2025])
-        self.assertEqual(response.context["stats"]["average"], 150)
+        self.assertEqual(response.context["stats"]["average"], 225)
         self.assertEqual(len(response.context["results"]), 1)
-        self.assertEqual(response.context["results"][0]["scores"], [0, 300, 150])
+        self.assertEqual(response.context["results"][0]["scores"], [300, 150])
         self.assertContains(response, 'class="perfect"')

@@ -5,6 +5,9 @@
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
       "Resource": [
+        "arn:aws:s3:::fbspb-media/????/charter/*",
+        "arn:aws:s3:::fbspb-media/????/policy/*",
+        "arn:aws:s3:::fbspb-media/????/minutes/*",
         "arn:aws:s3:::fbspb-media/????/regulation/*",
         "arn:aws:s3:::fbspb-media/????/award_order/*",
         "arn:aws:s3:::fbspb-media/????/rating/*",

@@ -6,6 +6,9 @@ from apps.core.storage import MediaFileField, document_path
 
 
 class DocumentType(models.TextChoices):
+    CHARTER = "charter", "Уставной документ"
+    POLICY = "policy", "Положение"
+    MINUTES = "minutes", "Протокол собрания"
     REGULATION = "regulation", "Регламент"
     AWARD_ORDER = "award_order", "Приказ о присвоении"
     RATING = "rating", "Рейтинг"

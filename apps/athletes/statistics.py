@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from django.db.models import Avg, Count, Exists, F, Max, Min, OuterRef, Sum
+from django.db.models import Avg, Count, F, Max, Min, Sum
 from django.urls import reverse
 
 from apps.tournaments.models import Game, TournamentType
@@ -40,14 +40,8 @@ def profile_url(athlete_id, year):
 
 
 def individual_games():
-    """Отбирает личные партии рейтинговых турниров для статистики и профиля."""
-    # Отбрасываем только турниры, в которых у спортсмена сумма кеглей равна нулю.
-    positive_games = Game.objects.filter(
-        tournament_id=OuterRef("tournament_id"),
-        member__sportsman_id=OuterRef("member__sportsman_id"),
-        pins__gt=0,
-    )
-    return Game.objects.filter(Exists(positive_games)).exclude(tournament__tournament_type__in=[
+    """Отбирает сыгранные личные партии для статистики и профиля, включая ветеранов и Мастерс."""
+    return Game.objects.filter(pins__gt=0).exclude(tournament__tournament_type__in=[
         TournamentType.NON_RATED, TournamentType.MIXED_FOURS, TournamentType.BAKER_FIVES,
     ])
 
