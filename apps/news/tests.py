@@ -63,3 +63,31 @@ class NewsTests(TestCase):
         self.assertNotContains(response, "Другая статья")
         self.assertContains(self.client.get(url), "&lt;script&gt;test&lt;/script&gt;")
         self.assertContains(self.client.get(self.url, {"q": "Мастерс"}), "Ничего не найдено")
+
+    def test_information_article_with_agenda(self):
+        other = News.objects.create(title="Другая новость", published_at=timezone.now())
+        article = News.objects.create(
+            title="Собрание федерации", short_description="Собрание федерации",
+            description="Приглашаем членов федерации.\r\n\r\nПовестка дня:\n\n1. Отчёт\n2. Разное",
+            published_at=timezone.now(),
+        )
+        response = self.client.get(reverse("core:news_detail", args=[article.pk]))
+        self.assertTemplateUsed(response, "news/information.html")
+        self.assertNotContains(response, 'class="venue"')
+        self.assertNotContains(response, "<p>Собрание федерации</p>")
+        self.assertContains(response, "<h2>Повестка дня:</h2>")
+        self.assertContains(response, '<li value="2">Разное</li>')
+        self.assertEqual([item["title"] for item in response.context["related"]], [other.title])
+
+    def test_information_links_and_escaping(self):
+        article = News.objects.create(
+            title="Объявление", short_description="Регистрация открыта",
+            description="## Контакты\n- info@example.org\n- https://example.org/\n3) <b>Текст</b>",
+            published_at=timezone.now(),
+        )
+        response = self.client.get(reverse("core:news_detail", args=[article.pk]))
+        self.assertContains(response, "<p>Регистрация открыта</p>")
+        self.assertContains(response, "<h2>Контакты</h2>")
+        self.assertContains(response, 'href="mailto:info@example.org"')
+        self.assertContains(response, 'href="https://example.org/"')
+        self.assertContains(response, '<li value="3">&lt;b&gt;Текст&lt;/b&gt;</li>')

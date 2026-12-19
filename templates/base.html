@@ -22,7 +22,7 @@
                     <details>
                         <summary>Федерация</summary>
                         <div>
-                            <a href="https://xn--90aa5bhn.xn--p1ai/goals/">Цели и задачи</a>
+                            <a href="{% url 'core:goals' %}"{% if request.resolver_match.url_name == 'goals' %} aria-current="page"{% endif %}>Цели и задачи</a>
                             <a href="{% url 'core:leadership' %}"{% if request.resolver_match.url_name == 'leadership' %} aria-current="page"{% endif %}>Руководство</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/documents/">Документы</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/protocols/">Протоколы</a>
@@ -32,7 +32,7 @@
                     <details>
                         <summary>Турниры</summary>
                         <div>
-                            <a href="{% url 'core:home' %}regulations.html">Регламенты</a>
+                            <a href="https://xn--90aa5bhn.xn--p1ai/regulations/">Регламенты</a>
                             <a href="{% url 'core:results' %}"{% if request.resolver_match.url_name == 'results' %} aria-current="page"{% endif %}>Результаты</a>
                             <a href="{% url 'core:statistic' %}"{% if request.resolver_match.url_name == 'statistic' %} aria-current="page"{% endif %}>Статистика</a>
                             <a href="https://xn--90aa5bhn.xn--p1ai/payment/">Оплата</a>

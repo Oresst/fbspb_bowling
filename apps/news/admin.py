@@ -18,6 +18,14 @@ class NewsAdmin(FederationAdmin):
               "tournament", "published_at", "views_count")
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "tournament":
+            kwargs["help_text"] = "Для информационной новости оставьте поле пустым."
+        if db_field.name == "description":
+            kwargs["help_text"] = (
+                "В информационной новости начинайте каждый абзац с новой строки. "
+                "Для подзаголовка используйте «## », для списка — «1. », «2. » или «- ». "
+                "Ссылки и адреса электронной почты станут кликабельными."
+            )
         if db_field.name in ("short_description", "description"):
             rows = 3 if db_field.name == "short_description" else 14
             kwargs["widget"] = AdminTextareaWidget(attrs={"rows": rows})

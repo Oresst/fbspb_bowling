@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Цели и задачи · ФБСПБ{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/goals.css' %}?version={{ site_version|urlencode:'' }}" />
+{% endblock %}
+
+{% block content %}
+    <div class="goals-cover">
+        <div class="wrap">
+            <div class="crumb">
+                <a href="{% url 'core:home' %}">Главная</a>　/　Федерация
+            </div>
+            <h1>Цели и задачи</h1>
+            <p>
+                С 1998 года мы развиваем боулинг в Санкт-Петербурге.
+                Наша цель — дать каждому возможность начать играть,
+                повышать мастерство и выступать за свой город.
+            </p>
+            <a class="calendar-link" href="{% url 'core:calendar' %}">
+                Календарь соревнований
+                <svg aria-hidden="true"><use href="{% static 'images/icons.svg' %}#arrow" /></svg>
+            </a>
+        </div>
+    </div>
+
+    <section class="wrap goals">
+        <h2>Чем занимается федерация</h2>
+        <div class="directions">
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#ball" /></svg>
+                <h3>Боулинг для всех</h3>
+                <p>
+                    Знакомим петербуржцев с боулингом на любительских и корпоративных турнирах.
+                    Помогаем людям с инвалидностью заниматься этим видом спорта.
+                </p>
+            </article>
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#school" /></svg>
+                <h3>Детский и юношеский спорт</h3>
+                <p>
+                    Помогаем открывать школы и секции боулинга.
+                    На тренировках дети и подростки осваивают технику броска
+                    и готовятся к первым соревнованиям.
+                </p>
+            </article>
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#cup" /></svg>
+                <h3>Официальные турниры</h3>
+                <p>
+                    Проводим чемпионаты, первенства и Кубок Санкт-Петербурга.
+                    Организуем межрегиональные и всероссийские соревнования,
+                    разрабатываем регламенты турниров.
+                </p>
+            </article>
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#medal" /></svg>
+                <h3>Сборные Санкт-Петербурга</h3>
+                <p>
+                    Формируем сборные города и готовим спортивный резерв.
+                    В числе наших спортсменов — мастера спорта России.
+                    Петербуржцы представляют город на российских и международных турнирах.
+                </p>
+            </article>
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#whistle" /></svg>
+                <h3>Тренеры и судьи</h3>
+                <p>
+                    Обучаем судей и проводим аттестацию специалистов.
+                    Организуем семинары и тренировочные сборы, где тренеры
+                    из разных регионов обмениваются опытом.
+                </p>
+            </article>
+            <article>
+                <svg aria-hidden="true"><use href="{% static 'images/goals.svg' %}#shield" /></svg>
+                <h3>Честная игра</h3>
+                <p>
+                    Учим спортсменов уважать соперников и соблюдать правила соревнований.
+                    Выступаем против допинга, защищаем права спортсменов,
+                    специалистов и ветеранов боулинга.
+                </p>
+            </article>
+        </div>
+    </section>
+{% endblock %}

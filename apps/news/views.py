@@ -7,6 +7,7 @@ from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
 from .doubles import doubles_context
 from .final_b import final_b_context
+from .information import information_blocks
 from .masters import database_matches, match_panels
 from .mixed_fours import mixed_fours_context
 from .models import News
@@ -105,7 +106,9 @@ class NewsDetailView(DetailView):
 
     def get_template_names(self):
         tournament = self.object.tournament
-        if tournament and tournament.tournament_type in TOURNAMENT_TEMPLATES:
+        if tournament is None:
+            return ["news/information.html"]
+        if tournament.tournament_type in TOURNAMENT_TEMPLATES:
             return [TOURNAMENT_TEMPLATES[tournament.tournament_type]]
         return super().get_template_names()
 
@@ -113,14 +116,22 @@ class NewsDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         article = self.object
         tournament = article.tournament
-        if not tournament or tournament.tournament_type not in TOURNAMENT_TEMPLATES:
+        context["related"] = [database_card(item) for item in published_news().exclude(pk=article.pk)[:2]]
+        if tournament is None:
+            lead = article.short_description.strip()
+            body = article.description.strip()
+            context.update(
+                stamp="Новости федерации", lead=lead if lead != article.title.strip() else "",
+                blocks=information_blocks(body) if body != lead else [],
+            )
+            return context
+        if tournament.tournament_type not in TOURNAMENT_TEMPLATES:
             return context
 
         context.update(
             tournament=tournament, lead=article.short_description,
             protocol=tournament.pdf_key.url if tournament.pdf_key else "",
             filename=tournament.pdf_filename,
-            related=[database_card(item) for item in published_news().exclude(pk=article.pk)[:2]],
         )
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))

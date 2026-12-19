@@ -78,6 +78,10 @@ class CalendarView(CalendarContextMixin, TemplateView):
         return context
 
 
+class GoalsView(TemplateView):
+    template_name = "core/goals.html"
+
+
 class LeadershipView(TemplateView):
     template_name = "core/leadership.html"
 

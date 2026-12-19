@@ -88,6 +88,27 @@ class HomeTests(TestCase):
         self.assertContains(self.client.get(reverse("core:home")), f'href="{url}"')
 
 
+class GoalsTests(SimpleTestCase):
+    @override_settings(SITE_VERSION="2.3.4")
+    def test_goals_without_database(self):
+        response = self.client.get(reverse("core:goals"))
+        self.assertTemplateUsed(response, "core/goals.html")
+        self.assertContains(response, '<h1>Цели и задачи</h1>')
+        self.assertContains(response, '<article>', count=6)
+        self.assertContains(response, 'С 1998 года')
+        self.assertContains(response, 'href="/goals/" aria-current="page"')
+        self.assertContains(response, 'href="/calendar/"', count=2)
+        self.assertContains(response, '/static/css/goals.css?version=2.3.4')
+        self.assertNotContains(response, 'fbspb.pdf')
+        self.assertNotContains(response, 'Устав федерации')
+        for asset in ("css/goals.css", "images/goals.svg", "images/hero.png"):
+            self.assertIsNotNone(finders.find(asset))
+
+    def test_federation_menu_links_to_goals(self):
+        response = self.client.get(reverse("core:leadership"))
+        self.assertContains(response, '<a href="/goals/">Цели и задачи</a>')
+
+
 class LeadershipTests(SimpleTestCase):
     def test_leadership_without_database(self):
         url = reverse("core:leadership")

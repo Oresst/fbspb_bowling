@@ -1,0 +1,90 @@
+.cover:before {
+    background-position: center 50%;
+}
+
+@media (min-width: 621px) {
+    .cover:after {
+        background: linear-gradient(90deg, #030f2a 24%, #030f2adb 42%, #030f2a99 58%, transparent 80%);
+    }
+}
+
+.cover h1 {
+    max-width: 60%;
+    font-size: clamp(38px, 4.4vw, 72px);
+    text-wrap: balance;
+}
+
+.cover p {
+    max-width: min(52%, 600px);
+}
+
+.story {
+    padding-block: 40px;
+}
+
+.story:not(:has(.bulletin)) {
+    display: none;
+}
+
+.bulletin {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 54px);
+    background: white;
+    border: 1px solid #dbe5f2;
+    border-radius: 14px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: #243958;
+}
+
+.bulletin > * + * {
+    margin-top: 1em;
+}
+
+.bulletin h2 {
+    font-size: clamp(24px, 2.3vw, 32px);
+    line-height: 1.2;
+    color: #071e43;
+}
+
+.bulletin h2:not(:first-child) {
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid #dbe5f2;
+}
+
+.bulletin :is(ol, ul) {
+    padding-left: 1.5em;
+}
+
+.bulletin li {
+    padding-left: .45em;
+    margin-top: .65em;
+}
+
+.bulletin li::marker {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+.bulletin a {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+    .cover h1, .cover p {
+        max-width: none;
+    }
+
+    .story {
+        padding-block: 20px;
+    }
+
+    .bulletin {
+        font-size: 16px;
+        padding: 20px 18px;
+    }
+}

@@ -72,6 +72,21 @@ class MinioTests(TestCase):
                         media.delete(save=False)
                 self.assertFalse(default_storage.exists(key))
 
+    def test_cover_cleanup_after_bulk_delete(self):
+        cover = ContentFile(b"image", name="cover.jpg")
+        first = News.objects.create(title="Объявление", cover_key=cover)
+        key = first.cover_key.name
+        self.addCleanup(default_storage.delete, key)
+        second = News.objects.create(title="Копия", cover_key=key)
+        with self.captureOnCommitCallbacks(execute=True):
+            News.objects.filter(pk=first.pk).delete()
+        self.assertTrue(default_storage.exists(key))
+        with self.captureOnCommitCallbacks(execute=True):
+            second.cover_key = None
+            second.save()
+            self.assertTrue(default_storage.exists(key))
+        self.assertFalse(default_storage.exists(key))
+
     def test_anonymous_listing_denied(self):
         with self.assertRaises(HTTPError) as error:
             urlopen(default_storage.url("probe").rsplit("/", 1)[0] + "?list-type=2", timeout=5)
@@ -109,3 +124,24 @@ class MinioTests(TestCase):
                 self.assertTrue(default_storage.exists(media.name))
                 url = reverse(f"admin:{route}_change", args=[obj.pk])
                 self.assertContains(self.client.get(url), media.url)
+
+                # Заменяем файл через форму, затем удаляем запись через админку.
+                old_key = media.name
+                data[field] = SimpleUploadedFile("Новый.pdf", b"%PDF-1.5\n%%EOF", "application/pdf")
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.client.post(url, data)
+                    self.assertEqual(response.status_code, 302)
+                    obj.refresh_from_db()
+                    new_key = getattr(obj, field).name
+                    self.addCleanup(default_storage.delete, new_key)
+                    self.assertNotEqual(old_key, new_key)
+                    self.assertTrue(default_storage.exists(old_key))
+                self.assertFalse(default_storage.exists(old_key))
+                self.assertTrue(default_storage.exists(new_key))
+                delete_url = reverse(f"admin:{route}_delete", args=[obj.pk])
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.client.post(delete_url, {"post": "yes"})
+                    self.assertEqual(response.status_code, 302)
+                    self.assertTrue(default_storage.exists(new_key))
+                self.assertFalse(model.objects.filter(pk=obj.pk).exists())
+                self.assertFalse(default_storage.exists(new_key))

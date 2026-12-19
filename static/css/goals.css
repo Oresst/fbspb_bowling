@@ -1,0 +1,168 @@
+.goals-cover {
+    color: white;
+    background:
+        linear-gradient(90deg, #03112c 10%, #03112ceb 31%, transparent 68%),
+        url("../images/hero.png") right 48% / 88% auto no-repeat #03112c;
+}
+
+.goals-cover .wrap {
+    padding: 30px 0 45px;
+}
+
+.crumb {
+    color: #ccdaf2;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.crumb a:hover {
+    text-decoration: underline;
+}
+
+.goals-cover h1 {
+    font-size: clamp(46px, 5vw, 76px);
+}
+
+.goals-cover p {
+    max-width: min(49%, 540px);
+    margin: 20px 0 26px;
+    color: #edf4ff;
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.calendar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    background: var(--blue);
+    padding: 14px 20px;
+    border-radius: 8px;
+}
+
+.calendar-link:hover {
+    background: #1267e8;
+}
+
+.goals {
+    padding-block: 46px 24px;
+}
+
+.directions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4%;
+    margin-top: 6px;
+}
+
+.directions article {
+    padding: 28px 0;
+}
+
+.directions article:nth-child(n+4) {
+    border-top: 1px solid #dae3f0;
+}
+
+.directions svg {
+    display: block;
+    color: var(--blue);
+    width: 46px;
+    height: 46px;
+    stroke-width: 2.6;
+}
+
+.directions h3 {
+    font-size: clamp(20px, 1.55vw, 24px);
+    line-height: 1.2;
+    letter-spacing: -.03em;
+}
+
+.directions p {
+    margin-top: 10px;
+    color: #435472;
+    line-height: 1.55;
+}
+
+@media (max-width: 1000px) {
+    .goals-cover {
+        background-size: auto, auto 100%;
+        background-position: center, right -11vw center;
+        background-image:
+            linear-gradient(90deg, #03112c 12%, #03112ce6 41%, transparent 78%),
+            url("../images/hero.png");
+    }
+
+    .goals-cover p {
+        font-size: 17px;
+        max-width: 54%;
+    }
+
+    .directions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .directions article:nth-child(3) {
+        border-top: 1px solid #dae3f0;
+    }
+}
+
+@media (max-width: 680px) {
+    .goals-cover {
+        background:
+            linear-gradient(180deg, #03112cb3, transparent 14%, #03112c 46vw),
+            url("../images/hero.png") right top / 117% auto no-repeat #03112c;
+    }
+
+    .goals-cover .wrap {
+        padding: 18px 0 28px;
+    }
+
+    .crumb {
+        font-size: 12px;
+        margin-bottom: 33vw;
+    }
+
+    .goals-cover p {
+        max-width: none;
+        font-size: 16px;
+        margin: 14px 0 20px;
+    }
+
+    .goals {
+        padding-block: 30px 10px;
+    }
+
+    .directions {
+        display: block;
+        margin-top: 4px;
+    }
+
+    .directions article {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 20px 0;
+    }
+
+    .directions article + article {
+        border-top: 1px solid #dae3f0;
+    }
+
+    .directions svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .directions h3,
+    .directions p {
+        margin: 0;
+    }
+
+    .directions p {
+        grid-column: 1 / -1;
+        font-size: 15px;
+    }
+}
