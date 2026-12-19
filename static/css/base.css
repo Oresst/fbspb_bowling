@@ -22,7 +22,7 @@ body {
     --red: #eb263f;
 }
 
-a,button,summary {
+a,button,nav summary {
     color: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -35,11 +35,11 @@ button {
     padding: 0;
 }
 
-summary {
+nav summary {
     list-style: none;
 }
 
-summary::-webkit-details-marker {
+nav summary::-webkit-details-marker {
     display: none;
 }
 
@@ -59,7 +59,7 @@ svg {
     margin: auto;
 }
 
-.bar,.brand,nav,.social,.actions,.btn,.heading,.all,summary,small,small span {
+.bar,.brand,nav,.social,.actions,.btn,.heading,.all,nav summary,small,small span {
     display: flex;
     align-items: center;
 }
@@ -94,19 +94,19 @@ nav {
     font-size: 15px;
 }
 
-nav a:hover,summary:hover,.social a:hover,td a:hover {
+nav a:hover,nav summary:hover,.social a:hover,td a:hover {
     color: var(--blue);
 }
 
-details {
+nav details {
     position: relative;
 }
 
-summary {
+nav summary {
     gap: 9px;
 }
 
-summary:after {
+nav summary:after {
     content: '';
     border: solid currentColor;
     border-width: 0 1.6px 1.6px 0;
@@ -114,11 +114,11 @@ summary:after {
     transform: translateY(-2px) rotate(45deg);
 }
 
-details[open] summary:after {
+nav details[open] summary:after {
     transform: rotate(225deg);
 }
 
-details div {
+nav details > div {
     position: absolute;
     top: 35px;
     left: -20px;
@@ -129,7 +129,7 @@ details div {
     width: 252px;
 }
 
-details a {
+nav details a {
     display: block;
     padding: 12px;
 }
@@ -240,7 +240,7 @@ footer {
         display: grid;
     }
 
-    details div {
+    nav details > div {
         position: static;
         box-shadow: none;
         padding-bottom: 0;

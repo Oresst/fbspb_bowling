@@ -14,7 +14,7 @@ toggle.onclick = () => {
 
 // Закрывает подменю при клике вне него, а мобильное меню — вне шапки или по ссылке.
 document.onclick = (event) => {
-    for (const details of document.querySelectorAll('details')) {
+    for (const details of nav.querySelectorAll('details')) {
         if (!details.contains(event.target)) {
             details.open = false;
         }
@@ -25,12 +25,12 @@ document.onclick = (event) => {
     }
 };
 
-// По Escape закрывает меню и все раскрытые разделы.
+// По Escape закрывает меню и его подменю.
 document.onkeydown = (event) => {
     if (event.key === 'Escape') {
         setMenuOpen(false);
 
-        for (const details of document.querySelectorAll('details')) {
+        for (const details of nav.querySelectorAll('details')) {
             details.open = false;
         }
     }

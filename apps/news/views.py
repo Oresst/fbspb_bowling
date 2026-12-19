@@ -11,9 +11,11 @@ from .mixed_fours import mixed_fours_context
 from .models import News
 from .pins_total import pins_total_context
 from .round_robin import round_robin_context
+from .triples import triples_context
 
 
 TOURNAMENT_TEMPLATES = {
+    TournamentType.TRIPLES: "news/tournaments/triples.html",
     TournamentType.MIXED_FOURS: "news/tournaments/mixed_fours.html",
     TournamentType.PINS_TOTAL: "news/tournaments/pins_total.html",
     TournamentType.FINAL_B: "news/tournaments/final_b.html",
@@ -115,6 +117,8 @@ class NewsDetailView(DetailView):
         if tournament.tournament_type == TournamentType.MASTERS:
             matches = list(database_matches(tournament))
             context["panels"] = match_panels(matches, tournament.year.year)
+        elif tournament.tournament_type == TournamentType.TRIPLES:
+            context.update(triples_context(article))
         elif tournament.tournament_type == TournamentType.MIXED_FOURS:
             context.update(mixed_fours_context(article))
         elif tournament.tournament_type == TournamentType.PINS_TOTAL:

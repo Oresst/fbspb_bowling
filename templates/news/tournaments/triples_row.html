@@ -1,0 +1,12 @@
+<div class="qrow">
+    {% if row.profile %}
+        <a href="{{ row.profile }}">{{ row.name }}{% if row.grade %} · {{ row.grade }}{% endif %}</a>
+    {% else %}
+        <span>Вся команда</span>
+    {% endif %}
+    {% for game in row.games %}
+        <span{% if row.profile and game == 300 %} class="perfect"{% endif %}><small>{{ forloop.counter }}-я</small>{{ game }}</span>
+    {% endfor %}
+    <span><small>Сумма</small>{{ row.total|default_if_none:"—" }}</span>
+    <span><small>Средний</small>{{ row.average|floatformat:2|default:"—" }}</span>
+</div>

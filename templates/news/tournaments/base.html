@@ -9,19 +9,12 @@
 
 {% block content %}
     <div class="cover">
-        {% if article.cover_key %}<img src="{{ article.cover_key.url }}" alt="">{% endif %}
-        <div class="wrap">
-            <div class="trail">
-                <a href="{% url 'core:home' %}">Главная</a>　/　
-                <a href="{% url 'core:news' %}">Новости</a>　/　{{ headline|default:article.title }}
+        {% block cover %}
+            {% if article.cover_key %}<img src="{{ article.cover_key.url }}" alt="">{% endif %}
+            <div class="wrap">
+                {% include "news/tournaments/cover_text.html" %}
             </div>
-            <div class="stamp">
-                <span>{{ stamp|default:"Результаты" }}</span>
-                <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"j E Y" }}</time>
-            </div>
-            <h1>{{ headline|default:article.title }}</h1>
-            {% if lead %}<p>{{ lead }}</p>{% endif %}
-        </div>
+        {% endblock %}
     </div>
     <div class="wrap story">
         <div class="venue">

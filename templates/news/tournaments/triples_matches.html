@@ -1,0 +1,39 @@
+{% for match in panel.matches %}
+    <article class="pair">
+        <h3>
+            {{ match.title }}
+            {% if match.difference != None %}<span>Разница {{ match.difference }}</span>{% endif %}
+        </h3>
+        {% for team in match.sides %}
+            <div class="team{% if team.winner %} winner{% endif %}">
+                <div class="teamhead">
+                    {% if panel.key == "final" %}
+                        <span class="badge place-{{ team.place }}">{{ team.place|default:"—" }} место</span>
+                    {% else %}
+                        <span class="badge{% if team.winner %} advance{% endif %}">{{ team.winner|yesno:"В финал,За бронзу" }}</span>
+                    {% endif %}
+                    <strong>{{ team.total|default_if_none:"—" }}</strong>
+                </div>
+                {% for person in team.people %}
+                    <div class="member">
+                        <a href="{{ person.profile }}">{{ person.name }}</a>
+                        <b{% if person.total == 300 %} class="perfect"{% endif %}>{{ person.total|default_if_none:"—" }}</b>
+                    </div>
+                {% endfor %}
+                <div class="sidefoot">
+                    {% if panel.key == "final" %}
+                        <span>Средний за турнир</span>
+                        <b>{{ team.average|floatformat:2|default:"—" }}</b>
+                    {% else %}
+                        <span>Квалификация</span>
+                        <b>{{ team.seed|default:"—" }} место</b>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </article>
+{% endfor %}
+<p class="captionNote">
+    Каждый участник сыграл одну партию. Счёт команды — сумма результатов трёх игроков.
+    {% if panel.key == "final" %}Средние за турнир приведены по официальному протоколу.{% endif %}
+</p>

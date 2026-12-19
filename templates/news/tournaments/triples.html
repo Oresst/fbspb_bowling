@@ -1,0 +1,63 @@
+{% extends "news/tournaments/base.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/round-robin.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/triples.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block cover %}
+    <div class="wrap">
+        <div>{% include "news/tournaments/cover_text.html" %}</div>
+        {% if article.cover_key %}
+            <button class="teamphoto" aria-label="Увеличить фото награждения">
+                <img src="{{ article.cover_key.url }}" alt="Призёры турнира на пьедестале">
+                <span aria-hidden="true">⤢</span>
+            </button>
+            <dialog aria-label="Фото награждения">
+                <button aria-label="Закрыть">×</button>
+                <img src="{{ article.cover_key.url }}" alt="Награждение команд">
+            </dialog>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block results %}
+    {% if groups %}
+        <div class="heading">
+            <h2>Командные результаты</h2>
+            <div class="tabs" role="group" aria-label="Категория">
+                {% for group in groups %}
+                    <button aria-controls="triples-{{ group.code }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}">
+                        {{ group.title }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% for group in groups %}
+            <div class="division" id="triples-{{ group.code }}"{% if not forloop.first %} hidden{% endif %}>
+                <div class="stagebar" role="group" aria-label="Этап соревнования">
+                    {% for panel in group.panels %}
+                        <button value="{{ panel.key }}" aria-controls="{{ group.code }}-{{ panel.key }}"
+                                aria-pressed="{{ forloop.first|yesno:'true,false' }}">{{ panel.title }}</button>
+                    {% endfor %}
+                </div>
+                {% for panel in group.panels %}
+                    <div id="{{ group.code }}-{{ panel.key }}" class="{{ panel.teams|yesno:'qualification,pairs' }}"
+                         {% if not forloop.first %}hidden{% endif %}>
+                        {% if panel.teams %}
+                            {% include "news/tournaments/triples_qualification.html" %}
+                        {% else %}
+                            {% include "news/tournaments/triples_matches.html" %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/triples.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}
