@@ -8,10 +8,30 @@ const counter = document.querySelector('.bottom [role="status"]');
 let division = document.getElementById(divisions[0].getAttribute('aria-controls'));
 let stage = stages[0]?.value;
 
+// Раскрытые партии должны занимать только видимые столбцы текущей таблицы.
+function updateDetailColumns() {
+    const details = division.querySelectorAll('[data-stage]:not([hidden]) .detail:not([hidden])');
+    if (!details.length) {
+        return;
+    }
+    const row = details[0].previousElementSibling;
+    const columns = Array.from(row.cells).filter((cell) => {
+        return cell.getClientRects().length > 0;
+    }).length;
+    for (const detail of details) {
+        if (detail.cells[0].colSpan !== columns) {
+            detail.cells[0].colSpan = columns;
+        }
+    }
+}
+
 // Синхронизируем видимость партий и состояние кнопки в строке.
 function toggleGames(row, open) {
     const button = row.querySelector('.person button');
     row.nextElementSibling.hidden = !open;
+    if (open) {
+        updateDetailColumns();
+    }
     button.setAttribute('aria-expanded', String(open));
     button.textContent = open ? '−' : '+';
 }
@@ -63,7 +83,10 @@ function selectStage(value) {
         panel.hidden = panel.dataset.stage !== stage;
     }
     filterPlayers();
+    updateDetailColumns();
 }
+
+window.addEventListener('resize', updateDetailColumns);
 
 for (const button of divisions) {
     button.addEventListener('click', () => {

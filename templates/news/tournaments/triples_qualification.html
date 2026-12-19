@@ -17,14 +17,14 @@
 <div class="teams">
     {% for team in panel.teams %}
         <article class="entry{% if team.qualified %} qualified{% endif %}">
-            <button class="qtitle" aria-expanded="{{ forloop.first|yesno:'true,false' }}" aria-controls="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}">
+            <button class="qtitle" aria-expanded="{% if forloop.first and not panel.collapsed %}true{% else %}false{% endif %}" aria-controls="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}">
                 <span class="seed">{{ team.seed }}</span>
                 <b>{% for person in team.people %}{% if panel.personal %}{{ person.name }}{% else %}{{ person.surname }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</b>
                 <span class="stat avg">Средний<b>{{ team.average|floatformat:2|default:"—" }}</b></span>
                 <span class="stat total">Сумма<b>{{ team.total|default_if_none:"—" }}</b></span>
                 <i aria-hidden="true"></i>
             </button>
-            <div class="qbody" id="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}"{% if not forloop.first %} hidden{% endif %}>
+            <div class="qbody" id="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}"{% if not forloop.first or panel.collapsed %} hidden{% endif %}>
                 <div class="qrow">
                     <span>Спортсмен</span>
                     {% for game in team.games %}<span>{{ forloop.counter }}-я</span>{% endfor %}

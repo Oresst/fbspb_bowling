@@ -19,6 +19,27 @@ function normalizeName(value) {
     return value.toLowerCase().replaceAll('ё', 'е').trim();
 }
 
+// Учитываем только видимые столбцы, чтобы раскрытая строка не растягивала таблицу.
+function visibleColumnCount() {
+    return Array.from(header.cells).filter((cell) => {
+        return cell.getClientRects().length > 0;
+    }).length;
+}
+
+// При смене ширины сохраняем открытые результаты и подгоняем их под шапку.
+window.addEventListener('resize', () => {
+    const details = tableBody.querySelectorAll('.detail td');
+    if (!details.length) {
+        return;
+    }
+    const columns = visibleColumnCount();
+    for (const cell of details) {
+        if (cell.colSpan !== columns) {
+            cell.colSpan = columns;
+        }
+    }
+});
+
 // На телефоне расшифровка заменяет широкую часть таблицы.
 function toggleDetails(button) {
     const row = button.closest('tr');
@@ -36,7 +57,7 @@ function toggleDetails(button) {
     const details = document.createElement('tr');
     details.className = 'detail';
     const cell = details.insertCell();
-    cell.colSpan = row.cells.length;
+    cell.colSpan = visibleColumnCount();
     const breakdown = document.createElement('div');
     breakdown.className = 'breakdown';
     const scores = row.querySelectorAll('.round span');

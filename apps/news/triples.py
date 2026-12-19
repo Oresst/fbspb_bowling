@@ -146,6 +146,9 @@ def triples_context(article):
     titles = {"Мужчины": "Мужские тройки", "Женщины": "Женские тройки"}
     for division in tournament.divisions.order_by("position"):
         panels = division_panels(rows[division.div], members, games, tournament.year.year)
+        for panel in panels:
+            if panel["key"] == "qual":
+                panel["collapsed"] = True
         if panels:
             groups.append({
                 "title": titles.get(division.title, division.title), "code": division.div,
