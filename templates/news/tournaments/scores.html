@@ -34,9 +34,11 @@
                 </div>
             {% endfor %}
             <div class="nothing" hidden>Спортсмен не найден. <button>Сбросить поиск</button></div>
-            <div class="bottom">
-                <span role="status"></span>
-            </div>
+            {% block counter %}
+                <div class="bottom">
+                    <span role="status"></span>
+                </div>
+            {% endblock %}
         </div>
     {% endif %}
 {% endblock %}

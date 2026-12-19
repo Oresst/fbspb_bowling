@@ -1,0 +1,83 @@
+{% extends "news/tournaments/scores.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/photo-cover.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/spb-championship.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block cover %}
+    {% include "news/tournaments/photo_cover.html" %}
+{% endblock %}
+
+{% block stage_buttons %}
+    {% for group in groups %}
+        {% for panel in group.panels %}
+            <button value="{{ panel.key }}" data-division="division-{{ group.code }}"
+                    aria-pressed="{{ forloop.first|yesno:'true,false' }}"{% if not forloop.parentloop.first %} hidden{% endif %}>
+                {{ panel.title }}
+            </button>
+        {% endfor %}
+    {% endfor %}
+{% endblock %}
+
+{% block division_tables %}
+    {% for panel in group.panels %}
+        <div data-stage="{{ panel.key }}"{% if not forloop.first %} hidden{% endif %}>
+            {% if panel.matches %}
+                <p class="rule">
+                    {% if panel.key == "final" %}
+                        Медали разыграли в одной игре.
+                        {% if shared_score %}У обоих чемпионов одинаковый результат — {{ shared_score }}.{% endif %}
+                    {% else %}
+                        Победители полуфиналов вышли в финал, проигравшие сыграли за бронзу.
+                    {% endif %}
+                </p>
+                <div class="round">
+                    {% for match in panel.matches %}
+                        <div class="duel" data-entry>
+                            <div class="cap"><strong>{{ match.title }}</strong><span>Игра</span></div>
+                            {% for player in match.sides %}
+                                <div{% if player.winner %} class="win"{% endif %}>
+                                    <div>
+                                        <a data-player href="{{ player.profile }}">{{ player.name }}</a>
+                                        <small>
+                                            {% if player.grade %}{{ player.grade }} · {% endif %}
+                                            {% if panel.key == "semi" %}
+                                                {{ player.winner|yesno:"В финал,За бронзу" }}
+                                            {% elif player.place %}
+                                                {{ player.place }}-е место
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <b{% if player.score == 300 %} class="perfect"{% endif %}>{{ player.score|default_if_none:"—" }}</b>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {% include "news/tournaments/championship_qualification.html" %}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}
+
+{% block counter %}{% endblock %}
+
+{% block report %}
+    {% if article.description %}
+        <section class="championship-report">
+            <h2>О чемпионате</h2>
+            {{ article.description|linebreaks }}
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    {% if article.cover_key %}
+        <script src="{% static 'js/photo-cover.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
+{% endblock %}

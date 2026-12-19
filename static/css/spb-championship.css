@@ -1,0 +1,480 @@
+.switcher, .stages {
+    flex-wrap: wrap;
+}
+
+.stages {
+    gap: 7px;
+}
+
+.stages button {
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: #f1f5fb;
+    border: none;
+    color: #324b6f;
+}
+
+.stages button:hover {
+    background: #dfecff;
+}
+
+.stages button[aria-pressed=true] {
+    background: #0658cb;
+    color: white;
+}
+
+.qual summary {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.duel b.perfect {
+    color: #925000;
+    background: #fff1bd;
+    border-radius: 6px;
+}
+
+.cover h1 {
+    text-wrap: balance;
+}
+
+.round {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+    padding: 0 24px 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+.duel {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #dce5f1;
+}
+
+.duel > div {
+    display: grid;
+    align-items: center;
+    padding: 0 12px;
+    text-align: center;
+    font-size: 15px;
+    min-height: 61px;
+}
+
+.duel > div > :first-child {
+    text-align: left;
+    padding-left: 6px;
+}
+
+.duel .cap {
+    background: #0b254f;
+    color: white;
+    font-size: 13px;
+    min-height: 50px;
+}
+
+.cap strong {
+    font: 600 18px Oswald;
+    text-transform: uppercase;
+}
+
+.duel:first-child .cap {
+    background: #0755c9;
+}
+
+.duel .win {
+    background: #eef5ff;
+}
+
+.duel b {
+    font: 600 22px Oswald;
+}
+
+.win b, .win a {
+    color: #0755c9;
+}
+
+.duel a {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.duel a:hover {
+    text-decoration: underline;
+}
+
+.duel small {
+    display: block;
+    margin-top: 4px;
+    color: #516687;
+    font: 13px Arial;
+}
+
+.duel .win small {
+    color: #0755c9;
+}
+
+@media (max-width: 1050px) {
+    .duel > div {
+        font-size: 14px;
+        padding: 0 5px;
+    }
+
+    .duel .cap {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .round {
+        grid-template-columns: 1fr;
+        padding: 0 14px 16px;
+        gap: 14px;
+    }
+
+    .stages {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-start;
+    }
+
+    .stages button {
+        width: auto;
+        flex: auto;
+        padding: 10px;
+    }
+
+    .duel .cap {
+        min-height: 43px;
+    }
+}
+
+@media (max-width: 540px) {
+    .duel > div {
+        font-size: 13px;
+    }
+
+    .duel .cap {
+        font-size: 11px;
+    }
+
+    .cap strong {
+        font-size: 15px;
+    }
+
+    .duel b {
+        font-size: 18px;
+    }
+
+    .duel small {
+        font-size: 11px;
+    }
+
+    .stages button {
+        font-size: 12px;
+        padding: 10px 7px;
+    }
+}
+
+.cover .wrap {
+    grid-template-columns: 55% 41%;
+    padding: 24px 0;
+}
+
+.cover h1 {
+    font-size: clamp(38px,4.4vw,68px);
+    margin: 16px 0;
+}
+
+.teamphoto {
+    height: 320px;
+    background: #05162e;
+}
+
+.teamphoto img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 64%;
+}
+
+.teamphoto span {
+    display: grid;
+    place-items: center;
+}
+
+.cover dialog {
+    width: max-content;
+    max-width: 94vw;
+    margin: auto;
+}
+
+.cover dialog img {
+    width: auto;
+    max-width: 94vw;
+    height: auto;
+}
+
+.round .duel > div {
+    grid-template-columns: 1fr 18%;
+    padding: 0 16px;
+}
+
+.round .duel .cap {
+    margin: 0;
+}
+
+.round .duel > div:not(.cap) {
+    min-height: 76px;
+}
+
+.duel b {
+    font-size: 27px;
+}
+
+.duel .win a {
+    font-weight: bold;
+}
+
+.round.qual {
+    display: block;
+}
+
+.qual details {
+    border-top: 1px solid #dfe6f2;
+}
+
+.qual summary {
+    list-style: none;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 45px 1fr repeat(5,10%) 32px;
+    gap: 5px;
+    padding: 13px 5px;
+}
+
+.qual summary:after {
+    display: none;
+}
+
+.qual summary::-webkit-details-marker {
+    display: none;
+}
+
+.qual summary > span:nth-child(n+3) {
+    text-align: center;
+}
+
+.qual summary small {
+    display: block;
+    font: 13px Arial;
+    color: #536983;
+    text-transform: none;
+    letter-spacing: 0;
+    margin: 3px 0;
+}
+
+.qual summary em {
+    font-style: normal;
+    color: #075ac9;
+    font-size: 21px;
+}
+
+.qual summary em:before {
+    content: '+';
+}
+
+.qual details[open] em:before {
+    content: '−';
+}
+
+.qual .sum b {
+    color: #075ac9;
+    font: 600 20px Oswald;
+}
+
+.qual summary .pass {
+    color: #075ac9;
+}
+
+.qual details[open] {
+    background: #f5f9ff;
+}
+
+.qual .split {
+    padding: 0 18px 16px;
+}
+
+.split .boxes {
+    grid-template-columns: repeat(6,1fr);
+}
+
+.split .scoreHead {
+    margin: 12px 0 7px;
+}
+
+.split a {
+    font-weight: bold;
+    font-size: 14px;
+    color: #075ac9;
+}
+
+.championship-report {
+    margin: 30px 0;
+}
+
+.championship-report h2 {
+    font-size: 28px;
+}
+
+.championship-report p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: #304967;
+    margin-top: 10px;
+    max-width: 1000px;
+}
+
+@media (max-width: 940px) {
+    .cover .wrap {
+        grid-template-columns: 57% 39%;
+    }
+
+    .cover p {
+        max-width: none;
+        font-size: 16px;
+    }
+
+    .cover h1 {
+        max-width: none;
+    }
+
+    .teamphoto {
+        height: 290px;
+    }
+
+    .switcher .stages {
+        gap: 4px;
+    }
+
+    .qual summary {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 760px) {
+    .cover .wrap {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 18px 0;
+    }
+
+    .cover .trail {
+        margin-bottom: 17px;
+    }
+
+    .cover h1 {
+        font-size: clamp(29px,8vw,45px);
+        margin: 10px 0;
+    }
+
+    .cover p {
+        font-size: 15px;
+    }
+
+    .teamphoto {
+        width: 100%;
+        height: clamp(174px,48vw,300px);
+    }
+
+    .teamphoto span {
+        font-size: 20px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .stamp span {
+        font-size: 11px;
+    }
+
+    .qual summary {
+        grid-template-columns: 29px 1fr 52px 14px;
+        gap: 6px;
+    }
+
+    .qual .partial, .qual .average {
+        display: none;
+    }
+
+    .qual .sum b {
+        font-size: 17px;
+    }
+
+    .qual summary small {
+        font-size: 12px;
+    }
+
+    .qual .split {
+        padding: 0 9px 14px;
+    }
+
+    .split .boxes {
+        gap: 3px;
+    }
+
+    .split .boxes div {
+        font-size: 10px;
+        padding: 7px 0;
+    }
+
+    .split .boxes b {
+        font-size: 15px;
+    }
+
+    .split .scoreHead {
+        font-size: 13px;
+    }
+
+    .switcher .stages button {
+        flex: 1 1 43%;
+        font-size: 14px;
+    }
+
+    .championship-report p {
+        font-size: 15px;
+    }
+
+    .championship-report h2 {
+        font-size: 24px;
+    }
+
+    .round .duel > div {
+        padding: 0 8px;
+    }
+
+    .round .duel > div:not(.cap) {
+        min-height: 61px;
+    }
+
+    .duel b {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 365px) {
+    .qual summary {
+        font-size: 12px;
+    }
+
+    .qual .split {
+        padding: 0 2px 12px;
+    }
+
+    .trail {
+        font-size: 9px;
+    }
+
+    .qual summary small {
+        font-size: 11px;
+    }
+}

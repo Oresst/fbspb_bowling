@@ -37,7 +37,9 @@
 
         {% block results %}{% endblock %}
 
-        {% if article.description %}<div class="report">{{ article.description|linebreaksbr }}</div>{% endif %}
+        {% block report %}
+            {% if article.description %}<div class="report">{{ article.description|linebreaksbr }}</div>{% endif %}
+        {% endblock %}
         {% if protocol %}
             <div class="file">
                 <svg viewBox="0 0 40 48" aria-hidden="true">

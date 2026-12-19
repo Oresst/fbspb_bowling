@@ -4,23 +4,12 @@
 {% block styles %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'css/round-robin.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/photo-cover.css' %}?version={{ site_version|urlencode:'' }}">
     <link rel="stylesheet" href="{% static 'css/triples.css' %}?version={{ site_version|urlencode:'' }}">
 {% endblock %}
 
 {% block cover %}
-    <div class="wrap">
-        <div>{% include "news/tournaments/cover_text.html" %}</div>
-        {% if article.cover_key %}
-            <button class="teamphoto" aria-label="Увеличить фото награждения">
-                <img src="{{ article.cover_key.url }}" alt="Призёры турнира на пьедестале">
-                <span aria-hidden="true">⤢</span>
-            </button>
-            <dialog aria-label="Фото награждения">
-                <button aria-label="Закрыть">×</button>
-                <img src="{{ article.cover_key.url }}" alt="Награждение команд">
-            </dialog>
-        {% endif %}
-    </div>
+    {% include "news/tournaments/photo_cover.html" %}
 {% endblock %}
 
 {% block results %}
@@ -59,5 +48,8 @@
 {% endblock %}
 
 {% block scripts %}
+    {% if article.cover_key %}
+        <script src="{% static 'js/photo-cover.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
     <script src="{% static 'js/triples.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
 {% endblock %}

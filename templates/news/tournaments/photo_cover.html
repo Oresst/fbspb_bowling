@@ -1,0 +1,13 @@
+<div class="wrap">
+    <div>{% include "news/tournaments/cover_text.html" %}</div>
+    {% if article.cover_key %}
+        <button class="teamphoto" aria-label="Увеличить фото награждения">
+            <img src="{{ article.cover_key.url }}" alt="Призёры турнира на пьедестале">
+            <span aria-hidden="true">⤢</span>
+        </button>
+        <dialog aria-label="Фото награждения">
+            <button aria-label="Закрыть">×</button>
+            <img src="{{ article.cover_key.url }}" alt="Награждение призёров">
+        </dialog>
+    {% endif %}
+</div>

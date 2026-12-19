@@ -23,22 +23,28 @@ function normalizeName(value) {
 // Ищем все слова запроса в имени, сохраняя официальное место спортсмена.
 function filterPlayers() {
     const table = division.querySelector('[data-stage="' + stage + '"]');
-    const rows = table.querySelectorAll('.line');
+    const rows = table.querySelectorAll('.line, [data-entry]');
     const words = normalizeName(search.value).split(/\s+/);
     let visibleCount = 0;
     for (const row of rows) {
-        const name = normalizeName(row.querySelector('.person a').textContent);
-        row.hidden = !words.every((word) => {
-            return name.includes(word);
+        const players = row.querySelectorAll('.person a, [data-player]');
+        row.hidden = !Array.from(players).some((player) => {
+            const name = normalizeName(player.textContent);
+            return words.every((word) => {
+                return name.includes(word);
+            });
         });
-        if (row.hidden) {
+        if (row.hidden && row.matches('.line')) {
             toggleGames(row, false);
-        } else {
+        }
+        if (!row.hidden) {
             visibleCount += 1;
         }
     }
     empty.hidden = visibleCount > 0;
-    counter.textContent = 'Показано ' + visibleCount + ' из ' + rows.length;
+    if (counter) {
+        counter.textContent = 'Показано ' + visibleCount + ' из ' + rows.length;
+    }
 }
 
 // При смене категории сохраняем этап, если он есть в новом зачёте.
@@ -73,6 +79,9 @@ for (const button of divisions) {
 }
 for (const button of stages) {
     button.addEventListener('click', () => {
+        if (division.querySelector('[data-entry]')) {
+            search.value = '';
+        }
         selectStage(button.value);
     });
 }

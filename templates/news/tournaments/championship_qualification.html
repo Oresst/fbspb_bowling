@@ -1,0 +1,54 @@
+<p class="rule">
+    {% if panel.key == "qual12" %}
+        После двух блоков в третий прошли {{ panel.advanced }} из {{ panel.rows|length }}.
+    {% else %}
+        По сумме трёх блоков в полуфинал прошли {{ panel.advanced }} из {{ panel.rows|length }}.
+    {% endif %}
+    Нажмите «+», чтобы увидеть партии.
+</p>
+<div class="round qual">
+    {% for row in panel.rows %}
+        <details data-entry>
+            <summary>
+                <span class="place p{{ row.place }}">{{ row.place|default:"—" }}</span>
+                <span>
+                    <b data-player>{{ row.name }}</b>
+                    <small{% if row.advanced %} class="pass"{% endif %}>
+                        {{ row.grade|default:"" }}
+                        {% if row.advanced %}
+                            {% if row.grade %} · {% endif %}
+                            {% if panel.key == "qual12" %}3-й блок{% else %}Полуфинал{% endif %}
+                        {% endif %}
+                    </small>
+                </span>
+                {% for block in row.blocks %}
+                    <span class="partial"><small>Блок {{ forloop.counter }}</small><b>{{ block.total }}</b></span>
+                {% endfor %}
+                {% if panel.key == "qual12" %}
+                    <span class="partial"><small>Блок 3</small><b>—</b></span>
+                {% endif %}
+                <span class="average"><small>Средний</small><b>{{ row.average|floatformat:2|default:"—" }}</b></span>
+                <span class="sum"><small>Сумма</small><b>{{ row.total|default_if_none:"—" }}</b></span>
+                <em aria-hidden="true"></em>
+            </summary>
+            <div class="split">
+                <a href="{{ row.profile }}">Профиль спортсмена ↗</a>
+                {% for block in row.blocks %}
+                    <div class="scoreHead">
+                        <b>Блок {{ forloop.counter }}</b>
+                        <span>Сумма {{ block.total }} · Средний {{ block.average|floatformat:2 }}</span>
+                    </div>
+                    <div class="boxes">
+                        {% for number, score in block.games %}
+                            <div{% if score == 300 %} class="perfect"{% endif %}>
+                                Игра {{ number }}
+                                <b>{{ score }}</b>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="scoreHead">Средний за {{ panel.title }} — {{ row.average|floatformat:2|default:"—" }}</div>
+            </div>
+        </details>
+    {% endfor %}
+</div>

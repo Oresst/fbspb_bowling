@@ -1,7 +1,6 @@
 'use strict';
 
 const categories = document.querySelectorAll('.tabs button');
-const photo = document.querySelector('.teamphoto');
 
 // Переключаем вкладки внутри одной группы.
 function selectTab(buttons, selected) {
@@ -81,16 +80,5 @@ for (const panel of document.querySelectorAll('.qualification')) {
         input.value = '';
         filterPlayers();
         input.focus();
-    });
-}
-
-// Открываем снимок награждения в диалоге с поддержкой Escape.
-if (photo) {
-    const dialog = document.querySelector('.cover dialog');
-    photo.addEventListener('click', () => {
-        dialog.showModal();
-    });
-    dialog.querySelector('button').addEventListener('click', () => {
-        dialog.close();
     });
 }
