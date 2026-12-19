@@ -1,0 +1,7 @@
+{% extends "news/tournaments/mixed_doubles.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/doubles.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}

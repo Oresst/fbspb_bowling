@@ -3,7 +3,7 @@
         {% if panel.personal %}
             Участников — {{ panel.teams|length }}. Личные результаты шести игр квалификации.
             {% if panel.unpaired %}Только в личном зачёте — {{ panel.unpaired }}.{% endif %}
-        {% elif mixed_pairs %}
+        {% elif is_pairs %}
             По сумме шести игр в плей-офф вышли {{ panel.qualified }} из {{ panel.teams|length }} пар.
         {% else %}
             Четыре лучшие тройки по сумме шести игр вышли в полуфинал.

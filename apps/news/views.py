@@ -5,9 +5,9 @@ from django.views.generic import DetailView, TemplateView
 
 from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
+from .doubles import doubles_context
 from .final_b import final_b_context
 from .masters import database_matches, match_panels
-from .mixed_doubles import mixed_doubles_context
 from .mixed_fours import mixed_fours_context
 from .models import News
 from .pins_total import pins_total_context
@@ -22,6 +22,7 @@ TOURNAMENT_TEMPLATES = {
     TournamentType.SPB_CUP: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CHAMPIONSHIP: "news/tournaments/spb_championship.html",
     TournamentType.TRIPLES: "news/tournaments/triples.html",
+    TournamentType.DOUBLES: "news/tournaments/doubles.html",
     TournamentType.MIXED_DOUBLES: "news/tournaments/mixed_doubles.html",
     TournamentType.MIXED_FOURS: "news/tournaments/mixed_fours.html",
     TournamentType.PINS_TOTAL: "news/tournaments/pins_total.html",
@@ -130,8 +131,8 @@ class NewsDetailView(DetailView):
             context.update(championship_context(article))
         elif tournament.tournament_type == TournamentType.TRIPLES:
             context.update(triples_context(article))
-        elif tournament.tournament_type == TournamentType.MIXED_DOUBLES:
-            context.update(mixed_doubles_context(article))
+        elif tournament.tournament_type in (TournamentType.DOUBLES, TournamentType.MIXED_DOUBLES):
+            context.update(doubles_context(article))
         elif tournament.tournament_type == TournamentType.MIXED_FOURS:
             context.update(mixed_fours_context(article))
         elif tournament.tournament_type == TournamentType.PINS_TOTAL:

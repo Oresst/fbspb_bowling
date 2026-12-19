@@ -10,11 +10,11 @@
 
 {% block results %}
     {% if groups %}
-        {% include "news/tournaments/team_results.html" with mixed_pairs=True results_title="Результаты турнира" %}
+        {% include "news/tournaments/team_results.html" with is_pairs=True results_title="Результаты турнира" %}
     {% endif %}
     {% if doubles_news %}
         <div class="also">
-            <a href="{% url 'core:news_detail' doubles_news.pk %}">Мужские и женские пары →</a>
+            <a href="{% url 'core:news_detail' doubles_news.pk %}">{{ other_pairs_title }} →</a>
         </div>
     {% endif %}
 {% endblock %}

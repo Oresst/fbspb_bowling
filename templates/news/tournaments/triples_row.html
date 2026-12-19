@@ -2,7 +2,7 @@
     {% if row.profile %}
         <a href="{{ row.profile }}">{{ row.name }}{% if row.grade %} · {{ row.grade }}{% endif %}</a>
     {% else %}
-        <span>{% if mixed_pairs %}Сумма пары{% else %}Вся команда{% endif %}</span>
+        <span>{% if is_pairs %}Сумма пары{% else %}Вся команда{% endif %}</span>
     {% endif %}
     {% for game in row.games %}
         <span{% if row.profile and game == 300 %} class="perfect"{% endif %}><small>{{ forloop.counter }}-я</small>{{ game }}</span>

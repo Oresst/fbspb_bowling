@@ -1,0 +1,30 @@
+.cover:before {
+    background-position: center bottom;
+}
+
+.story .heading {
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+@media (max-width: 940px) {
+    .story .tabs {
+        width: 100%;
+    }
+
+    .story .tabs button {
+        flex: 1;
+        padding: 10px 6px;
+        text-wrap: balance;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover:before {
+        background-position: 46% bottom;
+    }
+
+    .stagebar button:nth-child(3):last-child {
+        grid-column: 1 / -1;
+    }
+}

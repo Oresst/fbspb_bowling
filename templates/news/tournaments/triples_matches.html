@@ -23,12 +23,12 @@
                     </div>
                 {% endfor %}
                 <div class="sidefoot">
-                    {% if panel.key == "final" and not mixed_pairs %}
+                    {% if panel.key == "final" and not is_pairs %}
                         <span>Средний за турнир</span>
                         <b>{{ team.average|floatformat:2|default:"—" }}</b>
                     {% else %}
                         <span>Квалификация</span>
-                        <b>{{ team.seed|default:"—" }}{% if mixed_pairs and team.seed %}-е{% endif %} место</b>
+                        <b>{{ team.seed|default:"—" }}{% if is_pairs and team.seed %}-е{% endif %} место</b>
                     {% endif %}
                 </div>
             </div>
@@ -36,7 +36,7 @@
     </article>
 {% endfor %}
 <p class="captionNote">
-    {% if mixed_pairs %}
+    {% if is_pairs %}
         Каждый спортсмен играет одну партию. Побеждает пара с большей суммой кеглей.
         {% if panel.key == "first" %}Название раунда «1/8 финала» сохранено по протоколу.{% endif %}
     {% else %}

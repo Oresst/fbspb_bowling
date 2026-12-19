@@ -18,8 +18,12 @@ for (const category of categories) {
         const stage = current.querySelector('.stagebar [aria-pressed=true]');
         const division = document.getElementById(category.getAttribute('aria-controls'));
         const stages = division.querySelectorAll('.stagebar button');
-        const target = division.querySelector('.stagebar [value="' + stage.value + '"]');
-        // При переходе от троек к личным результатам сохраняем пол участников.
+        let target = division.querySelector('.stagebar [value="' + stage.value + '"]');
+        // В сетке без первого раунда переходим сразу к полуфиналам.
+        if (!target && stage.value === 'first') {
+            target = division.querySelector('.stagebar [value="semi"]');
+        }
+        // При переходе к личным результатам сохраняем пол участников.
         const personal = Array.from(stages).find((button) => {
             return button.value === current.dataset.gender;
         });
