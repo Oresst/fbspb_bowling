@@ -1,0 +1,59 @@
+{% extends "news/tournaments/scores.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/pins-total.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block stage_controls %}
+    <p class="rule">
+        Места определяет сумма {% if groups.0.numbers|length == 6 %}шести {% endif %}игр.
+        <b>Синим</b> выделена лучшая игра каждого участника.
+    </p>
+{% endblock %}
+
+{% block division_tables %}
+    <table data-stage="main" aria-label="{{ group.title }} · Результаты по играм">
+        <thead>
+            <tr>
+                <th>Место</th>
+                <th>Спортсмен</th>
+                {% for number in group.numbers %}
+                    <th>Игра {{ number }}</th>
+                {% endfor %}
+                <th>Средний</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in group.rows %}
+                <tr class="line">
+                    <td><span class="place p{{ row.place }}">{{ row.place }}</span></td>
+                    <td>
+                        <div class="person">
+                            <a href="{{ row.profile }}">{{ row.name }}</a>
+                            <button aria-expanded="false" aria-label="Игры · {{ row.name }}">+</button>
+                        </div>
+                    </td>
+                    {% for game in row.cells %}
+                        <td{% if game.pins == 300 %} class="perfect"{% elif game and game.pins == row.best %} class="best"{% endif %}>
+                            {% if game %}{{ game.pins }}{% else %}—{% endif %}
+                        </td>
+                    {% endfor %}
+                    <td>{{ row.average|floatformat:2|default:"—" }}</td>
+                    <td>{{ row.total|floatformat:"0g"|default:"—" }}</td>
+                </tr>
+                <tr class="detail" hidden>
+                    <td colspan="{{ group.columns }}">
+                        <div class="breakout">
+                            <strong>{{ row.name }}{% if row.grade %} · {{ row.grade }}{% endif %}</strong>
+                            <a href="{{ row.profile }}">Профиль спортсмена ↗</a>
+                        </div>
+                        {% include "news/tournaments/round_games.html" with series=row caption="Результаты по играм" %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

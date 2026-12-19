@@ -1,0 +1,89 @@
+{% extends "news/tournaments/base.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/round-robin.css' %}?version={{ site_version|urlencode:'' }}">
+    <link rel="stylesheet" href="{% static 'css/mixed-fours.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block results %}
+    {% if panels %}
+        <div class="heading">
+            <h2>Результаты турнира</h2>
+            <div class="tabs" role="group" aria-label="Этап">
+                {% for panel in panels %}
+                    <button aria-controls="teams-{{ panel.code }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}">
+                        {{ panel.title }}
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% for panel in panels %}
+            <div id="teams-{{ panel.code }}"{% if not forloop.first %} hidden{% endif %}>
+                {% if panel.teams %}
+                    {% include "news/tournaments/mixed_fours_qualification.html" %}
+                {% else %}
+                    <div class="boards">
+                        {% for card in panel.cards %}
+                            <article class="board4">
+                                <h3>
+                                    {{ card.title }}
+                                    <span>
+                                        {{ card.sides.0.score|floatformat:"-2"|default:"—" }} :
+                                        {{ card.sides.1.score|floatformat:"-2"|default:"—" }}
+                                        {% if card.roll_off %} · Roll-off{% endif %}
+                                    </span>
+                                </h3>
+                                <div class="sides4">
+                                    {% for team in card.sides %}
+                                        <div{% if team.won %} class="won"{% endif %}>
+                                            <strong>{{ team.name }}</strong>
+                                            {% if team.place %}
+                                                <span class="award a{{ team.place }}">{{ team.place }}-е место</span>
+                                            {% elif panel.code == "semi" %}
+                                                <span class="award a0">{{ team.won|yesno:"В финал,За бронзу" }}</span>
+                                            {% endif %}
+                                            {% include "news/tournaments/team_roster.html" %}
+                                            <div class="games4">
+                                                {% for game in team.games %}
+                                                    <div{% if game.better %} class="better"{% endif %}>
+                                                        Игра {{ forloop.counter }}
+                                                        <b>{{ game.pins }}</b>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                            {% if team.throws %}
+                                                <div class="roll">
+                                                    <div>Roll-off</div>
+                                                    <div>
+                                                        {% for item in team.throws %}<span>{{ item }}</span>{% endfor %}
+                                                        <b>{{ team.roll_total }}</b>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                    <p class="explain">
+                        {% if panel.roll_off %}
+                            При счёте 1:1 победителя определяет сумма четырёх дополнительных бросков. X — страйк, 10 кеглей.
+                        {% else %}
+                            За каждую выигранную игру команда получает одно очко. Синим выделены лучшие результаты в каждой игре.
+                        {% endif %}
+                    </p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {% if panels %}
+        <script src="{% static 'js/masters.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+        <script src="{% static 'js/mixed-fours.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    {% endif %}
+{% endblock %}

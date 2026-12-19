@@ -78,6 +78,11 @@ def round_robin_context(article):
         group["final_count"] = max((len(row["final"]["games"]) for row in group["final"]), default=0)
         groups.append(group)
 
+    return meridian_context(article, groups)
+
+
+def meridian_context(article, groups):
+    """Выносит номер этапа «Пулковского Меридиана» в подпись над заголовком."""
     context = {"groups": groups}
     title = re.fullmatch(r"(.+?)\s*[-–—·]\s*(\d+)(?:-й)?\s+(?:этап|тур)", article.title, re.I)
     if title:

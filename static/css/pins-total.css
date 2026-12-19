@@ -1,0 +1,43 @@
+.cover:before {
+    background-position: center bottom;
+}
+
+.switcher .rule {
+    padding: 0;
+}
+
+.rule b, .line td.best, .boxes .best b {
+    color: #0655c3;
+    font-weight: bold;
+}
+
+.line td.perfect {
+    background: #ffedb3;
+    color: #714100;
+    font-weight: bold;
+}
+
+.scores thead th:nth-last-child(2) {
+    width: 11%;
+}
+
+.boxes .best {
+    border-color: #6ca6ff;
+    background: #e2efff;
+}
+
+.scores .scoreHead {
+    margin-top: 12px;
+}
+
+@media (max-width: 820px) {
+    .cover:before {
+        background-position: 40% bottom;
+    }
+}
+
+@media (max-width: 620px) {
+    .switcher {
+        padding-top: 16px;
+    }
+}

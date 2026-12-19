@@ -1,0 +1,5 @@
+<div class="roster">
+    {% for player in team.people %}
+        <a href="{{ player.profile }}">{{ player.name }}</a>
+    {% endfor %}
+</div>

@@ -1,10 +1,10 @@
 <div class="scoreHead">
-    <b>{% if bonuses %}Финал · бонусы под каждой игрой{% else %}Квалификация{% endif %}</b>
+    <b>{% if caption %}{{ caption }}{% elif bonuses %}Финал · бонусы под каждой игрой{% else %}Квалификация{% endif %}</b>
     <span>Сумма {{ series.total|floatformat:"0g" }} · Средний {{ series.average|floatformat:2|default:"—" }}</span>
 </div>
 <div class="boxes">
     {% for game in series.games %}
-        <div{% if game.pins == 300 %} class="perfect"{% endif %}>
+        <div{% if game.pins == 300 %} class="perfect"{% elif game.pins == series.best %} class="best"{% endif %}>
             {{ game.game_no }} игра
             <b>{{ game.pins }}</b>
             {% if bonuses %}<em>+{{ game.bonus }}</em>{% endif %}

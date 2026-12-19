@@ -6,7 +6,7 @@ const search = document.querySelector('.query input');
 const empty = document.querySelector('.nothing');
 const counter = document.querySelector('.bottom [role="status"]');
 let division = document.getElementById(divisions[0].getAttribute('aria-controls'));
-let stage = stages[0].value;
+let stage = stages[0]?.value;
 
 // Синхронизируем видимость партий и состояние кнопки в строке.
 function toggleGames(row, open) {

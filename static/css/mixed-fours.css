@@ -1,0 +1,522 @@
+.cover:before {
+    background-image: url("../images/results.png");
+    background-position: center 50%;
+}
+
+.cover h1 {
+    font-size: clamp(41px,4.3vw,70px);
+    max-width: 10em;
+    text-wrap: balance;
+}
+
+.cover p {
+    max-width: min(525px,46%);
+}
+
+.boards, .sides4, .games4, .grid4, .panel4 .roster {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 20px;
+}
+
+.board4, .team4 {
+    border-radius: 14px;
+    background: white;
+    overflow: hidden;
+    border: 1px solid #d9e3f1;
+}
+
+.board4 h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #09244d;
+    color: white;
+    font: 600 22px Oswald;
+    padding: 14px 23px;
+    text-transform: uppercase;
+}
+
+.board4:first-child h3 {
+    background: #0759cb;
+}
+
+.board4 h3 span {
+    font-size: 23px;
+    letter-spacing: 1px;
+}
+
+.sides4 {
+    gap: 0;
+}
+
+.sides4 > div {
+    padding: 19px 22px;
+    min-width: 0;
+}
+
+.sides4 > div+div {
+    border-left: 1px solid #dee7f4;
+}
+
+.sides4 strong {
+    display: block;
+    font: 600 22px Oswald;
+    text-transform: uppercase;
+}
+
+.sides4 .won {
+    background: #f2f7ff;
+}
+
+.award {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #e9eff7;
+    margin-top: 6px;
+    font: bold 13px Arial;
+    color: #526780;
+}
+
+.a1 {
+    background: #ffe293;
+    color: #694204;
+}
+
+.a2 {
+    background: #dde5ef;
+    color: #334966;
+}
+
+.a3 {
+    background: #ffd2af;
+    color: #743511;
+}
+
+.won .a0 {
+    background: #d5e8ff;
+    color: #0455be;
+}
+
+.roster {
+    display: grid;
+    gap: 11px;
+    margin: 18px 0;
+    font: bold 15px/1.3 Arial;
+}
+
+.roster a:hover {
+    color: #0759cb;
+    text-decoration: underline;
+}
+
+.games4 {
+    gap: 8px;
+    margin-top: auto;
+}
+
+.sides4 > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.games4, .roll {
+    width: 100%;
+}
+
+.games4 > div, .grid4 > div {
+    text-align: center;
+    border-radius: 8px;
+    padding: 9px 0;
+    background: #f2f5fa;
+    color: #566984;
+    font-size: 13px;
+}
+
+.games4 b, .grid4 b {
+    display: block;
+    font: 600 24px Oswald;
+    color: #10274d;
+}
+
+.games4 .better {
+    background: #dfedff;
+}
+
+.games4 .better b, .won .roll b {
+    color: #0759cb;
+}
+
+.roll {
+    font-size: 13px;
+    margin-top: 14px;
+    color: #506887;
+}
+
+.roll div+div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.roll span {
+    background: white;
+    border: 1px solid #d3dfec;
+    text-align: center;
+    border-radius: 5px;
+    padding: 6px 0;
+    width: 17%;
+    font: bold 15px Arial;
+}
+
+.roll b {
+    margin-left: auto;
+    font: 600 22px Oswald;
+}
+
+.explain, .filters4 p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #465d7c;
+}
+
+.explain {
+    margin: 16px 0 28px;
+}
+
+.filters4 {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.query {
+    background: white;
+}
+
+.teams4 {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+
+.team4 summary {
+    cursor: pointer;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 36px 1fr repeat(3,86px) 25px;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 20px;
+}
+
+.team4 summary::-webkit-details-marker {
+    display: none;
+}
+
+.team4 summary small {
+    display: block;
+    font-size: 13px;
+    color: #506889;
+    margin: 4px 0;
+    line-height: 1.35;
+}
+
+.team4 summary div:not(:nth-child(2)) {
+    text-align: center;
+}
+
+.team4 summary div:nth-child(5) {
+    color: #0759cb;
+}
+
+.team4 summary b {
+    font: 600 19px Oswald;
+}
+
+.plus {
+    font-size: 22px;
+    color: #0759cb;
+}
+
+.plus:before {
+    content: '+';
+}
+
+.team4[open] .plus:before {
+    content: '−';
+}
+
+.team4[open] summary, .team4 summary:hover {
+    background: #f0f6ff;
+}
+
+.panel4 {
+    padding: 0 20px 18px;
+}
+
+.panel4 .roster {
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+}
+
+.grid4 {
+    grid-template-columns: repeat(7,1fr);
+    gap: 8px;
+}
+
+.grid4 strong {
+    color: #152c4a;
+}
+
+.grid4 div div {
+    margin: 10px 0 0;
+}
+
+.grid4 span {
+    display: block;
+    color: #0759cb;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+.grid4 .bye, .grid4 .bye span {
+    background: #ebedf0;
+    color: #596476;
+}
+
+@media (max-width: 1120px) {
+    .sides4 > div {
+        padding: 16px 13px;
+    }
+
+    .roster {
+        font-size: 14px;
+    }
+
+    .story .heading {
+        gap: 13px;
+        flex-wrap: wrap;
+    }
+
+    .grid4 {
+        grid-template-columns: repeat(4,1fr);
+    }
+}
+
+@media (max-width: 920px) {
+    .boards {
+        grid-template-columns: 1fr;
+    }
+
+    .team4 summary {
+        grid-template-columns: 30px 1fr repeat(3,62px) 19px;
+        gap: 6px;
+        padding: 10px;
+    }
+
+    .panel4 .roster {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .filters4 {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+    .cover h1 {
+        font-size: clamp(28px,8vw,42px);
+    }
+
+    .cover p {
+        max-width: none;
+    }
+
+    .cover:before {
+        background-position: center 50%;
+    }
+
+    .trail {
+        font-size: 10px;
+    }
+
+    .venue {
+        font-size: 12px;
+    }
+
+    .story .tabs button {
+        padding: 12px 5px;
+        font-size: 13px;
+        flex: auto;
+    }
+
+    .sides4 strong, .board4 h3, .board4 h3 span {
+        font-size: 18px;
+    }
+
+    .board4 h3 {
+        padding: 12px 14px;
+    }
+
+    .sides4 > div {
+        padding: 12px 10px;
+    }
+
+    .roster {
+        font-size: 13px;
+        gap: 9px;
+        margin: 15px 0;
+    }
+
+    .sides4 .roster a {
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+    }
+
+    .games4 > div {
+        font-size: 12px;
+    }
+
+    .games4 b {
+        font-size: 20px;
+    }
+
+    .roll div+div {
+        gap: 3px;
+    }
+
+    .roll span {
+        font-size: 13px;
+    }
+
+    .roll b {
+        font-size: 18px;
+    }
+
+    .team4 summary {
+        grid-template-columns: 29px 1fr 54px 15px;
+    }
+
+    .team4 summary div:nth-child(3), .team4 summary div:nth-child(4) {
+        display: none;
+    }
+
+    .team4 summary small {
+        font-size: 12px;
+    }
+
+    .grid4 {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .panel4 {
+        padding: 0 12px 14px;
+    }
+
+    .grid4 > div:last-child {
+        grid-column: 1/-1;
+    }
+
+    .team4[open] summary div:nth-child(3), .team4[open] summary div:nth-child(4) {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        grid-row: 2;
+        justify-content: center;
+    }
+
+    .team4[open] summary div:nth-child(3) {
+        grid-column: 1/3;
+    }
+
+    .team4[open] summary div:nth-child(4) {
+        grid-column: 3/5;
+        justify-content: end;
+    }
+
+    .team4[open] summary b {
+        font-size: 15px;
+    }
+
+    .explain {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 365px) {
+    .story .tabs button {
+        font-size: 11px;
+    }
+
+    .sides4 strong {
+        font-size: 16px;
+    }
+
+    .roster {
+        font-size: 12px;
+    }
+
+    .team4 summary strong {
+        font-size: 14px;
+    }
+
+    .trail {
+        font-size: 9px;
+    }
+}
+
+.board4 h3 {
+    margin: 0;
+    letter-spacing: 0;
+}
+
+.team4 summary:after {
+    display: none;
+}
+
+.team4 summary small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.team4 summary {
+    color: #09244d;
+}
+
+.team4 .roster a {
+    padding: 0;
+}
+
+@media (max-width: 620px) {
+    .team4[open] summary div:nth-child(3) {
+        justify-content: start;
+        padding-left: 3px;
+    }
+
+    .team4[open] summary div:nth-child(4) {
+        grid-column: 3/5;
+        white-space: nowrap;
+    }
+
+    .team4[open] summary {
+        padding: 12px;
+    }
+
+    .team4 summary div:nth-child(4) small {
+        font-size: 11px;
+    }
+}
+
+.roster, .team4 summary, .sides4 strong {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
