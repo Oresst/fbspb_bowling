@@ -73,3 +73,34 @@ class TriplesTests(TestCase):
         self.assertEqual(leader["games"], [300, 199, 199, 199, 199, 199])
         self.assertEqual(leader["total"], 1295)
         self.assertEqual(personal["teams"][-1]["people"][0]["name"], "Васильев")
+
+    def test_mixed_triples_with_separate_personal_standings(self):
+        members = []
+        performances = []
+        for slot, gender in enumerate(("male", "male", "female"), 1):
+            members.append(dict(
+                ref=str(slot), name=("Петров Алексей", "Сидоров Роман", "Иванова Анна")[slot - 1], result_no=1, slot=slot, gender=gender,
+            ))
+            performances.append(dict(
+                ref=str(slot), games=[200 - slot] * 6, personal_place=1 if slot == 3 else slot,
+            ))
+        qualification = dict(
+            code="qual", title="Квалификация", performances=performances,
+            results=[dict(result_no=1, stage_place=1, final_place=1)],
+        )
+        report = Report(
+            tournament_type="triples",
+            news={"title": "Кубок Санкт-Петербурга — Смешанные тройки", "publish": True},
+            divisions=[dict(
+                code="mixed", title="Смешанные тройки", team_size=3,
+                members=members, stages=[qualification],
+            )],
+        )
+        saved = import_report(self.event.pk, report)
+        response = self.client.get(reverse("core:news_detail", args=[saved["news_id"]]))
+        teams, personal = response.context["groups"]
+        self.assertEqual(response.context["stamp"], "Смешанные тройки")
+        self.assertEqual(response.context["headline"], "Кубок Санкт-Петербурга")
+        self.assertIsNone(teams["gender"])
+        self.assertEqual(len(teams["panels"][0]["teams"]), 1)
+        self.assertEqual([(p["key"], len(p["teams"])) for p in personal["panels"]], [("male", 2), ("female", 1)])

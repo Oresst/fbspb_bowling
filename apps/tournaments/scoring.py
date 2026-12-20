@@ -22,7 +22,7 @@ def rating_points(kind, gender, place, *, year=None):
     if kind in (Type.SPB_CUP, Type.SPB_CHAMPIONSHIP):
         male_first = 35 if year == 2024 else 25
         first = male_first if gender == "male" else 15
-    elif year == 2024 and kind in (Type.PINS_TOTAL, Type.ROUND_ROBIN):
+    elif year == 2024 and (kind in (Type.PINS_TOTAL, Type.ROUND_ROBIN) or kind in PERSONAL):
         first = 25 if gender == "male" else 10
     else:
         first = 20 if gender == "male" else 10

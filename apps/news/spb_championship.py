@@ -42,7 +42,7 @@ def championship_panels(people, results, games):
             if score is None and pins:
                 score = sum(pins)
             matches[code, result.match_kind, result.match_no].append({
-                **person, "score": score, "place": result.final_place,
+                **person, "score": score, "place": result.final_place, "roll_off": result.roll_off,
                 "winner": result.outcome == Outcome.WON or result.final_place in (1, 3),
             })
         elif code in qualification:

@@ -143,6 +143,7 @@ def triples_context(article):
     members, games, rows = team_data(tournament)
     groups = []
     genders = {code: team[0].sportsman.gender for (code, _), team in members.items() if team}
+    stamp = "Тройки"
     titles = {"Мужчины": "Мужские тройки", "Женщины": "Женские тройки"}
     for division in tournament.divisions.order_by("position"):
         panels = division_panels(rows[division.div], members, games, tournament.year.year)
@@ -150,13 +151,16 @@ def triples_context(article):
             if panel["key"] == "qual":
                 panel["collapsed"] = True
         if panels:
+            if division.div == "mixed":
+                stamp = "Смешанные тройки"
             groups.append({
                 "title": titles.get(division.title, division.title), "code": division.div,
-                "gender": genders.get(division.div), "panels": panels,
+                "gender": None if division.div == "mixed" else genders.get(division.div),
+                "panels": panels,
             })
     add_personal_results(groups, tournament, members, games)
-    headline = article.title.removesuffix(" — Тройки")
+    headline = article.title.removesuffix(f" — {stamp}")
     return {
-        "groups": groups, "stamp": "Тройки", "headline": headline, "protocol_title": headline,
+        "groups": groups, "stamp": stamp, "headline": headline, "protocol_title": headline,
         "heading": headline.replace("Санкт-Петербург", "Санкт‑Петербург"),
     }

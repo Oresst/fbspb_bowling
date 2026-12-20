@@ -259,8 +259,8 @@ class ResultsApiTests(TestCase):
         self.assertEqual(self.post(payload).status_code, 400)
         self.no_results()
 
-    def test_meridian_2024_rating(self):
-        for kind in ("pins_total", "round_robin"):
+    def test_meridian_and_team_2024_rating(self):
+        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples"):
             self.assertEqual(rating_points(kind, "male", 1, year=2024), 25)
             self.assertEqual(rating_points(kind, "male", 22, year=2024), 4)
             self.assertEqual(rating_points(kind, "male", 27, year=2024), 1)

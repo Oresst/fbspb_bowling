@@ -35,6 +35,7 @@
                                             {% if player.grade %}{{ player.grade }} · {% endif %}
                                             {% if panel.key == "semi" %}
                                                 {{ player.winner|yesno:"В финал,За бронзу" }}
+                                                {% if player.roll_off %} · Ролл-офф {{ player.roll_off }}{% endif %}
                                             {% elif player.place %}
                                                 {{ player.place }}-е место
                                             {% endif %}
