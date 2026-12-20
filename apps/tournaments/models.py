@@ -135,7 +135,10 @@ class DivisionEntry(models.Model):
 
 
 class Member(DivisionEntry):
-    sportsman = models.ForeignKey("athletes.Athlete", models.PROTECT, related_name="memberships", db_index=False, verbose_name="Спортсмен")
+    sportsman = models.ForeignKey(
+        "athletes.Athlete", models.PROTECT, related_name="memberships", db_index=False,
+        null=True, blank=True, verbose_name="Спортсмен",
+    )
     grade = models.TextField("Разряд", null=True, blank=True)
     result_no = models.IntegerField("№ результата", null=True, blank=True)
     team_name = models.TextField("Команда", null=True, blank=True)
@@ -145,7 +148,7 @@ class Member(DivisionEntry):
     )
 
     def __str__(self):
-        return f"{self.sportsman} · {self.div}"
+        return f"{self.sportsman or self.team_name} · {self.div}"
 
     @property
     def personal_only(self):
@@ -159,11 +162,20 @@ class Member(DivisionEntry):
         constraints = [
             models.UniqueConstraint(fields=["tournament", "div", "result_no", "slot"], name="member_slot"),
             models.UniqueConstraint(fields=["tournament", "div", "sportsman"], name="member_athlete"),
+            models.UniqueConstraint(
+                fields=["tournament", "div", "result_no"], condition=Q(sportsman__isnull=True),
+                name="member_team_without_roster",
+            ),
             models.UniqueConstraint(fields=["id", "tournament", "div", "roster_key"], name="member_roster"),
             models.UniqueConstraint(fields=["id", "tournament", "div"], name="member_division"),
             models.CheckConstraint(
-                condition=Q(result_no__isnull=True, slot__isnull=True, team_name__isnull=True)
-                | Q(result_no__isnull=False, slot__isnull=False, result_no__gt=0, slot__gt=0),
+                condition=Q(sportsman__isnull=False) & (
+                    Q(result_no__isnull=True, slot__isnull=True, team_name__isnull=True)
+                    | Q(result_no__isnull=False, slot__isnull=False, result_no__gt=0, slot__gt=0)
+                ) | Q(
+                    sportsman__isnull=True, result_no__isnull=False, result_no__gt=0,
+                    slot__isnull=True, grade__isnull=True, team_name__isnull=False, team_name__regex=r"\S",
+                ),
                 name="member_slot_pair",
             ),
         ]
@@ -313,5 +325,7 @@ class TeamRound(StageEntry):
         constraints = [
             models.CheckConstraint(condition=Q(round_no__gt=0, pins_1__range=(0, 300),
                                                pins_2__range=(0, 300), points__gte=0), name="round_numbers"),
-            models.CheckConstraint(condition=Q(is_bye=False) | Q(points__isnull=True), name="round_bye"),
+            models.CheckConstraint(
+                condition=Q(is_bye=False) | Q(points__isnull=True) | Q(points__gt=0), name="round_bye",
+            ),
         ]

@@ -31,10 +31,15 @@ def unique(values, label):
     return set(items)
 
 
-def check_division(division, kind):
+def check_division(division, kind, year):
     """Проверяет ссылки на участников, слоты, этапы и места до записи."""
     if kind != Type.NON_RATED and division.team_size != TEAM_SIZES.get(kind, 1):
         raise ValueError(f"{division.code}: неверный размер команды для {kind}.")
+    if not division.members and not division.teams_without_roster:
+        raise ValueError(f"{division.code}: укажите участников или команды.")
+    if division.teams_without_roster and kind != Type.MIXED_FOURS:
+        raise ValueError("Команды без состава допустимы только для смешанных четвёрок.")
+    named_teams = unique((team.result_no for team in division.teams_without_roster), "номер команды")
     unique((person.ref for person in division.members), "ref")
     people = {person.ref: person for person in division.members}
     slots = defaultdict(set)
@@ -54,13 +59,16 @@ def check_division(division, kind):
     final_places = {}
     personal_places = {}
     disqualified = set()
+    if named_teams.intersection(slots):
+        raise ValueError("У команды уже указан состав.")
+    team_numbers = set(slots) | named_teams
     referenced = set()
     for stage in division.stages:
         if not (stage.performances or stage.results or stage.team_rounds):
             raise ValueError(f"{stage.code}: пустой этап.")
         numbers = unique((row.result_no for row in stage.results), "номер результата на этапе")
         referenced.update(numbers)
-        if not numbers.issubset(slots):
+        if not numbers.issubset(team_numbers):
             raise ValueError(f"{stage.code}: результат без участника.")
         matches = defaultdict(list)
         for result in stage.results:
@@ -101,10 +109,11 @@ def check_division(division, kind):
                 personal_places[line.ref] = line.personal_place
         unique(((row.result_no, row.round_no) for row in stage.team_rounds), "тур команды")
         for row in stage.team_rounds:
-            if row.result_no not in numbers or (row.is_bye and row.points is not None):
+            invalid_bye = row.is_bye and row.points is not None and (kind != Type.MIXED_FOURS or row.points <= 0)
+            if row.result_no not in numbers or invalid_bye:
                 raise ValueError(f"{stage.code}: неверный результат командного тура.")
 
-    if set(slots) != referenced:
+    if team_numbers != referenced:
         raise ValueError(f"{division.code}: не у всех участников есть результаты.")
     awards = {}
     for member in division.members:
@@ -114,7 +123,7 @@ def check_division(division, kind):
         if not place:
             field = "personal_place" if kind in PERSONAL else "final_place"
             raise ValueError(f"{division.code}/{member.ref}: для расчёта рейтинга нужен {field}.")
-        awards[member.ref] = rating_points(kind, member.gender, place)
+        awards[member.ref] = rating_points(kind, member.gender, place, year=year)
     return awards
 
 
@@ -166,7 +175,10 @@ def import_report(tournament_id, report):
     if event.divisions.exists() or event.rating_set.exists():
         raise Conflict("already_imported", "У турнира уже есть результаты. Данные не изменены.")
     unique((division.code for division in report.divisions), "код зачёта")
-    awards = {division.code: check_division(division, event.tournament_type) for division in report.divisions}
+    awards = {
+        division.code: check_division(division, event.tournament_type, event.year.year)
+        for division in report.divisions
+    }
 
     # Блокируем параллельное создание одноимённых спортсменов даже в разных турнирах.
     with connection.cursor() as cursor:
@@ -180,6 +192,10 @@ def import_report(tournament_id, report):
     for index, division in enumerate(report.divisions, 1):
         base = dict(tournament=event, div=division.code)
         Division.objects.create(**base, position=index, title=division.title, team_size=division.team_size)
+        Member.objects.bulk_create([
+            Member(**base, result_no=team.result_no, team_name=team.team_name)
+            for team in division.teams_without_roster
+        ])
         roster = {}
         seen = set()
         for person in division.members:

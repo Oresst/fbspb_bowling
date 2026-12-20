@@ -259,6 +259,23 @@ class ResultsApiTests(TestCase):
         self.assertEqual(self.post(payload).status_code, 400)
         self.no_results()
 
+    def test_meridian_2024_rating(self):
+        for kind in ("pins_total", "round_robin"):
+            self.assertEqual(rating_points(kind, "male", 1, year=2024), 25)
+            self.assertEqual(rating_points(kind, "male", 22, year=2024), 4)
+            self.assertEqual(rating_points(kind, "male", 27, year=2024), 1)
+            self.assertEqual(rating_points(kind, "female", 1, year=2024), 10)
+            self.assertEqual(rating_points(kind, "male", 1, year=2025), 20)
+
+    def test_spb_singles_rating_by_year(self):
+        for kind in ("spb_cup", "spb_championship"):
+            for year, male_first in ((2024, 35), (2025, 25), (2026, 25)):
+                for gender, first in (("male", male_first), ("female", 15)):
+                    with self.subTest(kind=kind, year=year, gender=gender):
+                        self.assertEqual(rating_points(kind, gender, 1, year=year), first)
+                        self.assertEqual(rating_points(kind, gender, 2, year=year), first - 1)
+                        self.assertEqual(rating_points(kind, gender, 40, year=year), 1)
+
     def test_rating_scales(self):
         for kind in ("masters", "veterans", "mixed_fours", "baker_fives", "non_rated"):
             self.assertIsNone(rating_points(kind, "male", 1))
@@ -272,6 +289,52 @@ class ResultsApiTests(TestCase):
         for kind in ("final_a", "final_b"):
             self.assertEqual([rating_points(kind, "male", p) for p in range(1, 11)], [6,5,4,3,3,3,3,3,2,1])
             self.assertEqual([rating_points(kind, "female", p) for p in range(1, 6)], [4,3,2,1,1])
+
+    def test_mixed_fours_without_roster(self):
+        self.event.tournament_type = TournamentType.MIXED_FOURS
+        self.event.save()
+        team = {"result_no": 7, "team_name": "Команда 7 (Цегельник)"}
+        division = {
+            "code": "mixed", "title": "Смешанные четвёрки", "team_size": 4,
+            "members": [], "teams_without_roster": [team],
+            "stages": [{
+                "code": "qual", "title": "Квалификация",
+                "results": [{"result_no": 7, "stage_place": 1}],
+                "team_rounds": [{
+                    "result_no": 7, "round_no": 1, "pins_1": 176, "pins_2": 222,
+                    "is_bye": True, "points": 6,
+                }],
+            }],
+        }
+        payload = {
+            "tournament_type": "mixed_fours", "divisions": [division],
+            "news": {"title": "Четвёрки", "publish": True}, "dry_run": True,
+        }
+        preview = self.post(payload)
+        self.assertEqual(preview.status_code, 200, preview.content)
+        self.assertEqual(preview.json()["created_athlete_names"], [])
+        self.no_results()
+        division["teams_without_roster"].append(team)
+        self.assertEqual(self.post(payload).status_code, 400)
+        division["teams_without_roster"].pop()
+        payload["dry_run"] = False
+        response = self.post(payload)
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()["members"], 0)
+        self.assertIsNone(Member.objects.get().sportsman_id)
+        self.assertFalse(Athlete.objects.exists())
+        self.assertFalse(Game.objects.exists())
+        self.assertFalse(Rating.objects.exists())
+        page = self.client.get(reverse("core:news_detail", args=[response.json()["news_id"]]))
+        self.assertContains(page, team["team_name"])
+        self.assertContains(page, "Без соперника")
+        self.assertContains(page, "6 очков")
+        self.assertNotContains(page, 'class="roster"')
+
+    def test_names_without_rosters_rejected_for_individual_event(self):
+        self.div["teams_without_roster"] = [{"result_no": 1, "team_name": "Команда 1"}]
+        self.assertEqual(self.post().status_code, 400)
+        self.no_results()
 
     def test_unrated_and_team_rounds(self):
         for kind, size in (("mixed_fours", 4), ("baker_fives", 5), ("non_rated", 1)):

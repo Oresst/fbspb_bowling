@@ -16,7 +16,7 @@ function filterTeams() {
     const matches = [];
     for (const card of teamCards) {
         const title = card.querySelector('summary strong').textContent;
-        const names = card.querySelector('.roster').textContent;
+        const names = card.querySelector('.roster')?.textContent || '';
         const text = normalizeTeam(title + ' ' + names);
         card.hidden = !words.every((word) => {
             return text.includes(word);

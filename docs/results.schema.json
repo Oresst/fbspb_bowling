@@ -77,8 +77,15 @@
             "$ref": "#/$defs/Participant"
           },
           "maxItems": 500,
-          "minItems": 1,
           "title": "Members",
+          "type": "array"
+        },
+        "teams_without_roster": {
+          "items": {
+            "$ref": "#/$defs/TeamWithoutRoster"
+          },
+          "maxItems": 125,
+          "title": "Teams Without Roster",
           "type": "array"
         },
         "stages": {
@@ -653,6 +660,29 @@
         "pins_2"
       ],
       "title": "TeamRoundInput",
+      "type": "object"
+    },
+    "TeamWithoutRoster": {
+      "additionalProperties": false,
+      "properties": {
+        "result_no": {
+          "maximum": 32767,
+          "minimum": 1,
+          "title": "Result No",
+          "type": "integer"
+        },
+        "team_name": {
+          "maxLength": 250,
+          "minLength": 1,
+          "title": "Team Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result_no",
+        "team_name"
+      ],
+      "title": "TeamWithoutRoster",
       "type": "object"
     }
   },

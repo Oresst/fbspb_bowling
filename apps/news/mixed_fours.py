@@ -5,10 +5,10 @@ from apps.tournaments.models import MatchKind, Member, Outcome, StageResult, Tea
 
 
 def qualification_row(team, result, rounds):
-    """Включает обе партии встречи без соперника в сумму, но не добавляет очки."""
+    """Учитывает обе партии и только те очки, которые указаны в протоколе."""
     total = sum(row.pins_1 + row.pins_2 for row in rounds)
     average = total / (2 * len(rounds)) if rounds else None
-    points = sum(row.points for row in rounds if row.points is not None and not row.is_bye)
+    points = sum(row.points for row in rounds if row.points is not None)
     return {
         **team, "place": result.stage_place, "rounds": rounds,
         "total": result.official_total if result.official_total is not None else total,
@@ -49,6 +49,8 @@ def mixed_fours_context(article):
         team = teams.setdefault((member.div, member.result_no), {
             "name": member.team_name or f"Команда №{member.result_no}", "people": [],
         })
+        if member.sportsman_id is None:
+            continue
         team["people"].append({
             "name": member.sportsman.name, "surname": member.sportsman.name.partition(" ")[0],
             "profile": profile_url(member.sportsman_id, tournament.year.year),
@@ -92,4 +94,7 @@ def mixed_fours_context(article):
 
     stamp = tournament.get_tournament_type_display()
     headline = article.title.removesuffix(f" — {stamp}")
-    return {"panels": panels, "headline": headline, "stamp": stamp, "protocol_title": stamp}
+    return {
+        "panels": panels, "headline": headline, "stamp": stamp, "protocol_title": stamp,
+        "has_rosters": any(team["people"] for team in teams.values()),
+    }

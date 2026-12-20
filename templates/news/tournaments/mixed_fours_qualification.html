@@ -2,7 +2,11 @@
     <p>Четыре лучшие команды по очкам вышли в полуфинал. Встречи без соперника входят в сумму кеглей и средний результат.</p>
     <label class="query">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input type="search" placeholder="Найти команду или игрока" aria-label="Поиск по команде или спортсмену">
+        {% if has_rosters %}
+            <input type="search" placeholder="Найти команду или игрока" aria-label="Поиск по команде или спортсмену">
+        {% else %}
+            <input type="search" placeholder="Найти команду" aria-label="Поиск по команде">
+        {% endif %}
     </label>
 </div>
 <div class="teams4">
@@ -12,7 +16,9 @@
                 <span class="place p{{ team.place }}">{{ team.place|default:"—" }}</span>
                 <div>
                     <strong>{{ team.name }}</strong>
-                    <small>{% for person in team.people %}{{ person.surname }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>
+                    {% if team.people %}
+                        <small>{% for person in team.people %}{{ person.surname }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>
+                    {% endif %}
                 </div>
                 <div><small>Сумма</small><b>{{ team.total }}</b></div>
                 <div><small>Средний</small><b>{{ team.average|floatformat:2|default:"—" }}</b></div>
@@ -30,10 +36,11 @@
                             <span>
                                 {% if match.is_bye %}
                                     Без соперника
-                                {% elif match.points != None %}
-                                    {{ match.points|floatformat:"-2" }}
-                                    {% if match.points == 1 %}очко{% elif match.points >= 2 and match.points <= 4 %}очка{% else %}очков{% endif %}
-                                {% else %}
+                                {% endif %}
+                                {% if match.points != None %}
+                                    {% if match.is_bye %} · {% endif %}
+                                    {{ match.points|floatformat:"-2" }} {% if match.points == 1 %}очко{% elif match.points >= 2 and match.points <= 4 %}очка{% else %}очков{% endif %}
+                                {% elif not match.is_bye %}
                                     —
                                 {% endif %}
                             </span>

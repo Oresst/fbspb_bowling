@@ -26,6 +26,11 @@
     border: 1px solid #d9e3f1;
 }
 
+.board4 {
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
 .board4 h3 {
     display: flex;
     align-items: center;
@@ -57,6 +62,10 @@
 
 .sides4 > div+div {
     border-left: 1px solid #dee7f4;
+}
+
+.sides4 strong, .team4 summary strong {
+    overflow-wrap: anywhere;
 }
 
 .sides4 strong {
@@ -111,8 +120,15 @@
     text-decoration: underline;
 }
 
+.panel4 > .grid4:first-child, .award + .games4 {
+    padding-top: 16px;
+}
+
 .games4 {
     gap: 8px;
+}
+
+.roster + .games4 {
     margin-top: auto;
 }
 

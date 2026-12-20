@@ -10,7 +10,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from apps.core.admin import FederationAdmin
-from .models import Calendar, Division, Member, Tournament
+from .models import Calendar, Division, Member, Tournament, TournamentType
 from .results_admin import results_view
 
 
@@ -129,7 +129,18 @@ class MemberForm(forms.ModelForm):
                 self.add_error("div", "В этом турнире нет такого зачёта.")
             elif data.get("slot") and data["slot"] > division.team_size:
                 self.add_error("slot", "Позиция превышает размер команды.")
-        if self.instance.pk and {"tournament", "div", "result_no"} & set(self.changed_data):
+            team_only = not data.get("sportsman")
+            if team_only and (event.tournament_type != TournamentType.MIXED_FOURS
+                              or not division or division.team_size != 4):
+                self.add_error("sportsman", "Укажите спортсмена.")
+            elif team_only and (not data.get("team_name") or not data.get("result_no")
+                                or data.get("slot") or data.get("grade")):
+                raise ValidationError("Для команды без состава укажите только номер результата и название команды.")
+            if data.get("result_no"):
+                others = Member.objects.filter(tournament=event, div=code, result_no=data["result_no"])
+                if others.exclude(pk=self.instance.pk).filter(sportsman__isnull=not team_only).exists():
+                    raise ValidationError("Нельзя одновременно указать состав и отдельную запись команды.")
+        if self.instance.pk and {"tournament", "div", "result_no", "sportsman"} & set(self.changed_data):
             if self.instance.games.exists() or self.instance.personal_results.exists():
                 raise ValidationError("У участника уже есть результаты. Сначала проверьте их.")
         return data

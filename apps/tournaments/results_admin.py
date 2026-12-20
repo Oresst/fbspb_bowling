@@ -38,7 +38,7 @@ def entry_form(model, event, obj, data):
         )
     if "member" in form.fields:
         form.fields["member"].queryset = Member.objects.filter(
-            tournament=event,
+            tournament=event, sportsman__isnull=False,
         ).select_related("sportsman").order_by("sportsman__name")
     if "stage_code" in form.fields:
         codes = Stage.objects.filter(tournament=event).order_by("code").values_list("code", flat=True).distinct()

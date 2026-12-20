@@ -94,11 +94,17 @@ class StageInput(InputModel):
     team_rounds: list[TeamRoundInput] = Field(default_factory=list, max_length=1000)
 
 
+class TeamWithoutRoster(InputModel):
+    result_no: Number
+    team_name: str
+
+
 class DivisionInput(InputModel):
     code: Code
     title: str
     team_size: Annotated[int, Field(ge=1, le=5)] = 1
-    members: list[Participant] = Field(min_length=1, max_length=500)
+    members: list[Participant] = Field(max_length=500)
+    teams_without_roster: list[TeamWithoutRoster] = Field(default_factory=list, max_length=125)
     stages: list[StageInput] = Field(min_length=1, max_length=100)
 
 
