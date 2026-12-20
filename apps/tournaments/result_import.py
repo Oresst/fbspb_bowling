@@ -15,7 +15,8 @@ from .result_schema import GameInput
 from .scoring import PERSONAL, UNRATED, rating_points
 
 
-TEAM_SIZES = {Type.DOUBLES: 2, Type.MIXED_DOUBLES: 2, Type.TRIPLES: 3, Type.MIXED_FOURS: 4, Type.BAKER_FIVES: 5}
+TEAM_SIZES = {Type.DOUBLES: 2, Type.MIXED_DOUBLES: 2, Type.TRIPLES: 3, Type.MIXED_FOURS: 4,
+              Type.FIVES: 5, Type.BAKER_FIVES: 5}
 
 
 class Conflict(Exception):
@@ -30,6 +31,38 @@ def unique(values, label):
         raise ValueError(f"Повторяется {label}.")
 
     return set(items)
+
+
+def check_fives(stage, matches):
+    """Проверяет командные серии до двух побед отдельно от личной квалификации."""
+    if stage.code == "qual":
+        if matches or stage.team_rounds or any(len(line.games) != 6 for line in stage.performances):
+            raise ValueError("В квалификации пятёрок нужны шесть личных партий.")
+        return
+    if stage.code not in ("semi", "final") or not matches:
+        raise ValueError("Для плей-офф пятёрок укажите матчи semi или final.")
+    rounds = {row.result_no: row for row in stage.team_rounds}
+    if stage.performances or len(rounds) != len(stage.team_rounds) or len(stage.results) != 2 * len(matches):
+        raise ValueError("В плей-офф пятёрок нужна одна командная серия на каждую сторону матча.")
+    for pair in matches.values():
+        games = []
+        for result in pair:
+            row = rounds.get(result.result_no)
+            if not row or row.round_no != 1 or row.is_bye:
+                raise ValueError("Для каждой пятёрки укажите командные партии матча.")
+            games.append([row.pins_1, row.pins_2, row.pins_3])
+        wins = [0, 0]
+        for left, right in zip(*games):
+            if left is None and right is None:
+                break
+            if left is None or right is None or left == right or 2 in wins:
+                raise ValueError("Проверьте партии серии пятёрок до двух побед.")
+            winner = 0 if left > right else 1
+            wins[winner] += 1
+        for result, score in zip(pair, wins):
+            outcome = "won" if score == 2 else "lost"
+            if 2 not in wins or result.series_score != score or result.outcome != outcome:
+                raise ValueError("Счёт серии пятёрок не совпадает с результатами партий.")
 
 
 def check_division(division, kind, year):
@@ -90,6 +123,10 @@ def check_division(division, kind, year):
             if len(pair) != 2 or {row.side for row in pair} != {1, 2} or pair[0].match_kind != pair[1].match_kind:
                 raise ValueError(f"{stage.code}: нужны две стороны одного матча.")
         unique((line.ref for line in stage.performances), "участник на этапе")
+        if kind == Type.FIVES:
+            check_fives(stage, matches)
+        elif any(row.pins_3 is not None for row in stage.team_rounds):
+            raise ValueError("Третья командная партия предусмотрена только для пятёрок.")
         if kind == Type.VETERANS and matches:
             # В сетке ветеранов счёт матча — результат единственной партии.
             counts = {

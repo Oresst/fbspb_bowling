@@ -82,6 +82,7 @@
                                             {% if player.place %}{{ player.place }}-е место
                                             {% elif panel.key == "semi" and not player.winner %}Матч за 3-е место
                                             {% elif player.winner %}{{ panel.advance }}{% endif %}
+                                            {% if player.roll_off %} · Ролл-офф {{ player.roll_off }}{% endif %}
                                         </small>
                                     </div>
                                     {% if single_game %}

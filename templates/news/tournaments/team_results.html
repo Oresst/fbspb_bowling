@@ -22,6 +22,8 @@
                  {% if not forloop.first %}hidden{% endif %}>
                 {% if panel.teams %}
                     {% include "news/tournaments/triples_qualification.html" %}
+                {% elif is_fives %}
+                    {% include "news/tournaments/fives_matches.html" %}
                 {% else %}
                     {% include "news/tournaments/triples_matches.html" %}
                 {% endif %}

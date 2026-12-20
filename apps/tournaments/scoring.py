@@ -2,7 +2,7 @@
 from .models import TournamentType as Type
 
 
-PERSONAL = {Type.DOUBLES, Type.MIXED_DOUBLES, Type.TRIPLES}
+PERSONAL = {Type.DOUBLES, Type.MIXED_DOUBLES, Type.TRIPLES, Type.FIVES}
 UNRATED = {Type.VETERANS, Type.MASTERS, Type.NON_RATED, Type.MIXED_FOURS, Type.BAKER_FIVES}
 FINAL_POINTS = {
     "male": (6, 5, 4, 3, 3, 3, 3, 3, 2),
@@ -20,9 +20,9 @@ def rating_points(kind, gender, place, *, year=None):
         return scale[place - 1] if place <= len(scale) else 1
 
     if kind in (Type.SPB_CUP, Type.SPB_CHAMPIONSHIP):
-        male_first = 35 if year == 2024 else 25
+        male_first = 35 if year in (2022, 2023, 2024) else 25
         first = male_first if gender == "male" else 15
-    elif year == 2024 and (kind in (Type.PINS_TOTAL, Type.ROUND_ROBIN) or kind in PERSONAL):
+    elif year in (2022, 2023, 2024) and (kind in (Type.PINS_TOTAL, Type.ROUND_ROBIN) or kind in PERSONAL):
         first = 25 if gender == "male" else 10
     else:
         first = 20 if gender == "male" else 10

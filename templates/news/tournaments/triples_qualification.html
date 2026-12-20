@@ -3,10 +3,20 @@
         {% if panel.personal %}
             Участников — {{ panel.teams|length }}. Личные результаты шести игр квалификации.
             {% if panel.unpaired %}Только в личном зачёте — {{ panel.unpaired }}.{% endif %}
+        {% elif is_fives %}
+            {% if panel.qualified %}
+                В полуфинал вышли {{ panel.qualified }} команды. Посев определила сумма шести игр каждого участника.
+            {% else %}
+                Итоговые места определила сумма шести игр каждого участника.
+            {% endif %}
         {% elif is_pairs %}
             По сумме шести игр в плей-офф вышли {{ panel.qualified }} из {{ panel.teams|length }} пар.
         {% else %}
-            Четыре лучшие тройки по сумме шести игр вышли в полуфинал.
+            {% if panel.qualified %}
+                Четыре лучшие тройки по сумме шести игр вышли в полуфинал.
+            {% else %}
+                Итоговые места определила сумма шести игр каждого участника.
+            {% endif %}
         {% endif %}
     </p>
     <label class="query">
@@ -17,14 +27,14 @@
 <div class="teams">
     {% for team in panel.teams %}
         <article class="entry{% if team.qualified %} qualified{% endif %}">
-            <button class="qtitle" aria-expanded="{% if forloop.first and not panel.collapsed %}true{% else %}false{% endif %}" aria-controls="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}">
+            <button class="qtitle" aria-expanded="false" aria-controls="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}">
                 <span class="seed">{{ team.seed }}</span>
-                <b>{% for person in team.people %}{% if panel.personal %}{{ person.name }}{% else %}{{ person.surname }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</b>
+                <b>{% if is_fives and team.team_name %}{{ team.team_name }} · {% endif %}{% for person in team.people %}{% if panel.personal %}{{ person.name }}{% else %}{{ person.surname }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</b>
                 <span class="stat avg">Средний<b>{{ team.average|floatformat:2|default:"—" }}</b></span>
                 <span class="stat total">Сумма<b>{{ team.total|default_if_none:"—" }}</b></span>
                 <i aria-hidden="true"></i>
             </button>
-            <div class="qbody" id="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}"{% if not forloop.first or panel.collapsed %} hidden{% endif %}>
+            <div class="qbody" hidden id="team-{{ group.code }}-{{ panel.key }}-{{ team.number }}">
                 <div class="qrow">
                     <span>Спортсмен</span>
                     {% for game in team.games %}<span>{{ forloop.counter }}-я</span>{% endfor %}

@@ -19,7 +19,7 @@ SECTIONS = {
     "stageresult": (StageResult, ("div", "stage_code", "result_no", "stage_place", "final_place", "official_total", "status")),
     "game": (Game, ("member", "div", "stage_code", "game_no", "pins", "bonus")),
     "personalresult": (PersonalResult, ("member", "div", "stage_code", "place", "official_total")),
-    "teamround": (TeamRound, ("div", "stage_code", "result_no", "round_no", "pins_1", "pins_2", "points")),
+    "teamround": (TeamRound, ("div", "stage_code", "result_no", "round_no", "pins_1", "pins_2", "pins_3", "points")),
 }
 
 

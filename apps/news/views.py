@@ -7,6 +7,7 @@ from apps.tournaments.models import TournamentType
 from .catalog import archive, archive_card, database_card, normalize, published_news
 from .doubles import doubles_context
 from .final_b import final_b_context
+from .fives import fives_context
 from .information import information_blocks
 from .masters import database_matches, match_panels
 from .mixed_fours import mixed_fours_context
@@ -23,6 +24,7 @@ TOURNAMENT_TEMPLATES = {
     TournamentType.VETERANS: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CUP: "news/tournaments/spb_cup.html",
     TournamentType.SPB_CHAMPIONSHIP: "news/tournaments/spb_championship.html",
+    TournamentType.FIVES: "news/tournaments/fives.html",
     TournamentType.TRIPLES: "news/tournaments/triples.html",
     TournamentType.DOUBLES: "news/tournaments/doubles.html",
     TournamentType.MIXED_DOUBLES: "news/tournaments/mixed_doubles.html",
@@ -141,6 +143,8 @@ class NewsDetailView(DetailView):
             context.update(playoff_context(article))
         elif tournament.tournament_type == TournamentType.SPB_CHAMPIONSHIP:
             context.update(championship_context(article))
+        elif tournament.tournament_type == TournamentType.FIVES:
+            context.update(fives_context(article))
         elif tournament.tournament_type == TournamentType.TRIPLES:
             context.update(triples_context(article))
         elif tournament.tournament_type in (TournamentType.DOUBLES, TournamentType.MIXED_DOUBLES):

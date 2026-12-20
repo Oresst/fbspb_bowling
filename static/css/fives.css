@@ -1,0 +1,72 @@
+.fives .pairs:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fives .teamhead {
+    color: #526481;
+    font-size: 14px;
+}
+
+.fives .series {
+    display: flex;
+    gap: 7px;
+    text-align: center;
+    font-size: 13px;
+    color: #526481;
+}
+
+.fives .series > div {
+    flex: 1;
+    padding: 8px 0;
+    background: #f2f5fa;
+    border-radius: 8px;
+}
+
+.fives .series b {
+    display: block;
+    color: #10274d;
+    font: 600 24px Oswald;
+}
+
+.fives .series .won {
+    background: #dbeaff;
+}
+
+.fives .won b {
+    color: #0755c9;
+}
+
+.fives .series .wins {
+    background: #10274d;
+    color: #cedef5;
+}
+
+.fives .wins b {
+    color: white;
+}
+
+.fives .roster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 16px;
+    gap: 9px 12px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.fives .roster a:hover {
+    color: #0755c9;
+    text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+    .fives .pairs:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .fives .roster {
+        grid-template-columns: 1fr;
+    }
+}

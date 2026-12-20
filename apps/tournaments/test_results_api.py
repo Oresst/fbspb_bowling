@@ -259,8 +259,12 @@ class ResultsApiTests(TestCase):
         self.assertEqual(self.post(payload).status_code, 400)
         self.no_results()
 
-    def test_meridian_and_team_2024_rating(self):
-        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples"):
+    def test_meridian_and_team_rating_by_year(self):
+        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples", "fives"):
+            self.assertEqual(rating_points(kind, "male", 1, year=2022), 25)
+            self.assertEqual(rating_points(kind, "female", 1, year=2022), 10)
+            self.assertEqual(rating_points(kind, "male", 1, year=2023), 25)
+            self.assertEqual(rating_points(kind, "female", 1, year=2023), 10)
             self.assertEqual(rating_points(kind, "male", 1, year=2024), 25)
             self.assertEqual(rating_points(kind, "male", 22, year=2024), 4)
             self.assertEqual(rating_points(kind, "male", 27, year=2024), 1)
@@ -269,17 +273,55 @@ class ResultsApiTests(TestCase):
 
     def test_spb_singles_rating_by_year(self):
         for kind in ("spb_cup", "spb_championship"):
-            for year, male_first in ((2024, 35), (2025, 25), (2026, 25)):
+            for year, male_first in ((2022, 35), (2023, 35), (2024, 35), (2025, 25), (2026, 25)):
                 for gender, first in (("male", male_first), ("female", 15)):
                     with self.subTest(kind=kind, year=year, gender=gender):
                         self.assertEqual(rating_points(kind, gender, 1, year=year), first)
                         self.assertEqual(rating_points(kind, gender, 2, year=year), first - 1)
                         self.assertEqual(rating_points(kind, gender, 40, year=year), 1)
 
+    def test_fives_individual_qualification_and_team_series(self):
+        self.event.year.year = 2024
+        self.event.year.save()
+        self.event.tournament_type = TournamentType.FIVES
+        self.event.save()
+        payload = example("fives")
+        preview = self.post(payload)
+        self.assertEqual(preview.status_code, 200, preview.content)
+        self.no_results()
+        final = payload["divisions"][0]["stages"][2]
+        series = final["team_rounds"][0]
+        third = series.pop("pins_3")
+        self.assertEqual(self.post(payload).status_code, 400)
+        series["pins_3"] = third
+        final["results"][0]["series_score"] = 1
+        self.assertEqual(self.post(payload).status_code, 400)
+        self.no_results()
+        final["results"][0]["series_score"] = 2
+        payload["dry_run"] = False
+        saved = self.post(payload)
+        self.assertEqual(saved.status_code, 201, saved.content)
+        self.assertEqual(Game.objects.count(), 210)
+        self.assertFalse(Game.objects.exclude(stage_code="qual").exists())
+        self.assertEqual(TeamRound.objects.count(), 8)
+        self.assertEqual(TeamRound.objects.filter(pins_3__isnull=True).count(), 4)
+        self.assertEqual(Rating.objects.count(), 35)
+        self.assertEqual(Rating.objects.get(sportsman__name="Луговой Геннадий").points, 25)
+        self.assertEqual(Rating.objects.get(sportsman__name="Дудина Ксения").points, 10)
+        response = self.client.get(reverse("core:news_detail", args=[saved.json()["news_id"]]))
+        self.assertTemplateUsed(response, "news/tournaments/fives.html")
+        men, women, personal = response.context["groups"]
+        self.assertEqual([panel["key"] for panel in women["panels"]], ["qual"])
+        self.assertEqual(len(women["panels"][0]["teams"]), 3)
+        self.assertEqual([len(panel["teams"]) for panel in personal["panels"]], [20, 15])
+        gold = men["panels"][0]["matches"][0]
+        self.assertEqual([team["wins"] for team in gold["sides"]], [2, 1])
+        self.assertEqual([game["pins"] for game in gold["sides"][0]["series"]], [160, 234, 167])
+
     def test_rating_scales(self):
         for kind in ("masters", "veterans", "mixed_fours", "baker_fives", "non_rated"):
             self.assertIsNone(rating_points(kind, "male", 1))
-        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples"):
+        for kind in ("pins_total", "round_robin", "doubles", "mixed_doubles", "triples", "fives"):
             self.assertEqual(rating_points(kind, "male", 1), 20)
             self.assertEqual(rating_points(kind, "female", 2), 9)
             self.assertEqual(rating_points(kind, "male", 25), 1)

@@ -20,6 +20,7 @@ class TournamentType(models.TextChoices):
     TRIPLES = "triples", "Тройки"
 
     MIXED_FOURS = "mixed_fours", "Смешанные четвёрки"
+    FIVES = "fives", "Пятёрки"
     BAKER_FIVES = "baker_fives", "Команды по 5 человек (Бейкер)"
 
     VETERANS = "veterans", "Первенство ветеранов"
@@ -315,6 +316,7 @@ class TeamRound(StageEntry):
     round_no = models.SmallIntegerField("№ тура")
     pins_1 = models.SmallIntegerField("Первая партия")
     pins_2 = models.SmallIntegerField("Вторая партия")
+    pins_3 = models.SmallIntegerField("Третья партия", null=True, blank=True)
     points = models.DecimalField("Очки", max_digits=6, decimal_places=2, null=True, blank=True)
     is_bye = models.BooleanField("Без соперника", default=False, db_default=False)
 
@@ -323,6 +325,7 @@ class TeamRound(StageEntry):
         verbose_name_plural = "Командные туры"
         db_table = "team_round"
         constraints = [
+            models.CheckConstraint(condition=Q(pins_3__range=(0, 300)), name="round_third_game"),
             models.CheckConstraint(condition=Q(round_no__gt=0, pins_1__range=(0, 300),
                                                pins_2__range=(0, 300), points__gte=0), name="round_numbers"),
             models.CheckConstraint(

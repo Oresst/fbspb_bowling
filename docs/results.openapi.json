@@ -771,6 +771,20 @@
             "title": "Pins 2",
             "type": "integer"
           },
+          "pins_3": {
+            "anyOf": [
+              {
+                "maximum": 300,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pins 3"
+          },
           "points": {
             "anyOf": [
               {
@@ -816,6 +830,7 @@
               "mixed_doubles",
               "triples",
               "mixed_fours",
+              "fives",
               "baker_fives",
               "veterans",
               "masters",

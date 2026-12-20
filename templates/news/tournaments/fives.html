@@ -1,0 +1,15 @@
+{% extends "news/tournaments/triples.html" %}
+{% load static %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/fives.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+
+{% block results %}
+    {% if groups %}
+        <div class="triples-results fives">
+            {% include "news/tournaments/team_results.html" with results_title="Результаты турнира" is_fives=True %}
+        </div>
+    {% endif %}
+{% endblock %}

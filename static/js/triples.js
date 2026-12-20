@@ -68,7 +68,6 @@ for (const panel of document.querySelectorAll('.qualification')) {
     const input = panel.querySelector('input');
     const empty = panel.querySelector('.nothing');
     const entries = panel.querySelectorAll('.entry');
-    const initiallyOpen = panel.querySelector('.qtitle[aria-expanded="true"]');
 
     function filterPlayers() {
         const query = normalizePlayer(input.value);
@@ -86,7 +85,7 @@ for (const panel of document.querySelectorAll('.qualification')) {
             if (found) {
                 count += 1;
                 const button = entry.querySelector('.qtitle');
-                setTeamOpen(button, Boolean(query) || button === initiallyOpen);
+                setTeamOpen(button, Boolean(query));
             }
         }
         empty.hidden = count > 0;

@@ -1,13 +1,15 @@
+from collections import defaultdict
 from datetime import date
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.athletes.models import Athlete
 from apps.core.models import Year
-from apps.tournaments.models import Division, Game, Member, Stage, StageResult, Tournament, TournamentType
+from apps.tournaments.models import Division, Game, Member, MatchKind, Outcome, Stage, StageResult, Tournament, TournamentType
 from .models import News
+from .spb_championship import championship_panels
 
 
 class ChampionshipTests(TestCase):
@@ -58,3 +60,25 @@ class ChampionshipTests(TestCase):
         self.assertEqual(leader["name"], "Спортсмен 2")
         self.assertEqual(leader["total"], 3660)
         self.assertEqual(leader["blocks"][2]["games"][-1], (18, 210))
+
+
+class ChampionshipPanelsTests(SimpleTestCase):
+    def test_stepladder_keeps_matches_with_same_number_separate(self):
+        people = {n: {"name": str(n)} for n in range(1, 5)}
+        results = [StageResult(result_no=n, stage_code="qual18", stage_place=n) for n in people]
+        for code, winner, loser in (("quarter", 3, 4), ("semi", 2, 3), ("final", 1, 2)):
+            kind = MatchKind.GOLD if code == "final" else MatchKind.REGULAR
+            for number in (winner, loser):
+                results.append(StageResult(
+                    result_no=number, stage_code=code, match_kind=kind, match_no=1,
+                    outcome=Outcome.WON if number == winner else Outcome.LOST,
+                    final_place=number if number == loser or code == "final" else None,
+                ))
+
+        panels = championship_panels(people, results, defaultdict(list))
+        self.assertEqual([panel["key"] for panel in panels], ["final", "semi", "quarter", "qual18"])
+        self.assertEqual(panels[-1]["advanced"], 4)
+        for panel in panels[:-1]:
+            self.assertEqual(len(panel["matches"]), 1)
+            sides = panel["matches"][0]["sides"]
+            self.assertEqual([side["winner"] for side in sides], [True, False])

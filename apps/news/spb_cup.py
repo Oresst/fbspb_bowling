@@ -34,11 +34,12 @@ def playoff_panels(people, results, games, stages, *, include_qualifiers=False):
         if total is None and pins:
             total = sum(pins)
         if result.match_kind:
-            winner = result.outcome == Outcome.WON
+            winner = result.outcome in (Outcome.WON, Outcome.ADVANCED)
             if result.match_kind in (MatchKind.GOLD, MatchKind.BRONZE):
                 winner = result.final_place in (1, 3) or winner
             matches[code][result.match_kind, result.match_no].append({
                 **player, "games": pins, "total": total, "winner": winner, "place": result.final_place,
+                "roll_off": result.roll_off,
             })
         elif code == "qual":
             # У ветеранов места за пределами плей-офф определяет квалификация.

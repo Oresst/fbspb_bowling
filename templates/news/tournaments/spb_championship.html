@@ -16,7 +16,9 @@
         <div data-stage="{{ panel.key }}"{% if not forloop.first %} hidden{% endif %}>
             {% if panel.matches %}
                 <p class="rule">
-                    {% if panel.key == "final" %}
+                    {% if panel.stepladder %}
+                        Четвёртый и третий номера посева играли за выход в полуфинал. Там победителя ждал второй номер, в финале — первый.
+                    {% elif panel.key == "final" %}
                         Медали разыграли в одной игре.
                         {% if shared_score %}У обоих чемпионов одинаковый результат — {{ shared_score }}.{% endif %}
                     {% else %}
@@ -33,7 +35,11 @@
                                         <a data-player href="{{ player.profile }}">{{ player.name }}</a>
                                         <small>
                                             {% if player.grade %}{{ player.grade }} · {% endif %}
-                                            {% if panel.key == "semi" %}
+                                            {% if panel.stepladder and player.place %}
+                                                {{ player.place }}-е место
+                                            {% elif panel.key == "quarter" %}
+                                                В полуфинал
+                                            {% elif panel.key == "semi" %}
                                                 {{ player.winner|yesno:"В финал,За бронзу" }}
                                                 {% if player.roll_off %} · Ролл-офф {{ player.roll_off }}{% endif %}
                                             {% elif player.place %}

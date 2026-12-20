@@ -27,7 +27,8 @@ def championship_panels(people, results, games):
     """Объединяет два отбора и группирует соперников по этапу и номеру матча."""
     matches = defaultdict(list)
     qualification = {"qual12": [], "qual18": []}
-    semifinalists = {r.result_no for r in results if r.match_kind == MatchKind.REGULAR}
+    playoff = {r.result_no for r in results if r.match_kind}
+    stepladder = any(r.stage_code == "quarter" for r in results)
     third_block = {r.result_no for r in results if r.stage_code == "qual18"}
 
     for result in results:
@@ -43,10 +44,10 @@ def championship_panels(people, results, games):
                 score = sum(pins)
             matches[code, result.match_kind, result.match_no].append({
                 **person, "score": score, "place": result.final_place, "roll_off": result.roll_off,
-                "winner": result.outcome == Outcome.WON or result.final_place in (1, 3),
+                "winner": result.outcome == Outcome.WON or (code == "final" and result.final_place in (1, 3)),
             })
         elif code in qualification:
-            advanced = number in (third_block if code == "qual12" else semifinalists)
+            advanced = number in (third_block if code == "qual12" else playoff)
             if code == "qual18":
                 pins = games["qual12", number] + pins
             qualification[code].append(qualification_row(person, result, pins, advanced or bool(result.next_stage)))
@@ -54,20 +55,21 @@ def championship_panels(people, results, games):
     panels = []
     for key, title, kinds in (
         ("final", "Финалы", (MatchKind.GOLD, MatchKind.BRONZE)),
-        ("semi", "Полуфиналы", (MatchKind.REGULAR,)),
+        ("semi", "Полуфинал" if stepladder else "Полуфиналы", (MatchKind.REGULAR,)),
+        ("quarter", "Первый матч", (MatchKind.REGULAR,)),
     ):
         cards = []
         for kind in kinds:
-            for (_, match_kind, number), sides in matches.items():
-                if match_kind != kind or len(sides) != 2:
+            for (stage_code, match_kind, number), sides in matches.items():
+                if stage_code != key or match_kind != kind or len(sides) != 2:
                     continue
                 label = {
                     MatchKind.GOLD: "За 1-е место", MatchKind.BRONZE: "За 3-е место",
-                    MatchKind.REGULAR: f"Полуфинал {number}",
+                    MatchKind.REGULAR: title if stepladder else f"Полуфинал {number}",
                 }[kind]
                 cards.append({"title": label, "sides": sides})
         if cards:
-            panels.append({"key": key, "title": title, "matches": cards})
+            panels.append({"key": key, "title": title, "matches": cards, "stepladder": stepladder})
 
     for key, title in (("qual18", "18 игр"), ("qual12", "12 игр")):
         rows = qualification[key]

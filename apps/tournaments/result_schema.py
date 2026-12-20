@@ -82,6 +82,7 @@ class TeamRoundInput(InputModel):
     round_no: Number
     pins_1: Pins
     pins_2: Pins
+    pins_3: Pins | None = None
     points: Score | None = None
     is_bye: bool = False
 

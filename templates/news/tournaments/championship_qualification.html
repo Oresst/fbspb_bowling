@@ -2,7 +2,7 @@
     {% if panel.key == "qual12" %}
         После двух блоков в третий прошли {{ panel.advanced }} из {{ panel.rows|length }}.
     {% else %}
-        По сумме трёх блоков в полуфинал прошли {{ panel.advanced }} из {{ panel.rows|length }}.
+        По сумме трёх блоков в плей-офф прошли {{ panel.advanced }} из {{ panel.rows|length }}.
     {% endif %}
     Нажмите «+», чтобы увидеть партии.
 </p>
@@ -17,7 +17,7 @@
                         {{ row.grade|default:"" }}
                         {% if row.advanced %}
                             {% if row.grade %} · {% endif %}
-                            {% if panel.key == "qual12" %}3-й блок{% else %}Полуфинал{% endif %}
+                            {% if panel.key == "qual12" %}3-й блок{% else %}Плей-офф{% endif %}
                         {% endif %}
                     </small>
                 </span>

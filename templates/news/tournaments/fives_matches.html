@@ -1,0 +1,36 @@
+{% for match in panel.matches %}
+    <article class="pair">
+        <h3>
+            {{ match.title }}
+            <span>До двух побед</span>
+        </h3>
+        {% for team in match.sides %}
+            <section class="team{% if team.winner %} winner{% endif %}">
+                <div class="teamhead">
+                    {% if panel.key == "final" %}
+                        <span class="badge place-{{ team.place }}">{{ team.place }}-е место</span>
+                    {% else %}
+                        <span class="badge{% if team.winner %} advance{% endif %}">{{ team.winner|yesno:"В финал,За бронзу" }}</span>
+                    {% endif %}
+                    <span>Посев №{{ team.seed }}</span>
+                </div>
+                {% if team.team_name %}<h4>{{ team.team_name }}</h4>{% endif %}
+                <div class="series">
+                    {% for game in team.series %}
+                        <div{% if game.won %} class="won"{% endif %}>
+                            Игра {{ forloop.counter }}
+                            <b>{{ game.pins }}</b>
+                        </div>
+                    {% endfor %}
+                    <div class="wins">Победы<b>{{ team.wins }}</b></div>
+                </div>
+                <div class="roster">
+                    {% for person in team.people %}
+                        <a href="{{ person.profile }}">{{ person.name }}</a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+    </article>
+{% endfor %}
+<p class="captionNote">В личный рейтинг идут шесть игр квалификации. Партии плей-офф учитываются только в командном зачёте.</p>

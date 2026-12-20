@@ -33,6 +33,7 @@ def team_result(result, members, games, year):
         average = sum(totals) / sum(len(person["games"]) for person in people)
     return {
         "number": result.result_no, "seed": result.stage_place, "place": result.final_place,
+        "team_name": members[0].team_name,
         "people": people, "games": totals, "total": total, "average": average,
         "winner": result.outcome == Outcome.WON or result.final_place in (1, 3),
         "qualified": bool(result.next_stage),
@@ -149,7 +150,7 @@ def triples_context(article):
         panels = division_panels(rows[division.div], members, games, tournament.year.year)
         for panel in panels:
             if panel["key"] == "qual":
-                panel["collapsed"] = True
+                panel["qualified"] = sum(team["qualified"] for team in panel["teams"])
         if panels:
             if division.div == "mixed":
                 stamp = "Смешанные тройки"

@@ -65,6 +65,8 @@ class DoublesTests(TestCase):
         )
         saved = import_report(self.event.pk, report)
         response = self.client.get(reverse("core:news_detail", args=[saved["news_id"]]))
+        self.assertContains(response, 'class="qtitle" aria-expanded="false"', count=13)
+        self.assertContains(response, 'class="qbody" hidden', count=13)
         male, female, personal = response.context["groups"]
         self.assertEqual([panel["key"] for panel in male["panels"]], ["first", "qual"])
         self.assertEqual([panel["key"] for panel in female["panels"]], ["semi", "qual"])
