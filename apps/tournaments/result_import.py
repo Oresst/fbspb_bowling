@@ -28,6 +28,7 @@ def unique(values, label):
     items = list(values)
     if len(items) != len(set(items)):
         raise ValueError(f"Повторяется {label}.")
+
     return set(items)
 
 
@@ -35,10 +36,13 @@ def check_division(division, kind, year):
     """Проверяет ссылки на участников, слоты, этапы и места до записи."""
     if kind != Type.NON_RATED and division.team_size != TEAM_SIZES.get(kind, 1):
         raise ValueError(f"{division.code}: неверный размер команды для {kind}.")
+
     if not division.members and not division.teams_without_roster:
         raise ValueError(f"{division.code}: укажите участников или команды.")
+
     if division.teams_without_roster and kind != Type.MIXED_FOURS:
         raise ValueError("Команды без состава допустимы только для смешанных четвёрок.")
+
     named_teams = unique((team.result_no for team in division.teams_without_roster), "номер команды")
     unique((person.ref for person in division.members), "ref")
     people = {person.ref: person for person in division.members}
@@ -133,6 +137,7 @@ def save_stage(base, stage, roster):
     StageResult.objects.bulk_create([
         StageResult(**params, **result.model_dump()) for result in stage.results
     ])
+
     games = []
     personal = []
     for line in stage.performances:
@@ -142,12 +147,15 @@ def save_stage(base, stage, roster):
                 **params, member=member, place=line.personal_place,
                 official_total=line.official_total, source_page=line.source_page,
             ))
+
         for index, game in enumerate(line.games, 1):
             values = game.model_dump() if isinstance(game, GameInput) else {"pins": game}
             games.append(Game(**params, member=member, game_no=index, result_no=member.result_no, **values))
+
     Game.objects.bulk_create(games, batch_size=500)
     PersonalResult.objects.bulk_create(personal)
     TeamRound.objects.bulk_create([TeamRound(**params, **row.model_dump()) for row in stage.team_rounds])
+
     return len(games)
 
 
@@ -172,8 +180,10 @@ def import_report(tournament_id, report):
     event = Tournament.objects.select_for_update().get(pk=tournament_id)
     if event.tournament_type != report.tournament_type:
         raise Conflict("type_mismatch", "Тип турнира не совпадает с БД.", expected=event.tournament_type)
+
     if event.divisions.exists() or event.rating_set.exists():
         raise Conflict("already_imported", "У турнира уже есть результаты. Данные не изменены.")
+
     unique((division.code for division in report.divisions), "код зачёта")
     awards = {
         division.code: check_division(division, event.tournament_type, event.year.year)
@@ -183,9 +193,11 @@ def import_report(tournament_id, report):
     # Блокируем параллельное создание одноимённых спортсменов даже в разных турнирах.
     with connection.cursor() as cursor:
         cursor.execute("LOCK TABLE athlete IN SHARE ROW EXCLUSIVE MODE")
+
     identities, questions = resolve_members(report.divisions)
     if questions:
         raise Conflict("ambiguous_names", "Уточните спортсменов и повторите полный запрос.", questions=questions)
+
     ratings = {}
     created_names = []
     games = 0
@@ -196,6 +208,7 @@ def import_report(tournament_id, report):
             Member(**base, result_no=team.result_no, team_name=team.team_name)
             for team in division.teams_without_roster
         ])
+
         roster = {}
         seen = set()
         for person in division.members:
@@ -208,11 +221,13 @@ def import_report(tournament_id, report):
                 athlete.save(update_fields=["grade"])
             if athlete.pk in seen:
                 raise ValueError(f"{person.ref}: повтор спортсмена внутри зачёта.")
+
             seen.add(athlete.pk)
             roster[person.ref] = Member.objects.create(
                 **base, sportsman=athlete, grade=person.grade, result_no=person.result_no,
                 slot=person.slot, team_name=person.team_name,
             )
+
             if person.ref in awards[division.code]:
                 if athlete.pk in ratings:
                     raise ValueError(f"{person.ref}: повторное начисление спортсмену за один турнир.")
@@ -220,12 +235,15 @@ def import_report(tournament_id, report):
                     tournament=event, year_id=event.year_id, sportsman=athlete,
                     points=awards[division.code][person.ref],
                 )
+
         Stage.objects.bulk_create([
             Stage(**base, code=stage.code, title=stage.title, position=position)
             for position, stage in enumerate(division.stages, 1)
         ])
+
         for stage in division.stages:
             games += save_stage(base, stage, roster)
+
     Rating.objects.bulk_create(list(ratings.values()))
     article = save_news(event, report.news)
     result = {
@@ -235,6 +253,8 @@ def import_report(tournament_id, report):
         "published": bool(article.published_at and article.published_at <= timezone.now()),
         "ratings": [{"name": row.sportsman.name, "points": row.points} for row in ratings.values()],
     }
+
     if report.dry_run:
         transaction.set_rollback(True)
+
     return result

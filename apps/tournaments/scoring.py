@@ -14,9 +14,11 @@ def rating_points(kind, gender, place, *, year=None):
     """Шкалу финалов задают итоговые таблицы ПМ, остальные очки убывают до единицы."""
     if kind in UNRATED:
         return None
+
     if kind in (Type.FINAL_A, Type.FINAL_B):
         scale = FINAL_POINTS[gender]
         return scale[place - 1] if place <= len(scale) else 1
+
     if kind in (Type.SPB_CUP, Type.SPB_CHAMPIONSHIP):
         male_first = 35 if year == 2024 else 25
         first = male_first if gender == "male" else 15
@@ -24,4 +26,5 @@ def rating_points(kind, gender, place, *, year=None):
         first = 25 if gender == "male" else 10
     else:
         first = 20 if gender == "male" else 10
+
     return max(1, first + 1 - place)
