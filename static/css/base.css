@@ -35,6 +35,21 @@ button {
     padding: 0;
 }
 
+/* Фон и рамку поиска задаёт внешняя обёртка. */
+input[type="search"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    min-width: 0;
+}
+
+/* При мелком шрифте iOS увеличивает страницу при фокусе. */
+@media (max-width: 820px), (pointer: coarse) {
+    body input[type="search"] {
+        font-size: 16px;
+    }
+}
+
 nav summary {
     list-style: none;
 }
