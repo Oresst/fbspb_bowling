@@ -3,6 +3,7 @@ import re
 from datetime import date
 from html import unescape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib.staticfiles import finders
@@ -35,6 +36,8 @@ class HomeTests(TestCase):
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, "/static/css/home.css?version=2.3.4")
         self.assertContains(response, '/static/js/home.js?version=2.3.4')
+        self.assertContains(response, '/static/images/logo.png?version=2.3.4')
+        self.assertContains(response, '/static/images/icons.svg?version=2.3.4#arrow')
         self.assertNotContains(response, "<script>")
         base = render_to_string("base.html", request=RequestFactory().get("/"))
         self.assertIn("/static/css/base.css?version=2.3.4", base)
@@ -171,4 +174,17 @@ class PaymentTests(SimpleTestCase):
         self.assertNotContains(response, 'class="warning"')
         for filename in ("qr-membership.png", "qr-license-2026.png"):
             self.assertIsNotNone(finders.find(f"images/{filename}"))
-            self.assertContains(response, f'/static/images/{filename}" download')
+            self.assertContains(response, f'/static/images/{filename}?version=2.3.4" download')
+
+
+class StaticImageTests(SimpleTestCase):
+    def test_collectstatic_refreshes_image_version_in_unchanged_css(self):
+        with TemporaryDirectory() as root, override_settings(STATIC_ROOT=root):
+            for version in ("2.3.4", "2.3.5"):
+                with override_settings(SITE_VERSION=version):
+                    call_command("collectstatic", interactive=False, verbosity=0)
+                css = Path(root, "css/news.css").read_text()
+                for image in ("news.png", "results.png"):
+                    self.assertIn(f'url("../images/{image}?version={version}")', css)
+                results = Path(root, "css/results.css").read_text()
+                self.assertIn(f"url(../images/results.png?version={version})", results)

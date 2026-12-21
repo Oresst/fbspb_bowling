@@ -196,12 +196,7 @@ select {
     font: 700 26px Oswald;
 }
 
-.points span {
-    font: normal 15px Arial;
-    color: #566982;
-}
-
-.leaders article:first-child .points, .leaders article:first-child span {
+.leaders article:first-child .points {
     color: white;
 }
 
@@ -526,10 +521,6 @@ select {
         white-space: nowrap;
     }
 
-    .points span {
-        font-size: 13px;
-    }
-
     .medal {
         width: 38px;
         height: 38px;
@@ -606,12 +597,6 @@ select {
     .leaders article {
         padding: 13px 10px;
         gap: 9px;
-    }
-
-    .points span {
-        display: block;
-        text-align: right;
-        font-size: 11px;
     }
 
     .search, .search input {

@@ -8,7 +8,7 @@ from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITE_VERSION = os.getenv("SITE_VERSION", "1.0.47")
+SITE_VERSION = os.getenv("SITE_VERSION", "1.0.48")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
@@ -154,7 +154,7 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {**MINIO_OPTIONS, "endpoint_url": MINIO_PUBLIC_ENDPOINT},
     },
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "staticfiles": {"BACKEND": "apps.core.staticfiles.VersionedStaticFilesStorage"},
 }
 
 # Default primary key field type
