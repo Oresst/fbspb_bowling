@@ -1,0 +1,38 @@
+services:
+  db:
+    restart: unless-stopped
+    mem_limit: 256m
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - max_connections=25
+      - -c
+      - maintenance_work_mem=32MB
+
+  minio:
+    restart: unless-stopped
+    mem_limit: 224m
+    environment:
+      GOMEMLIMIT: 192MiB
+      GOMAXPROCS: "1"
+      MINIO_BROWSER: "off"
+
+  web:
+    mem_limit: 288m
+    image: fbspb-web:${RELEASE:-current}
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${DOMAIN:?Set DOMAIN in .env}
+      DJANGO_HTTPS: "1"
+      MINIO_PUBLIC_ENDPOINT: https://${DOMAIN:?Set DOMAIN in .env}
+      SITE_VERSION: ${RELEASE:-current}
+
+  nginx:
+    mem_limit: 48m
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./docker/nginx/production.conf:/etc/nginx/conf.d/default.conf:ro

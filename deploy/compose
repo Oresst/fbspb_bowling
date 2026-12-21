@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export COMPOSE_PROJECT_NAME=fbspb
+export COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+case "$(cat ../environment)" in
+    staging) COMPOSE_FILE=$COMPOSE_FILE:docker-compose.staging.yml ;;
+    production) ;;
+    *) echo "Invalid deployment environment" >&2; exit 1 ;;
+esac
+if [ -z "${RELEASE:-}" ] && [ -f ../current ]; then
+    export RELEASE="$(cat ../current)"
+fi
+exec docker compose "$@"

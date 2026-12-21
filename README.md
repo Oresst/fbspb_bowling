@@ -13,9 +13,9 @@ python manage.py check
 python manage.py test
 ```
 
-## Docker Compose для разработки
+## Локальный Docker Compose с Nginx и Uvicorn
 
-Запустите Docker Desktop. В корне репозитория выполните
+Запустите Docker с Compose. В корне репозитория выполните
 
 ```sh
 python3 init_env.py
@@ -26,13 +26,35 @@ docker compose logs -f web
 
 init_env.py добавляет в .env недостающие FBSPB_DB_PASSWORD, DJANGO_SECRET_KEY, MINIO_ROOT_PASSWORD и MINIO_APP_PASSWORD. Существующие значения сохраняются. Сохраните его вместе с локальной базой. Изменение пароля в .env после инициализации тома не меняет пароль в PostgreSQL.
 
-Django ждёт готовности PostgreSQL 16, выполняет migrate и запускает сервер на http://127.0.0.1:8000/. Каталоги apps, config, templates и static подключены с компьютера. После изменения req.txt повторите сборку.
+Сайт доступен на http://127.0.0.1:8000/. Nginx принимает HTTP-запросы и передаёт их в `web:8000`. Порт приложения доступен только в сети Docker. После готовности PostgreSQL и настройки MinIO контейнер web применяет миграции, собирает статику и запускает `config.asgi:application` через Uvicorn с одним воркером. В Compose отключён DEBUG. После изменения приложения или зависимостей выполните `docker compose up -d --build web nginx`.
+
+Nginx читает `/static/` из общего тома static_data, включая файлы админки. Запросы к `/fbspb-media/` идут в публичный бакет MinIO. Разрешены GET и HEAD. Загрузка файлов через админку идёт через Django с лимитом Nginx 50 МБ на запрос.
+
+### Параметры запуска
+
+Чтобы запустить сайт параллельно с локальным Django на другом порту, добавьте в .env
+
+```dotenv
+NGINX_BIND=127.0.0.1:8080
+MINIO_PUBLIC_ENDPOINT=http://127.0.0.1:8080
+```
+
+Обычный запуск автоматически подключает docker-compose.override.yml, ссылку на docker-compose.dev.yml. Он публикует локальные порты PostgreSQL, MinIO и Nginx. Для сервера используйте [инструкцию по развёртыванию](deploy/README.md).
+
+Проверка запуска
+
+```sh
+docker compose exec nginx nginx -t
+docker compose top web
+curl -I http://127.0.0.1:8000/admin/login/
+curl -I http://127.0.0.1:8000/static/admin/css/base.css
+```
 
 Проверка подключения из Django, запуск тестов и создание администратора
 
 ```sh
 docker compose exec web python manage.py shell -c 'from django.db import connection; print(connection.ensure_connection() or connection.is_usable())'
-docker compose exec web python manage.py test
+docker compose exec -e TEST_MINIO=1 -e MINIO_PUBLIC_ENDPOINT=http://nginx web python manage.py test
 docker compose exec web python manage.py createsuperuser
 ```
 
@@ -57,7 +79,7 @@ docker compose ps -a
 
 При старте minio-init настраивает пользователя fbspb-django и его права. Пароль MINIO_APP_PASSWORD берётся из окружения или локального .env. После смены пароля повторно запустите minio-init и перезапустите Django. Административные данные MinIO в web не передаются.
 
-Файлы хранятся под уникальными именами в публичном бакете. Документы загружаются в <год документа>/<тип>/ (charter, policy, minutes, regulation, award_order, rating, calendar, anti_doping), результаты в <год турнира>/protocols/, обложки новостей в <год загрузки>/news/. Изменение метаданных без повторной загрузки не перемещает файл. Для загрузки присвойте полю Django File и вызовите save() модели. Исходные имена протоколов и документов сохраняются автоматически. Свойство .url возвращает постоянную ссылку без подписи. С момента загрузки по прямой ссылке доступен любой файл, включая файлы черновиков. Анонимная запись, удаление и просмотр списка объектов запрещены. MINIO_ENDPOINT используется сервером, MINIO_PUBLIC_ENDPOINT задаёт адрес для браузера. По умолчанию для браузера используется http://127.0.0.1:9000.
+Файлы хранятся под уникальными именами в публичном бакете. Документы загружаются в <год документа>/<тип>/ (charter, policy, minutes, regulation, award_order, rating, calendar, anti_doping), результаты в <год турнира>/protocols/, обложки новостей в <год загрузки>/news/. Изменение метаданных без повторной загрузки не перемещает файл. Для загрузки присвойте полю Django File и вызовите save() модели. Исходные имена протоколов и документов сохраняются автоматически. Свойство .url возвращает постоянную ссылку без подписи. С момента загрузки по прямой ссылке доступен любой файл, включая файлы черновиков. Анонимная запись, удаление и просмотр списка объектов запрещены. MINIO_ENDPOINT используется сервером, MINIO_PUBLIC_ENDPOINT задаёт адрес для браузера. По умолчанию Django на компьютере использует http://127.0.0.1:9000, в Compose ссылки ведут через Nginx на http://127.0.0.1:8000.
 
 На странице `/documents/` выводятся уставные документы, положения, протоколы собраний, приказы о присвоении разрядов и антидопинговые материалы. Для публикации добавьте документ в админке, выберите тип и год, укажите название и загрузите файл. Год определяет папку в MinIO и фильтр в каталоге. При обновлении списка разрешённых папок примените `docker compose run --rm --no-deps minio-init`.
 
@@ -71,10 +93,10 @@ docker compose ps -a
 
 ### PostgreSQL и MinIO в Docker, Django на компьютере
 
-Чтобы запускать Django из IDE или терминала на компьютере, остановите сервис web и используйте опубликованный порт 5433. Внутри Compose адрес базы равен db:5432.
+Чтобы запускать Django из IDE или терминала на компьютере, остановите сервисы nginx и web и используйте опубликованный порт 5433. Внутри Compose адрес базы равен db:5432.
 
 ```sh
-docker compose stop web
+docker compose stop nginx web
 python3 init_env.py
 docker compose up -d db minio minio-init
 source .venv/bin/activate

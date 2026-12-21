@@ -8,3 +8,8 @@ staticfiles/
 .DS_Store
 
 .env.admin
+
+.env.*
+!.env.example
+backups/
+.release*

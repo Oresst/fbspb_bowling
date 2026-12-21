@@ -6,7 +6,7 @@ from secrets import token_hex
 def init_env(path):
     path.touch(mode=0o600, exist_ok=True)
     content = path.read_text(encoding="utf-8")
-    keys = {line.partition("=")[0].strip().removeprefix("export ")
+    keys = {line.partition("=")[0].strip().replace("export ", "", 1)
             for line in content.splitlines() if "=" in line}
     sizes = {"FBSPB_DB_PASSWORD": 32, "DJANGO_SECRET_KEY": 48, "MINIO_ROOT_PASSWORD": 32,
              "MINIO_APP_PASSWORD": 32, "CALENDAR_API_TOKEN": 32, "RESULTS_API_TOKEN": 32}

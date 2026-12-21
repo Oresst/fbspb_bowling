@@ -1,0 +1,9 @@
+services:
+  web:
+    environment:
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_HTTPS: "0"
+      MINIO_PUBLIC_ENDPOINT: http://127.0.0.1:18080
+  nginx:
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro

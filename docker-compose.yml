@@ -1,5 +1,12 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
+    logging: *logging
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: fbspb
@@ -7,8 +14,6 @@ services:
       POSTGRES_PASSWORD: ${FBSPB_DB_PASSWORD:?Set FBSPB_DB_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "127.0.0.1:5433:5432"
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fbspb", "-d", "fbspb"]
       interval: 3s
@@ -16,6 +21,7 @@ services:
       retries: 20
 
   minio:
+    logging: *logging
     build: ./docker/minio
     image: fbspb-minio:7aac2a2-app2
     command: ["server", "/data", "--console-address", ":9001"]
@@ -24,9 +30,6 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run python3 init_env.py}
     volumes:
       - minio_data:/data
-    ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
     healthcheck:
       test: ["CMD", "/mc", "ready", "local"]
       interval: 5s
@@ -34,6 +37,7 @@ services:
       retries: 12
 
   minio-init:
+    logging: *logging
     pull_policy: never
     image: fbspb-minio:7aac2a2-app2
     depends_on:
@@ -47,6 +51,7 @@ services:
     entrypoint: ["/init-storage"]
 
   web:
+    logging: *logging
     build: .
     depends_on:
       db:
@@ -58,21 +63,39 @@ services:
       CALENDAR_API_TOKEN: ${CALENDAR_API_TOKEN:-}
       RESULTS_API_TOKEN: ${RESULTS_API_TOKEN:-}
       MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://127.0.0.1:8000}
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}"
       PGHOST: db
       PGPORT: "5432"
       PGDATABASE: fbspb
       PGUSER: fbspb
       PGPASSWORD: ${FBSPB_DB_PASSWORD:?Set FBSPB_DB_PASSWORD in .env}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
-    command: sh -c "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000"
-    ports:
-      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
     volumes:
-      - ./apps:/app/apps
-      - ./config:/app/config
-      - ./templates:/app/templates
-      - ./static:/app/static
+      - static_data:/app/staticfiles
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+
+  nginx:
+    logging: *logging
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/locations.conf:/etc/nginx/includes/locations.conf:ro
+      - ./docker/nginx/http.conf:/etc/nginx/conf.d/00-http.conf:ro
+      - static_data:/srv/static:ro
 
 volumes:
   postgres_data:
   minio_data:
+  static_data:

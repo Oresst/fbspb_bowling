@@ -4,3 +4,4 @@ django-storages[s3]>=1.14.4,<1.15
 boto3>=1.35,<2
 python-dotenv>=1.0,<2
 pydantic>=2.10,<3
+uvicorn>=0.34,<1

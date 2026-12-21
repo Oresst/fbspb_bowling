@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 3 * * * root /opt/fbspb/app/deploy/backup.sh || logger -p user.err -t fbspb "PostgreSQL backup failed"
+@reboot root sleep 90 && /opt/fbspb/app/deploy/backup.sh || logger -p user.err -t fbspb "PostgreSQL backup failed"

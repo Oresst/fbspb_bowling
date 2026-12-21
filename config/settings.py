@@ -22,6 +22,15 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+if os.getenv("DJANGO_HTTPS") == "1":
+    # В production Nginx заменяет этот заголовок и единолично принимает внешний трафик.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
