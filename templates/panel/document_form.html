@@ -1,0 +1,53 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block title %}{% if object %}Редактирование документа{% else %}Создание документа{% endif %}{% endblock %}
+{% block content %}
+    <div class="document-editor{% if not object %} document-create{% endif %}">
+        <div class="panel-heading">
+            <h1>{% if object %}Редактирование документа{% else %}Новый документ{% endif %}</h1>
+            {% if not object %}<span class="required-note">Все поля обязательны</span>{% endif %}
+        </div>
+        <form class="sheet document-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div>
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+            <div class="document-options">
+                <div>
+                    {{ form.type.label_tag }}
+                    {{ form.type }}
+                    {{ form.type.errors }}
+                </div>
+                <div>
+                    {{ form.year.label_tag }}
+                    {{ form.year }}
+                    {{ form.year.errors }}
+                </div>
+            </div>
+            <div>
+                {% if object %}
+                    <p class="current-file">Текущий файл
+                        <a href="{{ form.initial.file_key.url }}" target="_blank" rel="noopener">{{ form.current_filename|default:"Открыть" }}</a>
+                    </p>
+                    <label for="{{ form.file_key.id_for_label }}">Заменить файл (необязательно)</label>
+                {% else %}
+                    {{ form.file_key.label_tag }}
+                {% endif %}
+                <div class="file-picker">
+                    {{ form.file_key }}
+                    <span class="file-button" aria-hidden="true">Выбрать файл</span>
+                    <span class="file-name" role="status">Файл не выбран</span>
+                </div>
+                {{ form.file_key.errors }}
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">{% if object %}Сохранить изменения{% else %}Создать документ{% endif %}</button>
+                <a href="{% url 'panel:documents' %}{% querystring %}">Отмена</a>
+            </div>
+        </form>
+    </div>
+    <script src="{% static 'js/document-file.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

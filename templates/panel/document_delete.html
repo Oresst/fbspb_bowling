@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% block title %}Удаление документа{% endblock %}
+{% block content %}
+    <div class="document-editor">
+        <div class="panel-heading"><h1>Удаление документа</h1></div>
+        <div class="sheet document-form">
+            <div>
+                <strong>{{ object.title }}</strong>
+                <p class="note">{{ object.get_type_display }} · {{ object.year }}{% if object.filename %} · {{ object.filename }}{% endif %}</p>
+            </div>
+            {% if blocked or object.calendar_entries.exists %}
+                <p class="warning" role="alert">Этот регламент используется в календаре. Перед удалением отвяжите его от соревнований.</p>
+                <a href="{% url 'panel:documents' %}{% querystring %}">Вернуться к документам</a>
+            {% else %}
+                <p>Удалить документ с сайта? Если файл больше нигде не используется, он тоже будет удалён. Отменить это действие нельзя.</p>
+                <form class="form-actions" method="post">
+                    {% csrf_token %}
+                    <button class="primary danger" type="submit">Удалить документ</button>
+                    <a href="{% url 'panel:documents' %}{% querystring %}">Отмена</a>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

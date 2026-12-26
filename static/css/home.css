@@ -1,3 +1,58 @@
+.social .panel-entry {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 14px;
+    height: 40px;
+    border-radius: 9px;
+    background: var(--blue);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.social .panel-entry:hover {
+    background: #063f99;
+}
+
+.panel-entry svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+}
+
+@media (max-width: 1200px) {
+    .social:has(.panel-entry) {
+        gap: 12px;
+    }
+
+    .social .panel-entry {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+    }
+
+    .panel-entry span {
+        display: none;
+    }
+}
+
+@media (820px < width <= 1100px) {
+    header .bar:has(.panel-entry) nav {
+        gap: clamp(10px, 6vw - 40px, 26px);
+        font-size: 14px;
+    }
+}
+
+@media (820px < width <= 880px) {
+    header .bar:has(.panel-entry) .brand {
+        font-size: 24px;
+    }
+}
+
 .hero {
     background: linear-gradient(90deg,#020a24df 0%,#020a2499 33%,transparent 64%),url("../images/hero-venom.jpg") center 60%/cover #030b26;
     color: white;

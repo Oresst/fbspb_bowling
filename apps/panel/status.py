@@ -3,6 +3,7 @@ import os
 import platform
 import re
 import shutil
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -13,14 +14,49 @@ from django.utils import timezone as tz
 
 
 def _memory():
-    """Данные контейнера в cgroup v2, без доступа к Docker API."""
+    """Память Linux с учётом кеша, который система может освободить."""
     try:
-        root = Path("/sys/fs/cgroup")
-        used = int((root / "memory.current").read_text())
-        limit = (root / "memory.max").read_text().strip()
-        return used, None if limit == "max" else int(limit)
+        values = {}
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith(("MemTotal:", "MemAvailable:")):
+                name, amount, unit = line.split()
+                if unit != "kB":
+                    return None
+                values[name] = int(amount) * 1024
+        total = values["MemTotal:"]
+        available = values["MemAvailable:"]
+    except (OSError, ValueError, KeyError):
+        return None
+    if total <= 0 or not 0 <= available <= total:
+        return None
+    used = total - available
+    return {"total": total, "used": used, "percent": round(100 * used / total)}
+
+
+def _cpu_times():
+    with Path("/proc/stat").open() as stats:
+        fields = stats.readline().split()
+    if not fields or fields[0] != "cpu":
+        raise ValueError("Нет суммарной статистики CPU")
+    # guest и guest_nice уже включены в user и nice.
+    user, nice, system, idle, wait, irq, softirq, steal = map(int, fields[1:9])
+    busy = user + nice + system + irq + softirq + steal
+    return busy, busy + idle + wait
+
+
+def _cpu_percent():
+    """Доля занятого времени по всем логическим процессорам за короткий интервал."""
+    try:
+        busy, total = _cpu_times()
+        time.sleep(0.2)
+        new_busy, new_total = _cpu_times()
     except (OSError, ValueError):
-        return None, None
+        return None
+    elapsed = new_total - total
+    active = new_busy - busy
+    if elapsed <= 0 or not 0 <= active <= elapsed:
+        return None
+    return round(100 * active / elapsed)
 
 
 def server_status():
@@ -31,13 +67,14 @@ def server_status():
         """)
         pg_version, pg_bytes, pg_started = cursor.fetchone()
     disk = shutil.disk_usage(settings.BASE_DIR)
-    used, limit = _memory()
+    cpu_percent = _cpu_percent()
     return {
         "checked": tz.now(), "system": platform.system(), "machine": platform.machine(),
-        "cpu": os.cpu_count(), "python_version": platform.python_version(),
+        "cpu_count": os.cpu_count(), "cpu_percent": cpu_percent,
+        "python_version": platform.python_version(),
         "django_version": django.get_version(), "pg_version": pg_version.split()[0],
         "pg_bytes": pg_bytes, "pg_started": pg_started, "disk": disk,
-        "memory_used": used, "memory_limit": limit,
+        "memory": _memory(),
     }
 
 

@@ -147,6 +147,25 @@
     background: #063f99;
 }
 
+.panel main .add-document {
+    color: white;
+    text-decoration: none;
+}
+
+.panel-heading:has(.add-document) span {
+    margin-right: auto;
+    padding-left: 8px;
+}
+
+.notice {
+    color: #075f46;
+    background: #e1f6eb;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
 .panel :focus-visible:not(input[type="search"]), .document-search:focus-within {
     outline: 2px solid var(--blue);
     outline-offset: 2px;
@@ -161,7 +180,7 @@
     font-size: 15px;
 }
 
-.document-search, .panel select, .login-form input {
+.document-search, .panel select, .login-form input, .document-form input[type="text"] {
     color: inherit;
     font: inherit;
     background: white;
@@ -223,14 +242,165 @@
 }
 
 .documents th:first-child {
-    width: 54%;
+    width: 45%;
 }
 
-.documents td span {
+.documents td:first-child span {
     display: block;
     margin-top: 4px;
     font-size: 13px;
     color: var(--muted);
+}
+
+.actions-column {
+    text-align: center;
+    width: 1%;
+}
+
+.row-actions, .row-actions a, .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.row-actions, .row-actions a {
+    justify-content: center;
+}
+
+.row-actions a {
+    min-width: 40px;
+    min-height: 40px;
+    background: #eaf2ff;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.row-actions svg {
+    width: 18px;
+    height: 18px;
+}
+
+.row-actions span {
+    display: none;
+}
+
+.panel .row-actions a:hover {
+    color: white;
+    background: var(--blue);
+    text-decoration: none;
+}
+
+.panel .row-actions .delete-link {
+    color: #bd1e39;
+    background: #fff0f2;
+}
+
+.panel .row-actions .delete-link:hover, .danger {
+    color: white;
+    background: #c41835;
+}
+
+.danger:hover {
+    background: #a5132e;
+}
+
+.document-editor {
+    max-width: 760px;
+    margin: auto;
+}
+
+.document-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: clamp(18px, 3vw, 36px);
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.document-options {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+.document-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.required-note::before, .document-create label::after {
+    content: "*";
+    color: #bd1e39;
+    font-weight: bold;
+    margin-inline: 4px;
+}
+
+.document-form input, .document-form select {
+    width: 100%;
+}
+
+.file-picker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.file-picker:not(.ready) span {
+    display: none;
+}
+
+/* Сохраняем системный выбор файла и управление с клавиатуры. */
+.file-picker.ready input {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-picker input::file-selector-button {
+    cursor: pointer;
+}
+
+.file-button {
+    flex: none;
+    background: #eaf2ff;
+    color: var(--blue);
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.file-picker:hover .file-button {
+    background: #dceaff;
+}
+
+.file-picker input:focus-visible + .file-button {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.document-form .errorlist {
+    padding: 0;
+    margin: 8px 0 0;
+    list-style: none;
+    color: #b61b36;
+}
+
+.current-file {
+    margin-bottom: 18px;
+}
+
+.form-actions {
+    gap: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
 }
 
 .file {
@@ -253,6 +423,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 24px;
+}
+
+.server-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1180px) {
+    .server-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .metric, .info {
@@ -466,9 +646,44 @@
         grid-column: 1 / -1;
     }
 
-    .documents td:last-child {
+    .document-file {
         grid-area: 2 / 2 / 4 / 3;
         align-self: center;
+    }
+
+    .actions-column {
+        width: auto;
+        grid-column: 1 / -1;
+    }
+
+    .row-actions {
+        margin-top: 6px;
+    }
+
+    .row-actions a {
+        flex: auto;
+        gap: 5px;
+    }
+
+    .row-actions span {
+        display: inline;
+    }
+
+    .panel-heading:has(.add-document) span {
+        padding-left: 0;
+    }
+
+    .add-document, .form-actions button {
+        width: 100%;
+    }
+
+    .document-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 15px;
     }
 
     .info dl {

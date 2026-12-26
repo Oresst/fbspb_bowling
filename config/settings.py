@@ -8,7 +8,7 @@ from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITE_VERSION = os.getenv("SITE_VERSION", "1.0.55")
+SITE_VERSION = os.getenv("SITE_VERSION", "1.0.60")
 BACKUP_INDEX = Path("/run/fbspb-backups/index.json")
 
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"

@@ -4,7 +4,14 @@
     <div class="panel-heading">
         <h1>Документы федерации</h1>
         <span>Найдено {{ paginator.count }}</span>
+        {% if perms.documents.add_document %}
+            <a class="primary add-document" href="{% url 'panel:document_create' %}{% querystring %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Создать документ
+            </a>
+        {% endif %}
     </div>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     <div class="sheet">
         <form class="filters" method="get" role="search">
             <label class="document-search">
@@ -29,20 +36,47 @@
         </form>
         {% if object_list %}
             <table class="documents" aria-label="Документы федерации">
-                <thead><tr><th>Документ</th><th>Тип</th><th>Год</th><th>Файл</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Документ</th><th>Тип</th><th>Год</th><th>Файл</th>
+                        {% if perms.documents.change_document or perms.documents.delete_document %}
+                            <th class="actions-column">Действия</th>
+                        {% endif %}
+                    </tr>
+                </thead>
                 <tbody>
                     {% for doc in object_list %}
                         <tr>
                             <td><strong>{{ doc.title }}</strong>{% if doc.filename %}<span>{{ doc.filename }}</span>{% endif %}</td>
                             <td>{{ doc.get_type_display }}</td>
                             <td>{{ doc.year }}</td>
-                            <td>
+                            <td class="document-file">
                                 <a class="file" href="{{ doc.file_key.url }}" target="_blank" rel="noopener"
                                    aria-label="Открыть {{ doc.title }} ({{ doc.extension }})">
                                     {{ doc.extension }}
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13"/></svg>
                                 </a>
                             </td>
+                            {% if perms.documents.change_document or perms.documents.delete_document %}
+                                <td class="actions-column">
+                                    <div class="row-actions">
+                                        {% if perms.documents.change_document %}
+                                            <a href="{% url 'panel:document_edit' doc.pk %}{% querystring %}"
+                                               title="Редактировать" aria-label="Редактировать «{{ doc.title }}»">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+                                                <span>Редактировать</span>
+                                            </a>
+                                        {% endif %}
+                                        {% if perms.documents.delete_document %}
+                                            <a class="delete-link" href="{% url 'panel:document_delete' doc.pk %}{% querystring %}"
+                                               title="Удалить" aria-label="Удалить «{{ doc.title }}»">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></svg>
+                                                <span>Удалить</span>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>

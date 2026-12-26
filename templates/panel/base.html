@@ -21,7 +21,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13"/></svg>
             </a>
             {% block account %}
-                <span class="account-name">{{ user.get_username }}</span>
+                <span class="account-name">{{ user.get_full_name|default:user.get_username }}</span>
                 <form method="post" action="{% url 'panel:logout' %}">
                     {% csrf_token %}
                     <button class="logout" type="submit">
@@ -34,7 +34,7 @@
         {% block tabs %}
             {% with current=request.resolver_match.url_name %}
                 <nav class="wrap tabs" aria-label="Разделы панели">
-                    <a href="{% url 'panel:documents' %}"{% if current == 'documents' %} aria-current="page"{% endif %}>
+                    <a href="{% url 'panel:documents' %}"{% if current == 'documents' or current == 'document_create' or current == 'document_edit' or current == 'document_delete' %} aria-current="page"{% endif %}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h6l2 2h8a1 1 0 0 1 1 1v11H3zM3 10h18"/></svg>
                         Документы
                     </a>

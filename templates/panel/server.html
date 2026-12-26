@@ -5,27 +5,33 @@
         <h1>Сервер</h1>
         <span>На {{ checked|date:"H:i:s" }} МСК · <a href="{% url 'panel:server' %}">Обновить</a></span>
     </div>
-    <div class="metrics">
+    <div class="metrics server-metrics">
         <div class="metric">
-            <span>Свободно на диске приложения</span>
+            <span>Свободно на диске</span>
             <strong>{{ disk.free|filesizeformat }}</strong>
             <progress aria-label="Занято на диске" value="{{ disk.used }}" max="{{ disk.total }}"></progress>
             <span>Занято {{ disk.used|filesizeformat }} из {{ disk.total|filesizeformat }}</span>
         </div>
         <div class="metric">
-            <span>Память контейнера web</span>
-            {% if memory_used != None %}
-                <strong>{{ memory_used|filesizeformat }}</strong>
-                {% if memory_limit %}
-                    <progress aria-label="Использование памяти" value="{{ memory_used }}" max="{{ memory_limit }}"></progress>
-                    <span>Лимит {{ memory_limit|filesizeformat }}</span>
-                {% else %}
-                    <span>Без отдельного лимита</span>
-                {% endif %}
+            <span>Оперативная память</span>
+            {% if memory %}
+                <strong>{{ memory.total|filesizeformat }}</strong>
+                <progress aria-label="Занято оперативной памяти" value="{{ memory.used }}" max="{{ memory.total }}"></progress>
+                <span>Занято {{ memory.used|filesizeformat }} ({{ memory.percent }}%)</span>
             {% else %}
                 <strong>Нет данных</strong>
                 <span>Счётчики памяти недоступны</span>
             {% endif %}
+        </div>
+        <div class="metric">
+            <span>Процессор</span>
+            {% if cpu_percent != None %}
+                <strong>{{ cpu_percent }}%</strong>
+                <progress aria-label="Загрузка процессора" value="{{ cpu_percent }}" max="100"></progress>
+            {% else %}
+                <strong>Нет данных</strong>
+            {% endif %}
+            {% if cpu_count %}<span>Логических процессоров — {{ cpu_count }}</span>{% endif %}
         </div>
         <div class="metric">
             <span>Размер базы PostgreSQL</span>
@@ -38,7 +44,6 @@
         <dl>
             <dt>Версия сайта</dt><dd>{{ site_version }}</dd>
             <dt>Операционная система</dt><dd>{{ system }} · {{ machine }}</dd>
-            <dt>Видимых процессоров</dt><dd>{{ cpu|default:"Нет данных" }}</dd>
             <dt>Python</dt><dd>{{ python_version }}</dd>
             <dt>Django</dt><dd>{{ django_version }}</dd>
             <dt>PostgreSQL</dt><dd>{{ pg_version }}</dd>
