@@ -90,6 +90,11 @@ if [ -n "$previous" ]; then
 fi
 echo "$RELEASE" >../current
 echo "Active release $RELEASE"
+
+# При первом обновлении панель сразу увидит уже существующие резервные копии.
+if [ "$action" = deploy ] && [ -r ../backups ]; then
+    python3 deploy/backup_index.py || echo "Warning: backup index update failed" >&2
+fi
 if [ "$action" = deploy ] && [ -f ../auto-cleanup ] && [ -n "$previous" ]; then
     cleanup_images --apply || echo "Warning: image cleanup failed" >&2
 fi

@@ -24,6 +24,8 @@ services:
   web:
     mem_limit: 288m
     image: fbspb-web:${RELEASE:-current}
+    volumes:
+      - ../backup-index:/run/fbspb-backups:ro
     environment:
       DJANGO_ALLOWED_HOSTS: ${DOMAIN:?Set DOMAIN in .env}
       DJANGO_HTTPS: "1"

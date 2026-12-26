@@ -228,12 +228,15 @@ footer {
     }
 }
 
-.cookie-link {
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
     font-size: 14px;
     color: #d3e2ff;
 }
 
-.cookie-link:hover, .cookie-notice a {
+.footer-links a:hover, .cookie-notice a {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -381,7 +384,7 @@ main:has(> .cookie-notice button[hidden]) {
         gap: 20px;
     }
 
-    .cookie-link {
+    .footer-links {
         order: 1;
         width: 100%;
     }

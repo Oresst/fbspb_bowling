@@ -1,0 +1,487 @@
+.panel {
+    background: #f3f6fb;
+    min-height: 100vh;
+    --muted: #516480;
+    --line: #dfe6f1;
+}
+
+.panel header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+}
+
+.panel-bar, .site-link, .logout, .tabs a, .panel-heading,
+.primary, .file, .pagination, .document-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.panel-bar {
+    min-height: 78px;
+    gap: 22px;
+}
+
+.panel-label, .account-name {
+    border-left: 1px solid var(--line);
+    padding: 5px 0 5px 22px;
+    font-weight: bold;
+}
+
+.account-name {
+    max-width: 22%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.site-link, .logout, .account-name {
+    font-size: 14px;
+}
+
+.site-link {
+    margin-left: auto;
+    color: var(--muted);
+}
+
+.logout {
+    background: #edf3fc;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: bold;
+}
+
+.site-link svg, .file svg {
+    width: 16px;
+    height: 16px;
+}
+
+.logout svg {
+    width: 18px;
+    height: 18px;
+}
+
+.panel .tabs {
+    position: static;
+    display: flex;
+    padding: 0;
+    justify-content: flex-start;
+    gap: 32px;
+    box-shadow: none;
+    color: var(--muted);
+}
+
+.tabs a {
+    padding: 16px 0;
+    border-bottom: 3px solid transparent;
+}
+
+.tabs a[aria-current] {
+    color: var(--blue);
+    border-color: currentColor;
+}
+
+.panel main {
+    padding-block: 38px 64px;
+}
+
+.panel-heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.panel h1 {
+    font-size: clamp(32px, 4vw, 50px);
+    line-height: 1.16;
+}
+
+.panel h2 {
+    font-size: 25px;
+}
+
+.panel h2:before {
+    width: 5px;
+    box-shadow: 7px 0 var(--red);
+}
+
+.panel-heading span, .note, .empty p, .metric span, .login-form p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.sheet, .metric, .login-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px #132e5705;
+}
+
+.panel main a {
+    font-weight: bold;
+    color: var(--blue);
+}
+
+.panel main a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.site-link:hover, .logout:hover {
+    color: var(--blue);
+}
+
+.primary {
+    justify-content: center;
+    background: var(--blue);
+    color: white;
+    border-radius: 9px;
+    padding: 0 24px;
+    font-weight: bold;
+    min-height: 46px;
+}
+
+.primary:hover {
+    background: #063f99;
+}
+
+.panel :focus-visible:not(input[type="search"]), .document-search:focus-within {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.filters {
+    padding: 22px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+}
+
+.document-search, .panel select, .login-form input {
+    color: inherit;
+    font: inherit;
+    background: white;
+    border: 1px solid #cbd6e5;
+    border-radius: 9px;
+    padding: 0 14px;
+    height: 46px;
+    min-width: 0;
+}
+
+.document-search {
+    flex: 1 0 235px;
+}
+
+.document-search svg {
+    color: var(--muted);
+}
+
+.document-search input {
+    border: 0;
+    padding: 0;
+    outline: none;
+    font: inherit;
+    color: inherit;
+    width: 100%;
+}
+
+.panel select {
+    appearance: none;
+    background: url("../images/select-arrow.svg") no-repeat right 14px center;
+    padding-right: 38px;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.panel table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+    color: #405571;
+}
+
+.panel th, .panel td {
+    border-top: 1px solid #e6ecf5;
+    padding: 17px 24px;
+    line-height: 1.4;
+}
+
+.panel th {
+    font-size: 13px;
+    background: #f6f8fc;
+    color: var(--muted);
+}
+
+.panel td:first-child {
+    overflow-wrap: anywhere;
+    color: #091936;
+}
+
+.documents th:first-child {
+    width: 54%;
+}
+
+.documents td span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.file {
+    width: fit-content;
+    background: #eaf2ff;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.pagination {
+    justify-content: center;
+    padding: 18px;
+    gap: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.metric, .info {
+    padding: 24px;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.metric strong {
+    font: 700 32px/1.3 Oswald, sans-serif;
+}
+
+.metric progress {
+    accent-color: var(--blue);
+    width: 100%;
+    height: 12px;
+}
+
+.metric .connected {
+    color: #08714b;
+}
+
+.info dl {
+    margin: 20px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.info dt, .info dd {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.info dt {
+    color: var(--muted);
+}
+
+.info dd {
+    font-weight: bold;
+    text-align: right;
+}
+
+.empty {
+    padding: 36px 24px;
+}
+
+.empty p, .note {
+    margin-top: 14px;
+}
+
+.panel .warning {
+    background: #fff3e7;
+    color: #853c12;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.login-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 980px;
+    margin: 5vh auto 0;
+    box-shadow: 0 18px 54px #09193612;
+}
+
+.login-cover {
+    background: #03112c url("../images/hero.png") 75% center / cover;
+}
+
+.login-form {
+    padding: clamp(30px, 4vw, 58px);
+}
+
+.login-form p {
+    margin: 12px 0 24px;
+}
+
+.login-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+
+.login-form input, .login-form button {
+    width: 100%;
+}
+
+.login-form button {
+    margin: 24px 0 20px;
+}
+
+.login-form a {
+    font-size: 14px;
+}
+
+@media (max-width: 960px) {
+    .panel .wrap {
+        width: 92%;
+    }
+
+    .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 135px;
+    }
+
+    .document-search {
+        grid-column: 1 / -1;
+    }
+
+    .filters button:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .panel th, .panel td {
+        padding: 14px;
+    }
+
+    .metrics {
+        gap: 10px;
+    }
+
+    .metric {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 740px) {
+    .panel-label, .account-name, .tabs svg {
+        display: none;
+    }
+
+    .panel-bar {
+        gap: 12px;
+        min-height: 66px;
+    }
+
+    .panel .tabs {
+        justify-content: space-between;
+        font-size: 14px;
+        gap: 8px;
+    }
+
+    .panel main {
+        padding-block: 24px 40px;
+    }
+
+    .login-card, .metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .login-card {
+        margin-top: 0;
+    }
+
+    .login-cover {
+        height: 140px;
+        background-position: center 50%;
+    }
+
+    .login-form, .info, .empty {
+        padding: 20px;
+    }
+
+    .filters {
+        grid-template-columns: minmax(0, 1fr) 113px;
+        padding: 14px;
+        gap: 9px;
+        font-size: 16px;
+    }
+
+    .panel select {
+        padding: 0 26px 0 10px;
+        background-position: right 9px center;
+    }
+
+    .filters a {
+        text-align: center;
+    }
+
+    .panel table, .panel tbody {
+        display: block;
+    }
+
+    .panel thead {
+        display: none;
+    }
+
+    .panel tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 12px;
+        border-top: 1px solid var(--line);
+        padding: 16px;
+    }
+
+    .panel td {
+        border: none;
+        padding: 0;
+        font-size: 14px;
+    }
+
+    .documents td:first-child, .archives td:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .documents td:last-child {
+        grid-area: 2 / 2 / 4 / 3;
+        align-self: center;
+    }
+
+    .info dl {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .site-link svg {
+        display: none;
+    }
+
+    .logout {
+        padding: 9px;
+    }
+}

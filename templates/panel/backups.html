@@ -1,0 +1,44 @@
+{% extends "panel/base.html" %}
+{% block title %}Резервные копии БД{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>Резервные копии БД</h1>
+        <span>{% if updated %}Список от {{ updated|date:"d.m.Y H:i" }} МСК · {% endif %}<a href="{% url 'panel:backups' %}">Обновить</a></span>
+    </div>
+    {% if backups %}
+        <div class="metrics">
+            <div class="metric">
+                <span>Последняя копия</span>
+                <strong>{{ backups.0.created|date:"d.m.Y" }}</strong>
+                <span>{{ backups.0.created|date:"H:i" }} МСК</span>
+            </div>
+            <div class="metric"><span>Архивов в списке</span><strong>{{ backups|length }}</strong></div>
+            <div class="metric"><span>Общий размер</span><strong>{{ total_bytes|filesizeformat }}</strong></div>
+        </div>
+        {% if stale %}<p class="warning">Последняя копия в списке старше 26 часов. Проверьте выполнение задания на сервере.</p>{% endif %}
+        <div class="sheet">
+            <table class="archives" aria-label="Архивы PostgreSQL">
+                <thead><tr><th>Архив</th><th>Дата и время (МСК)</th><th>Размер</th></tr></thead>
+                <tbody>
+                    {% for file in backups %}
+                        <tr><td><strong>{{ file.name }}</strong></td><td>{{ file.created|date:"d.m.Y H:i" }}</td><td>{{ file.size|filesizeformat }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="sheet empty">
+            {% if index_missing %}
+                <h2>Список копий не подключён</h2>
+                <p>После запуска серверного задания резервного копирования здесь появятся имена, даты и размеры архивов.</p>
+            {% elif index_error %}
+                <h2>Не удалось прочитать список копий</h2>
+                <p>Проверьте журнал резервного копирования и доступ к файлу списка на сервере.</p>
+            {% else %}
+                <h2>Архивы не найдены</h2>
+                <p>В последнем списке нет завершённых копий PostgreSQL.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+    <p class="note">В копии PostgreSQL не входят файлы из MinIO. Содержимое архивов через панель недоступно.</p>
+{% endblock %}

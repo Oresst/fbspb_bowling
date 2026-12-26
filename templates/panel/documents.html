@@ -1,0 +1,61 @@
+{% extends "panel/base.html" %}
+{% block title %}Документы федерации{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>Документы федерации</h1>
+        <span>Найдено {{ paginator.count }}</span>
+    </div>
+    <div class="sheet">
+        <form class="filters" method="get" role="search">
+            <label class="document-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" name="q" maxlength="150" aria-label="Поиск по названию или имени файла"
+                       placeholder="Название или имя файла" value="{{ query }}">
+            </label>
+            <select name="type" aria-label="Тип документа">
+                <option value="">Все типы</option>
+                {% for value, label in types %}
+                    <option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="year" aria-label="Год">
+                <option value="">Все годы</option>
+                {% for value in years %}
+                    <option value="{{ value }}"{% if value|stringformat:"s" == year %} selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+            <button class="primary" type="submit">Найти</button>
+            {% if query or kind or year %}<a href="{% url 'panel:documents' %}">Сбросить</a>{% endif %}
+        </form>
+        {% if object_list %}
+            <table class="documents" aria-label="Документы федерации">
+                <thead><tr><th>Документ</th><th>Тип</th><th>Год</th><th>Файл</th></tr></thead>
+                <tbody>
+                    {% for doc in object_list %}
+                        <tr>
+                            <td><strong>{{ doc.title }}</strong>{% if doc.filename %}<span>{{ doc.filename }}</span>{% endif %}</td>
+                            <td>{{ doc.get_type_display }}</td>
+                            <td>{{ doc.year }}</td>
+                            <td>
+                                <a class="file" href="{{ doc.file_key.url }}" target="_blank" rel="noopener"
+                                   aria-label="Открыть {{ doc.title }} ({{ doc.extension }})">
+                                    {{ doc.extension }}
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H6m13 0v13"/></svg>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if is_paginated %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Назад</a>{% endif %}
+                    <span>{{ page_obj.number }} из {{ paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Далее</a>{% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="empty">{% if query or kind or year %}Ничего не найдено. Измените фильтры или сбросьте их.{% else %}Документов пока нет.{% endif %}</p>
+        {% endif %}
+    </div>
+{% endblock %}

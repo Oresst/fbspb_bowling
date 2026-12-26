@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% block title %}Сервер{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>Сервер</h1>
+        <span>На {{ checked|date:"H:i:s" }} МСК · <a href="{% url 'panel:server' %}">Обновить</a></span>
+    </div>
+    <div class="metrics">
+        <div class="metric">
+            <span>Свободно на диске приложения</span>
+            <strong>{{ disk.free|filesizeformat }}</strong>
+            <progress aria-label="Занято на диске" value="{{ disk.used }}" max="{{ disk.total }}"></progress>
+            <span>Занято {{ disk.used|filesizeformat }} из {{ disk.total|filesizeformat }}</span>
+        </div>
+        <div class="metric">
+            <span>Память контейнера web</span>
+            {% if memory_used != None %}
+                <strong>{{ memory_used|filesizeformat }}</strong>
+                {% if memory_limit %}
+                    <progress aria-label="Использование памяти" value="{{ memory_used }}" max="{{ memory_limit }}"></progress>
+                    <span>Лимит {{ memory_limit|filesizeformat }}</span>
+                {% else %}
+                    <span>Без отдельного лимита</span>
+                {% endif %}
+            {% else %}
+                <strong>Нет данных</strong>
+                <span>Счётчики памяти недоступны</span>
+            {% endif %}
+        </div>
+        <div class="metric">
+            <span>Размер базы PostgreSQL</span>
+            <strong>{{ pg_bytes|filesizeformat }}</strong>
+            <span class="connected">База доступна</span>
+        </div>
+    </div>
+    <div class="sheet info">
+        <h2>Среда приложения</h2>
+        <dl>
+            <dt>Версия сайта</dt><dd>{{ site_version }}</dd>
+            <dt>Операционная система</dt><dd>{{ system }} · {{ machine }}</dd>
+            <dt>Видимых процессоров</dt><dd>{{ cpu|default:"Нет данных" }}</dd>
+            <dt>Python</dt><dd>{{ python_version }}</dd>
+            <dt>Django</dt><dd>{{ django_version }}</dd>
+            <dt>PostgreSQL</dt><dd>{{ pg_version }}</dd>
+            <dt>Запуск PostgreSQL</dt><dd>{{ pg_started|date:"d.m.Y H:i" }} МСК</dd>
+        </dl>
+    </div>
+{% endblock %}

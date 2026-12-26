@@ -75,7 +75,10 @@
                     <img alt="" src="{% static 'images/logo.png' %}" />
                     ФБСПБ
                 </a>
-                <a class="cookie-link" href="{% url 'core:cookies' %}">Файлы cookie</a>
+                <div class="footer-links">
+                    <a href="{% url 'core:cookies' %}">Файлы cookie</a>
+                    <a href="{% url 'panel:documents' %}">Вход для сотрудников</a>
+                </div>
                 <div class="social">
                     <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
                         <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>
