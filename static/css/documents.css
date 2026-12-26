@@ -133,6 +133,12 @@ main {
 }
 
 .filters select {
+    appearance: none;
+    background-image: url("../images/select-arrow.svg");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+    text-overflow: ellipsis;
     cursor: pointer;
 }
 
@@ -260,6 +266,11 @@ main {
         gap: 8px;
     }
 
+    .filters select {
+        background-position: right 11px center;
+        padding-right: 30px;
+    }
+
     .year-select {
         width: 125px;
     }
@@ -298,7 +309,7 @@ main {
     .filters select {
         width: 100%;
         max-width: none;
-        padding: 0 8px;
+        padding-left: 10px;
         font-size: 14px;
         height: 44px;
     }
@@ -335,5 +346,13 @@ main {
     .file-year {
         margin: 0;
         font-size: 13px;
+    }
+}
+
+@media (forced-colors: active) {
+    .filters select {
+        appearance: auto;
+        background-image: none;
+        padding-right: 0;
     }
 }
