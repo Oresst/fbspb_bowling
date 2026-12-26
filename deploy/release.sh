@@ -4,9 +4,51 @@ set -eu
 cd "$(dirname "$0")/.."
 exec 8>../release.lock
 flock -n 8 || exit 1
+
+is_release_tag() {
+    case "$1" in *[!0-9]*) return 1 ;; esac
+    [ "${#1}" -eq 14 ]
+}
+
+cleanup_images() {
+    current_tag=$(cat ../current) || return 1
+    previous_tag=$(cat ../previous) || return 1
+    if ! is_release_tag "$current_tag" || ! is_release_tag "$previous_tag" || [ "$current_tag" = "$previous_tag" ]; then
+        echo "Invalid release tags in current or previous" >&2
+        return 1
+    fi
+    docker image inspect "fbspb-web:$current_tag" "fbspb-web:$previous_tag" >/dev/null || return 1
+    tags=$(docker image ls fbspb-web --format '{{.Tag}}') || return 1
+    count=0
+    for tag in $tags; do
+        is_release_tag "$tag" || continue
+        case "$tag" in "$current_tag"|"$previous_tag") continue ;; esac
+        image="fbspb-web:$tag"
+        containers=$(docker container ls -aq --filter "ancestor=$image") || return 1
+        [ -z "$containers" ] || continue
+        if [ "$1" = --apply ]; then
+            docker image rm "$image" || return 1
+        else
+            echo "Would remove $image"
+        fi
+        count=$((count + 1))
+    done
+    if [ "$count" -eq 0 ]; then
+        echo "No unused release images"
+    fi
+}
+
 previous=$(cat ../current 2>/dev/null || true)
 action=${1:-deploy}
 case "$action" in
+    cleanup)
+        if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --apply ]; }; then
+            echo "Usage: $0 cleanup [--apply]" >&2
+            exit 2
+        fi
+        cleanup_images "${2:-}"
+        exit 0
+        ;;
     deploy)
         RELEASE=$(date -u +%Y%m%d%H%M%S)
         export RELEASE
@@ -21,7 +63,7 @@ case "$action" in
         export RELEASE
         docker image inspect "fbspb-web:$RELEASE" >/dev/null
         ;;
-    *) echo "Usage: $0 [deploy|rollback]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [deploy|rollback|cleanup [--apply]]" >&2; exit 2 ;;
 esac
 activate() {
     deploy/compose up -d --wait --wait-timeout 120 --no-build --no-deps web || return 1
@@ -48,3 +90,6 @@ if [ -n "$previous" ]; then
 fi
 echo "$RELEASE" >../current
 echo "Active release $RELEASE"
+if [ "$action" = deploy ] && [ -f ../auto-cleanup ] && [ -n "$previous" ]; then
+    cleanup_images --apply || echo "Warning: image cleanup failed" >&2
+fi
