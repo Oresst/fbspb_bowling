@@ -56,6 +56,17 @@
 
         <main>
             {% block content %}{% endblock %}
+
+            {% if request.resolver_match.url_name != 'cookies' %}
+                <div class="cookie-notice" role="region" aria-label="Использование файлов cookie">
+                    <p>
+                        Мы используем технические cookie для входа в панель управления и защиты форм.
+                        <a href="{% url 'core:cookies' %}">Подробнее о cookie</a>
+                    </p>
+                    <button type="button" hidden>Понятно</button>
+                </div>
+                <script src="{% static 'js/cookie-notice.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+            {% endif %}
         </main>
 
         <footer>
@@ -64,6 +75,7 @@
                     <img alt="" src="{% static 'images/logo.png' %}" />
                     ФБСПБ
                 </a>
+                <a class="cookie-link" href="{% url 'core:cookies' %}">Файлы cookie</a>
                 <div class="social">
                     <a href="https://vk.com/fbpiter" aria-label="ВКонтакте">
                         <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#vk" /></svg>

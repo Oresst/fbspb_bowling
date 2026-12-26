@@ -90,5 +90,9 @@ class ContactsView(TemplateView):
     template_name = "core/contacts.html"
 
 
+class CookiesView(TemplateView):
+    template_name = "core/cookies.html"
+
+
 class PaymentView(TemplateView):
     template_name = "core/payment.html"

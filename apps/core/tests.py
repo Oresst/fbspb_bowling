@@ -160,6 +160,29 @@ class ContactsTests(SimpleTestCase):
         self.assertContains(leadership, 'href="/contacts/"', count=2)
 
 
+class CookieNoticeTests(SimpleTestCase):
+    @override_settings(SITE_VERSION="2.3.4")
+    def test_notice_and_footer_link_on_public_pages(self):
+        for page in ("core:contacts", "core:goals"):
+            with self.subTest(page=page):
+                response = self.client.get(reverse(page))
+                self.assertContains(response, 'class="cookie-notice"', count=1)
+                self.assertContains(response, 'href="/cookies/"', count=2)
+                self.assertContains(response, '/static/js/cookie-notice.js?version=2.3.4')
+                self.assertFalse(response.cookies)
+        self.assertIsNotNone(finders.find("js/cookie-notice.js"))
+
+    def test_cookie_details_accessible_without_notice_or_database(self):
+        response = self.client.get(reverse("core:cookies"))
+        self.assertTemplateUsed(response, "core/cookies.html")
+        self.assertNotContains(response, 'class="cookie-notice"')
+        self.assertNotContains(response, "cookie-notice.js")
+        for name in ("sessionid", "csrftoken", "messages", "fbspb.cookieNotice"):
+            self.assertContains(response, name)
+        self.assertFalse(response.cookies)
+        self.assertIsNotNone(finders.find("css/cookies.css"))
+
+
 class PaymentTests(SimpleTestCase):
     @override_settings(SITE_VERSION="2.3.4")
     def test_payment_codes_and_navigation(self):

@@ -1,0 +1,38 @@
+main {
+    border-top: 1px solid #dfe6f1;
+}
+
+.cookies {
+    max-width: 780px;
+    padding-block: 32px 64px;
+    overflow-wrap: anywhere;
+}
+
+.cookies p a {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.cookies h1 {
+    margin-bottom: 22px;
+    font-size: clamp(42px, 6vw, 72px);
+}
+
+.cookies h2 {
+    margin: 36px 0 16px;
+    font-size: clamp(24px, 3vw, 32px);
+}
+
+.cookies p, .cookies dl {
+    line-height: 1.6;
+}
+
+.cookies p, .cookies dd {
+    color: #435472;
+    margin: 0 0 16px;
+}
+
+.cookies dt {
+    font-weight: bold;
+}
