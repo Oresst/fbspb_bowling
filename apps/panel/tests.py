@@ -46,6 +46,17 @@ class PanelTests(TestCase):
         self.assertRedirects(self.client.post("/panel/logout/"), "/panel/login/")
         self.assertRedirects(self.client.get("/panel/"), "/panel/login/?next=/panel/")
 
+    def test_signed_in_user_skips_login_form(self):
+        self.client.force_login(self.admin)
+        login = reverse("panel:login")
+        self.assertRedirects(self.client.get(login), "/panel/")
+        self.assertRedirects(self.client.get(login, {"next": "/panel/server/"}), "/panel/server/")
+        for target in (login, login + "?next=/panel/", "https://example.org/"):
+            with self.subTest(target=target):
+                self.assertRedirects(self.client.get(login, {"next": target}), "/panel/")
+        self.client.post("/panel/logout/")
+        self.assertContains(self.client.get(login), "Войти в панель")
+
     def test_panel_entry_only_on_authenticated_home(self):
         entry = 'class="panel-entry" href="/panel/"'
         self.assertNotContains(self.client.get("/"), entry)

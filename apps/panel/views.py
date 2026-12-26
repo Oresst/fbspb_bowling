@@ -1,5 +1,6 @@
 import logging
 from pathlib import PurePosixPath
+from urllib.parse import urlsplit
 
 from boto3.exceptions import S3UploadFailedError
 from botocore.exceptions import BotoCoreError, ClientError
@@ -37,6 +38,14 @@ class PanelLogin(LoginView):
     template_name = "panel/login.html"
     authentication_form = PanelAuthenticationForm
     next_page = "panel:documents"
+    redirect_authenticated_user = True
+
+    def get_redirect_url(self):
+        target = super().get_redirect_url()
+        # Ссылка на саму форму в next не должна зациклить перенаправление.
+        if urlsplit(target).path.rstrip("/") == self.request.path.rstrip("/"):
+            return ""
+        return target
 
 
 @method_decorator(never_cache, name="dispatch")
