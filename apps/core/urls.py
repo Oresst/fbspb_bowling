@@ -4,11 +4,14 @@ from apps.athletes.views import ProfileView, RatingView, StatisticView
 from apps.documents.views import DocumentsView, RegulationsView, document_download, document_section
 from apps.news.views import NewsDetailView, NewsView
 from apps.tournaments.views import ResultsView
-from .views import CalendarView, ContactsView, CookiesView, GoalsView, HomeView, LeadershipView, PaymentView
+from .views import (
+    CalendarView, ContactsView, CookiesView, GoalsView, HomeView, LeadershipView, PaymentView, holiday_settings,
+)
 
 app_name = "core"
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
+    path("holidays.json", holiday_settings, name="holiday_settings"),
     path("news/", NewsView.as_view(), name="news"),
     path("news/<int:pk>/", NewsDetailView.as_view(), name="news_detail"),
     path("calendar/", CalendarView.as_view(), name="calendar"),

@@ -13,12 +13,13 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView, View
 
+from apps.core.models import HolidaySettings
 from apps.documents.models import Document, DocumentType
 from apps.news.information import render_information
 from apps.news.models import News
@@ -202,6 +203,18 @@ class NewsCreate(NewsWrite, CreateView):
 
 class NewsUpdate(NewsWrite, UpdateView):
     success_message = "Новость «%(title)s» обновлена."
+
+
+class Holidays(PanelAccess, SuccessMessageMixin, UpdateView):
+    template_name = "panel/holidays.html"
+    model = HolidaySettings
+    fields = ("enabled",)
+    success_url = reverse_lazy("panel:holidays")
+    success_message = "Праздничное оформление сохранено."
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_object(self, queryset=None):
+        return HolidaySettings.for_theme(HolidaySettings.Theme.NEW_YEAR)
 
 
 class Server(PanelAccess, TemplateView):

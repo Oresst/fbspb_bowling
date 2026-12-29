@@ -1,0 +1,218 @@
+/* Декор не меняет высоту шапки и не перекрывает элементы управления. */
+.new-year > header, .new-year .holiday-brand {
+    background: linear-gradient(115deg, #e3f2ff, white 32%, white 72%, #e3f2ff);
+}
+
+.new-year > header .brand, .new-year .holiday-brand .brand,
+.new-year section.hero, .new-year .holiday-banner {
+    position: relative;
+}
+
+.new-year > header .brand::before, .new-year .holiday-brand .brand::before {
+    content: "";
+    position: absolute;
+    top: -9%;
+    left: -10%;
+    width: 36%;
+    aspect-ratio: 5 / 3;
+    background: url("../images/holiday-hat.svg") no-repeat center / contain;
+    pointer-events: none;
+}
+
+.new-year > header::after, .new-year .holiday-banner::before,
+.new-year footer::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 27px;
+    background: url("../images/holiday-lights.svg") repeat-x center top / auto 100%;
+    pointer-events: none;
+}
+
+.new-year > header::after {
+    z-index: -1;
+}
+
+.new-year footer {
+    position: relative;
+    background: linear-gradient(105deg, #032443, #071633 52%, #073957);
+}
+
+.new-year footer::before, .new-year .holiday-banner::before {
+    top: 0;
+}
+
+.new-year section.hero::after, .new-year .holiday-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 2%;
+    width: clamp(175px, 22vw, 385px);
+    aspect-ratio: 320 / 230;
+    background: url("../images/holiday-ornaments.svg") no-repeat top right / contain;
+    pointer-events: none;
+}
+
+.new-year section.hero h1 span, .new-year .holiday-banner span {
+    color: #ffdc92;
+}
+
+.holiday-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+@media (max-width: 640px) {
+    .new-year section.hero::after {
+        width: 32vw;
+    }
+
+    .new-year > header::after, .new-year footer::before {
+        height: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .new-year > header::after, .new-year .holiday-banner::before, .new-year footer::before {
+        background-image: url("../images/holiday-lights.svg#still");
+    }
+}
+
+@media print {
+    .holiday-snow, .new-year > header::after, .new-year footer::before,
+    .new-year > header .brand::before, .new-year section.hero::after {
+        display: none;
+    }
+}
+
+/* Настройки и локальный предпросмотр в панели. */
+.holiday-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: clamp(24px, 4vw, 64px);
+    padding: clamp(20px, 3vw, 40px);
+}
+
+.holiday-options label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+    padding-block: 24px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.holiday-options strong {
+    display: block;
+    color: #091936;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.holiday-options input {
+    appearance: none;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: 20px;
+    background: #718199;
+    margin: 0;
+    padding: 3px;
+    cursor: pointer;
+}
+
+.holiday-options input::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+}
+
+.holiday-options input:checked {
+    background: var(--blue);
+}
+
+.holiday-options input:checked::before {
+    transform: translateX(20px);
+}
+
+.holiday-options button {
+    margin-top: 20px;
+}
+
+.holiday-preview {
+    position: relative;
+    overflow: hidden;
+    margin-top: 24px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    container-type: inline-size;
+}
+
+.holiday-preview .holiday-snow {
+    position: absolute;
+}
+
+.holiday-brand {
+    display: flex;
+    padding: 9px 6%;
+}
+
+.holiday-brand .brand {
+    font-size: 22px;
+}
+
+.holiday-brand img {
+    width: 46px;
+}
+
+.holiday-banner {
+    position: relative;
+    padding: 14% 6%;
+    color: white;
+    font: 700 7.8cqw/1.1 Oswald, sans-serif;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #020a24ee, #020a2480 50%, transparent 85%),
+                url("../images/hero-venom.jpg") center / cover #030b26;
+}
+
+.holiday-banner span {
+    display: block;
+    font-size: 52%;
+    margin-top: 2.5%;
+    color: #a8d6ff;
+}
+
+.new-year .holiday-banner::after {
+    width: 29%;
+}
+
+.new-year .holiday-banner::before {
+    height: 16px;
+}
+
+@media (max-width: 820px) {
+    .holiday-settings {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (forced-colors: active) {
+    .holiday-options input {
+        appearance: auto;
+    }
+
+    .holiday-options input::before {
+        display: none;
+    }
+}

@@ -8,6 +8,8 @@
         <link rel="icon" href="{% static 'images/logo.png' %}" />
         <link rel="stylesheet" href="{% static 'css/base.css' %}?version={{ site_version|urlencode:'' }}" />
         {% block styles %}{% endblock %}
+        <link rel="stylesheet" href="{% static 'css/holidays.css' %}?version={{ site_version|urlencode:'' }}" />
+        <script src="{% static 'js/holidays.js' %}?version={{ site_version|urlencode:'' }}" data-settings="{% url 'core:holiday_settings' %}" defer></script>
     </head>
 
     <body id="top">
@@ -47,14 +49,18 @@
                     <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
                         <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
                     </a>
-                    {% if request.resolver_match.url_name == 'home' and user.is_staff and user.is_superuser %}
-                        <a class="panel-entry" href="{% url 'panel:documents' %}"
+                    {% if request.resolver_match.url_name == 'home' %}
+                        {% url 'panel:documents' as panel_entry_url %}
+                    {% elif request.resolver_match.url_name == 'news' or request.resolver_match.url_name == 'news_detail' %}
+                        {% url 'panel:news' as panel_entry_url %}
+                    {% endif %}
+                    {% if panel_entry_url and user.is_staff and user.is_superuser %}
+                        <a class="panel-entry" href="{{ panel_entry_url }}"
                            aria-label="Вход в панель управления" title="Вход в панель управления">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <circle cx="12" cy="8" r="4"/>
                                 <path d="M4 21v-1a8 6 0 0 1 16 0v1"/>
                             </svg>
-                            <span>В панель</span>
                         </a>
                     {% endif %}
                 </div>

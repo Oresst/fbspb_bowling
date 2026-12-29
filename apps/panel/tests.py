@@ -12,9 +12,11 @@ from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
-from apps.core.models import Year
+from apps.core.models import HolidaySettings, Year
 from apps.documents.models import Document, DocumentType
+from apps.news.models import News
 from apps.tournaments.models import Calendar
 from deploy.backup_index import publish
 from .status import _cpu_percent, _memory
@@ -35,7 +37,7 @@ class PanelTests(TestCase):
         cls.staff = users.create_user(username="editor", password="test-password", is_staff=True)
 
     def test_anonymous_redirect_and_post_login_logout(self):
-        for page in ("documents", "news", "news_create", "news_preview", "server", "backups"):
+        for page in ("documents", "news", "news_create", "news_preview", "holidays", "server", "backups"):
             url = reverse("panel:" + page)
             self.assertRedirects(self.client.get(url), "/panel/login/?next=" + url)
         self.assertEqual(Client(enforce_csrf_checks=True).post("/panel/login/").status_code, 403)
@@ -56,7 +58,7 @@ class PanelTests(TestCase):
         self.client.post("/panel/logout/")
         self.assertContains(self.client.get(login), "Войти в панель")
 
-    def test_panel_entry_only_on_authenticated_home(self):
+    def test_panel_entry_on_authenticated_home(self):
         entry = 'class="panel-entry" href="/panel/"'
         self.assertNotContains(self.client.get("/"), entry)
         self.client.force_login(self.admin)
@@ -64,9 +66,21 @@ class PanelTests(TestCase):
         self.assertContains(response, entry, count=1)
         header = response.content.decode().split("</header>")[0]
         self.assertLess(header.index('aria-label="YouTube"'), header.index(entry))
+        self.assertNotIn("В панель", header)
         self.assertNotContains(self.client.get("/documents/"), entry)
         self.client.post("/panel/logout/")
         self.assertNotContains(self.client.get("/"), entry)
+
+    def test_news_panel_icon_on_list_and_detail(self):
+        article = News.objects.create(title="Объявление", published_at=timezone.now())
+        pages = (reverse("core:news"), reverse("core:news_detail", args=[article.pk]))
+        for url in pages:
+            self.assertNotContains(self.client.get(url), 'class="panel-entry"')
+        self.client.force_login(self.admin)
+        for url in pages:
+            response = self.client.get(url)
+            self.assertContains(response, 'class="panel-entry" href="/panel/news/"', count=1)
+            self.assertNotContains(response, "В панель")
 
     def test_account_name_uses_profile_with_login_as_fallback(self):
         self.client.force_login(self.admin)
@@ -83,12 +97,46 @@ class PanelTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.client.force_login(self.staff)
         self.assertNotContains(self.client.get("/"), 'class="panel-entry"')
-        for page in ("documents", "news", "news_create", "news_preview", "server", "backups"):
+        for page in ("documents", "news", "news_create", "news_preview", "holidays", "server", "backups"):
             url = reverse("panel:" + page)
             self.assertEqual(self.client.get(url).status_code, 403)
             self.assertEqual(self.client.post(url, {"title": "Проверка"}).status_code, 403)
         edit = reverse("panel:news_edit", args=[1])
         self.assertEqual(self.client.post(edit, {"title": "Проверка"}).status_code, 403)
+
+    def test_one_switch_controls_the_entire_holiday_theme(self):
+        url = reverse("panel:holidays")
+        settings_url = reverse("core:holiday_settings")
+        visitor = Client()
+        initial = visitor.get(settings_url)
+        self.assertEqual(initial.json(), {"new_year": True})
+        self.assertIn("no-store", initial["Cache-Control"])
+        self.assertEqual(visitor.post(settings_url, {}).status_code, 405)
+        self.assertContains(visitor.get("/news/"), f'data-settings="{settings_url}"')
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get("/panel/"), f'href="{url}"')
+        response = self.client.get(url)
+        self.assertContains(response, 'class="holiday-preview"')
+        self.assertNotContains(response, 'data-settings=')
+        self.assertContains(response, 'type="checkbox"', count=1)
+        self.assertContains(response, 'name="enabled"')
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                data = {"enabled": "on"} if enabled else {}
+                self.assertRedirects(self.client.post(url, data), url)
+                self.assertEqual(HolidaySettings.objects.count(), 1)
+                theme = HolidaySettings.objects.get(theme=HolidaySettings.Theme.NEW_YEAR)
+                self.assertEqual(theme.enabled, enabled)
+                self.assertEqual(visitor.get(settings_url).json(), {"new_year": enabled})
+                self.assertEqual(self.client.get(url).context["form"].initial, {"enabled": enabled})
+
+    def test_holidays_require_csrf_and_superuser(self):
+        url = reverse("panel:holidays")
+        self.assertEqual(self.client.post(url).status_code, 302)
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.admin)
+        self.assertEqual(csrf_client.post(url).status_code, 403)
+        self.assertTrue(HolidaySettings.objects.get(theme=HolidaySettings.Theme.NEW_YEAR).enabled)
 
     def test_document_filters_and_pagination(self):
         self.client.force_login(self.admin)

@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block title %}Праздники{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/holidays.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>Праздники</h1>
+        <a href="{% url 'core:home' %}" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    </div>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    <form class="sheet holiday-settings" method="post">
+        {% csrf_token %}
+        <div class="holiday-options">
+            <h2>{{ object.get_theme_display }}</h2>
+            {{ form.non_field_errors }}
+            <label>
+                <span><strong>Новогодняя тема</strong>Мерцающая гирлянда, падающий снег, праздничный логотип и ёлочные шары на главной.</span>
+                {{ form.enabled }}
+            </label>
+            {{ form.enabled.errors }}
+            <p class="note">После сохранения посетители увидят изменения при следующей загрузке страницы.</p>
+            <button class="primary" type="submit">Сохранить изменения</button>
+        </div>
+        <div class="holiday-example" hidden>
+            <h2>Предпросмотр</h2>
+            <div class="holiday-preview" aria-hidden="true">
+                <div class="holiday-brand"><span class="brand"><img src="{% static 'images/logo.png' %}" alt="">ФБСПБ</span></div>
+                <div class="holiday-banner">Федерация<br>боулинга<span>Санкт-Петербурга</span></div>
+            </div>
+        </div>
+    </form>
+    <script src="{% static 'js/holidays.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

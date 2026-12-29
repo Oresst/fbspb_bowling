@@ -3,14 +3,25 @@ from functools import cached_property
 from operator import itemgetter
 
 from django.core.serializers.json import DjangoJSONEncoder
+from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.dates import MONTHS
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 from django.views.generic import TemplateView
 
 from apps.athletes.standings import get_standings, has_deductions
 from apps.documents.models import Document, DocumentType
 from apps.news.catalog import archive, archive_card, database_card, published_news
 from apps.tournaments.models import Calendar
+from .models import HolidaySettings
+
+
+@never_cache
+@require_safe
+def holiday_settings(request):
+    theme = HolidaySettings.for_theme(HolidaySettings.Theme.NEW_YEAR)
+    return JsonResponse({"new_year": theme.enabled})
 
 
 class CalendarContextMixin:

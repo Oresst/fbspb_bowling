@@ -1,0 +1,45 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="240" height="32" viewBox="0 0 240 32">
+  <style>
+    @keyframes shimmer {
+      0%, 100% { color: #ff405e; }
+      20% { color: #ffd557; }
+      40% { color: #47f4bd; }
+      60% { color: #48bdff; }
+      80% { color: #de8aff; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .32; }
+    }
+    svg:not(:target) use {
+      animation: shimmer 8s linear infinite, blink 2s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+  </style>
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="halo" maskUnits="userSpaceOnUse" x="-14" y="-14" width="28" height="28">
+      <circle r="13" fill="url(#glow)"/>
+    </mask>
+    <g id="lamp">
+      <circle r="13" fill="currentColor" mask="url(#halo)"/>
+      <path fill="#244559" d="M-2-8h4v6h-4z"/>
+      <ellipse rx="3.4" ry="4.8" fill="currentColor"/>
+      <ellipse cx="-1" cy="-.7" rx="1.2" ry="2.8" fill="#fff" opacity=".85"/>
+    </g>
+  </defs>
+  <path d="M0 1Q60 23 120 1Q180 23 240 1" fill="none" stroke="#163949" stroke-width="1.5"/>
+  <use href="#lamp" transform="translate(12 11) rotate(16)" color="#ff535b" style="--delay:-8s"/>
+  <use href="#lamp" transform="translate(36 16) rotate(8)" color="#ffe39a" style="--delay:-7.2s"/>
+  <use href="#lamp" transform="translate(60 18)" color="#83dcff" style="--delay:-6.4s"/>
+  <use href="#lamp" transform="translate(84 16) rotate(-8)" color="#fff4bb" style="--delay:-5.6s"/>
+  <use href="#lamp" transform="translate(108 11) rotate(-16)" color="#ff7862" style="--delay:-4.8s"/>
+  <use href="#lamp" transform="translate(132 11) rotate(16)" color="#ffdf75" style="--delay:-4s"/>
+  <use href="#lamp" transform="translate(156 16) rotate(8)" color="#72eddb" style="--delay:-3.2s"/>
+  <use href="#lamp" transform="translate(180 18)" color="#fff5b7" style="--delay:-2.4s"/>
+  <use href="#lamp" transform="translate(204 16) rotate(-8)" color="#ff5262" style="--delay:-1.6s"/>
+  <use href="#lamp" transform="translate(228 11) rotate(-16)" color="#fff2a5" style="--delay:-.8s"/>
+</svg>

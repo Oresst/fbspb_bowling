@@ -66,7 +66,8 @@
     display: flex;
     padding: 0;
     justify-content: flex-start;
-    gap: 32px;
+    flex-wrap: wrap;
+    gap: clamp(14px, 3vw, 32px);
     box-shadow: none;
     color: var(--muted);
 }
@@ -701,11 +702,21 @@
     }
 }
 
-/* Новости */
-.panel .tabs {
-    flex-wrap: wrap;
+@media (max-width: 440px) {
+    .panel .tabs {
+        justify-content: center;
+        gap: 0 18px;
+    }
+
+    .tabs a {
+        flex-basis: 27%;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 10px 0;
+    }
 }
 
+/* Новости */
 .news-filter {
     display: flex;
 }

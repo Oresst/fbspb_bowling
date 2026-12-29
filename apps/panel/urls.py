@@ -15,6 +15,7 @@ urlpatterns = [
     path("news/new/", views.NewsCreate.as_view(), name="news_create"),
     path("news/preview/", views.NewsPreview.as_view(), name="news_preview"),
     path("news/<int:pk>/edit/", views.NewsUpdate.as_view(), name="news_edit"),
+    path("holidays/", views.Holidays.as_view(), name="holidays"),
     path("server/", views.Server.as_view(), name="server"),
     path("backups/", views.Backups.as_view(), name="backups"),
 ]
