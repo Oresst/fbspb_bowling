@@ -33,10 +33,9 @@ class PanelTests(TestCase):
         users = get_user_model().objects
         cls.admin = users.create_superuser(username="manager", password="test-password")
         cls.staff = users.create_user(username="editor", password="test-password", is_staff=True)
-        cls.view_doc = Permission.objects.get(content_type__app_label="documents", codename="view_document")
 
     def test_anonymous_redirect_and_post_login_logout(self):
-        for page in ("documents", "server", "backups"):
+        for page in ("documents", "news", "news_create", "news_preview", "server", "backups"):
             url = reverse("panel:" + page)
             self.assertRedirects(self.client.get(url), "/panel/login/?next=" + url)
         self.assertEqual(Client(enforce_csrf_checks=True).post("/panel/login/").status_code, 403)
@@ -77,21 +76,19 @@ class PanelTests(TestCase):
         self.admin.save(update_fields=["first_name", "last_name"])
         self.assertContains(self.client.get("/panel/"), '<span class="account-name">Иван Петров</span>')
 
-    def test_staff_without_permission_denied_and_no_external_redirect(self):
-        data = {"username": "editor", "password": "test-password", "next": "https://example.org/"}
+    def test_panel_requires_superuser_even_with_all_model_permissions(self):
+        self.staff.user_permissions.set(Permission.objects.all())
+        data = {"username": "editor", "password": "test-password"}
         self.assertContains(self.client.post("/panel/login/", data), "Не удалось войти")
         self.assertNotIn("_auth_user_id", self.client.session)
-        self.staff.user_permissions.add(self.view_doc)
-        self.assertRedirects(self.client.post("/panel/login/", data), "/panel/")
-        response = self.client.get("/panel/")
-        self.assertNotContains(response, "/panel/server/")
-        self.assertNotContains(response, "/panel/backups/")
-        self.assertContains(response, "Документов пока нет")
-        for url in ("/panel/server/", "/panel/backups/"):
+        self.client.force_login(self.staff)
+        self.assertNotContains(self.client.get("/"), 'class="panel-entry"')
+        for page in ("documents", "news", "news_create", "news_preview", "server", "backups"):
+            url = reverse("panel:" + page)
             self.assertEqual(self.client.get(url).status_code, 403)
-        self.staff.is_staff = False
-        self.staff.save()
-        self.assertEqual(self.client.get("/panel/").status_code, 403)
+            self.assertEqual(self.client.post(url, {"title": "Проверка"}).status_code, 403)
+        edit = reverse("panel:news_edit", args=[1])
+        self.assertEqual(self.client.post(edit, {"title": "Проверка"}).status_code, 403)
 
     def test_document_filters_and_pagination(self):
         self.client.force_login(self.admin)
@@ -184,26 +181,17 @@ class PanelTests(TestCase):
         doc.refresh_from_db()
         self.assertEqual((doc.title, doc.file_key.name), ("Положение", "old.pdf"))
 
-    def test_document_operations_require_individual_permissions(self):
+    def test_document_operations_require_superuser_and_csrf(self):
         doc = Document.objects.create(year=Year.objects.create(year=2026), type="policy",
                                       title="Договор", file_key="file.pdf")
         create = reverse("panel:document_create")
         edit = reverse("panel:document_edit", args=[doc.pk])
         delete = reverse("panel:document_delete", args=[doc.pk])
-        self.staff.user_permissions.add(self.view_doc)
+        self.staff.user_permissions.set(Permission.objects.all())
         self.client.force_login(self.staff)
-        response = self.client.get("/panel/")
-        self.assertNotContains(response, "Действия")
         for url in (create, edit, delete):
-            self.assertNotContains(response, f'href="{url}"')
             self.assertEqual(self.client.get(url).status_code, 403)
             self.assertEqual(self.client.post(url).status_code, 403)
-        self.staff.user_permissions.add(Permission.objects.get(codename="change_document"))
-        response = self.client.get("/panel/")
-        self.assertContains(response, f'href="{edit}"')
-        self.assertNotContains(response, f'href="{delete}"')
-        self.assertEqual(self.client.get(edit).status_code, 200)
-        self.assertEqual(self.client.post(delete).status_code, 403)
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.admin)
         self.assertEqual(csrf_client.post(delete).status_code, 403)

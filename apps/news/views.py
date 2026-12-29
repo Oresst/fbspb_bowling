@@ -8,7 +8,7 @@ from .catalog import archive, archive_card, database_card, normalize, published_
 from .doubles import doubles_context
 from .final_b import final_b_context
 from .fives import fives_context
-from .information import information_blocks
+from .information import render_information
 from .masters import database_matches, match_panels
 from .mixed_fours import mixed_fours_context
 from .models import News
@@ -122,10 +122,9 @@ class NewsDetailView(DetailView):
         context["related"] = [database_card(item) for item in published_news().exclude(pk=article.pk)[:2]]
         if tournament is None:
             lead = article.short_description.strip()
-            body = article.description.strip()
             context.update(
                 stamp="Новости федерации", lead=lead if lead != article.title.strip() else "",
-                blocks=information_blocks(body) if body != lead else [],
+                body_html=render_information(article.description, lead),
             )
             return context
         if tournament.tournament_type not in TOURNAMENT_TEMPLATES:

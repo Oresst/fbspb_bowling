@@ -1,27 +1,42 @@
 import re
 
+from django.utils.safestring import mark_safe
+from markdown_it import MarkdownIt
 
-LIST_ITEM = re.compile(r"(?:(\d{1,4})[.)]|[-•])\s+(.+)")
+
+# Не разрешаем HTML и внешние изображения в тексте, в том числе в предпросмотре.
+markdown = (
+    MarkdownIt("commonmark", {"html": False, "linkify": True, "breaks": True})
+    .enable(["linkify", "strikethrough"])
+    .disable("image")
+)
+LIST_ITEM = re.compile(r"(?:\d{1,4}[.)]|[-•])\s+\S")
 
 
-def information_blocks(text):
-    """Разбирает обычный текст из админки, сохраняя номера пунктов повестки."""
-    blocks = []
-    for raw in text.splitlines():
-        line = raw.strip()
+def render_information(text, short_description=""):
+    """Общая разметка информационной новости для панели и сайта."""
+    body = text.strip()
+    if not body or body == short_description.strip():
+        return ""
+
+    # Строки повестки в старых новостях могли начинаться с •, а заголовок
+    # перед списком отмечался двоеточием вместо ##.
+    lines = body.splitlines()
+    before_list = False
+    for i in reversed(range(len(lines))):
+        line = lines[i].strip()
         if not line:
             continue
-        match = LIST_ITEM.fullmatch(line)
-        if match:
-            number, content = match.groups()
-            kind = "ordered" if number else "bullets"
-            if not blocks or blocks[-1]["kind"] != kind:
-                if blocks and blocks[-1]["kind"] == "paragraph" and blocks[-1]["text"].endswith(":"):
-                    blocks[-1]["kind"] = "heading"
-                blocks.append({"kind": kind, "items": []})
-            blocks[-1]["items"].append({"number": number, "text": content})
-        elif line.startswith("## "):
-            blocks.append({"kind": "heading", "text": line[3:].strip()})
-        else:
-            blocks.append({"kind": "paragraph", "text": line})
-    return blocks
+        if before_list and line.endswith(":") and not line.startswith("#") and not LIST_ITEM.match(line):
+            lines[i] = "## " + line
+        elif line.startswith("• "):
+            lines[i] = lines[i].replace("•", "-", 1)
+        before_list = bool(LIST_ITEM.match(line))
+
+    tokens = markdown.parse("\n".join(lines))
+    for token in tokens:
+        if token.type == "list_item_open" and token.info.isdecimal():
+            token.attrSet("value", token.info)
+        if token.tag == "h1":
+            token.tag = "h2"
+    return mark_safe(markdown.renderer.render(tokens, markdown.options, {}))

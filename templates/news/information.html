@@ -9,27 +9,7 @@
 {% block venue %}{% endblock %}
 
 {% block report %}
-    {% if blocks %}
-        <article class="bulletin" aria-label="{{ article.title }}">
-            {% for block in blocks %}
-                {% if block.kind == "heading" %}
-                    <h2>{{ block.text }}</h2>
-                {% elif block.kind == "ordered" %}
-                    <ol>
-                        {% for item in block.items %}
-                            <li value="{{ item.number }}">{{ item.text|urlize }}</li>
-                        {% endfor %}
-                    </ol>
-                {% elif block.kind == "bullets" %}
-                    <ul>
-                        {% for item in block.items %}
-                            <li>{{ item.text|urlize }}</li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>{{ block.text|urlize }}</p>
-                {% endif %}
-            {% endfor %}
-        </article>
+    {% if body_html %}
+        <article class="bulletin" aria-label="{{ article.title }}">{{ body_html }}</article>
     {% endif %}
 {% endblock %}

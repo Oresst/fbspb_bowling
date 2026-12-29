@@ -3,6 +3,8 @@ from mimetypes import guess_type
 from django import forms
 
 from apps.documents.models import Document, DocumentType
+from apps.news.models import News
+from .covers import crop_cover
 
 
 class DocumentForm(forms.ModelForm):
@@ -33,3 +35,39 @@ class DocumentForm(forms.ModelForm):
                 "application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
             } else "application/octet-stream"
         return file
+
+
+class NewsForm(forms.ModelForm):
+    crop_x = forms.FloatField(required=False, min_value=0, max_value=1, widget=forms.HiddenInput)
+    crop_y = forms.FloatField(required=False, min_value=0, max_value=1, widget=forms.HiddenInput)
+    zoom = forms.FloatField(required=False, min_value=1, max_value=4, widget=forms.HiddenInput)
+    remove_cover = forms.BooleanField(required=False, label="Использовать системную обложку")
+
+    class Meta:
+        model = News
+        fields = ("title", "short_description", "description", "cover_key")
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "Заголовок новости"}),
+            "short_description": forms.Textarea(attrs={"rows": 2, "placeholder": "Анонс для карточки новости"}),
+            "description": forms.Textarea(attrs={"rows": 12, "placeholder": "Напишите текст новости в Markdown"}),
+            "cover_key": forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, label_suffix="", **kwargs)
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        if self.add_prefix("cover_key") in self.files:
+            x, y = data["crop_x"], data["crop_y"]
+            try:
+                data["cover_key"] = crop_cover(
+                    data["cover_key"], .5 if x is None else x, .5 if y is None else y, data["zoom"] or 1,
+                )
+            except forms.ValidationError as error:
+                self.add_error("cover_key", error)
+        elif data["remove_cover"]:
+            data["cover_key"] = False
+        return data

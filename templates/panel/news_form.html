@@ -1,0 +1,87 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block title %}{% if object %}Редактирование новости{% else %}Новая новость{% endif %}{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/information.css' %}?version={{ site_version|urlencode:'' }}">
+{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>{% if object %}Редактирование новости{% else %}Новая новость{% endif %}</h1>
+        <a href="{% url 'panel:news' %}{% querystring %}">Все новости</a>
+    </div>
+    <form class="news-form" method="post" enctype="multipart/form-data" data-preview="{% url 'panel:news_preview' %}">
+        {% csrf_token %}
+        <div class="sheet document-form">
+            {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="required-note">Заголовок</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+            <div>
+                {{ form.short_description.label_tag }}
+                {{ form.short_description }}
+                {{ form.short_description.errors }}
+            </div>
+            <div>
+                <div class="editor-bar">
+                    {{ form.description.label_tag }}
+                    <div class="editor-switch" hidden>
+                        <button type="button" aria-pressed="true" data-mode="write">Текст</button>
+                        <button type="button" aria-pressed="false" data-mode="preview">Предпросмотр</button>
+                    </div>
+                </div>
+                {{ form.description }}
+                <article id="news-preview" class="bulletin" aria-live="polite" hidden></article>
+                {{ form.description.errors }}
+                <details class="markdown-help" open>
+                    <summary>Как оформить текст в Markdown</summary>
+                    <dl>
+                        <dt>Подзаголовок</dt><dd><code>## Программа</code></dd>
+                        <dt>Выделение</dt><dd><code>**жирный**</code>, <code>*курсив*</code></dd>
+                        <dt>Список</dt><dd><code>- Пункт</code> или <code>1. Пункт</code></dd>
+                        <dt>Ссылка</dt><dd><code>[Сайт](https://example.org)</code></dd>
+                        <dt>Цитата</dt><dd><code>&gt; Текст цитаты</code></dd>
+                    </dl>
+                    <p>Разделяйте абзацы пустой строкой. Адреса сайтов и почты станут ссылками автоматически.</p>
+                </details>
+            </div>
+        </div>
+        <div class="sheet document-form news-settings">
+            <div>
+                {{ form.cover_key.label_tag }}
+                {% if form.initial.cover_key %}
+                    <div id="current-cover">
+                        <img src="{{ form.initial.cover_key.url }}" alt="Текущая обложка">
+                        <label>{{ form.remove_cover }} {{ form.remove_cover.label }}</label>
+                    </div>
+                {% endif %}
+                <div class="file-picker">
+                    {{ form.cover_key }}
+                    <span class="file-button" aria-hidden="true">Выбрать файл</span>
+                    <span class="file-name" role="status">Файл не выбран</span>
+                </div>
+                {{ form.cover_key.errors }}
+                <p class="note">{% if form.initial.cover_key %}Без нового файла останется текущая обложка.{% else %}Если не выбрать изображение, сайт использует системную обложку.{% endif %} JPEG, PNG или WebP до 20 МБ и 32 Мп.</p>
+                {% if form.errors and form.files %}<p class="warning">После исправления ошибок выберите файл заново.</p>{% endif %}
+                {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+                <div id="cover-editor" hidden>
+                    <p id="crop-hint" class="note">Так выглядит обложка в обычной карточке. Переместите фото мышью, пальцем или стрелками.</p>
+                    <div class="crop-frame" tabindex="0" role="group" aria-label="Область обложки" aria-describedby="crop-hint">
+                        <img alt="" draggable="false">
+                    </div>
+                    <label for="cover-scale">Масштаб</label>
+                    <input id="cover-scale" type="range" value="1" min="1" max="4" step="0.01">
+                </div>
+                <button type="button" class="text-action" id="clear-upload" hidden>Убрать файл</button>
+                <noscript><p class="note">Без JavaScript изображение будет обрезано по центру.</p></noscript>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">{% if object %}Сохранить{% else %}Создать новость{% endif %}</button>
+                <a href="{% url 'panel:news' %}{% querystring %}">Отмена</a>
+            </div>
+        </div>
+    </form>
+    <script src="{% static 'js/document-file.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+    <script src="{% static 'js/panel-news.js' %}?version={{ site_version|urlencode:'' }}" defer></script>
+{% endblock %}

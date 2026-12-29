@@ -1,0 +1,58 @@
+{% extends "panel/base.html" %}
+{% block title %}Новости федерации{% endblock %}
+{% block content %}
+    <div class="panel-heading">
+        <h1>Новости федерации</h1>
+        <span>Найдено {{ object_list|length }}</span>
+        <a class="primary add-document" href="{% url 'panel:news_create' %}{% querystring %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Создать новость
+        </a>
+    </div>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    <div class="sheet">
+        <form method="get" class="filters news-filter">
+            <label for="news-year">Год новости</label>
+            <select name="year" id="news-year">
+                <option value="">Все годы</option>
+                {% for value in years %}
+                    <option value="{{ value }}"{% if value == year %} selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+            <button class="primary" type="submit">Показать</button>
+            {% if year %}<a href="{% url 'panel:news' %}">Сбросить</a>{% endif %}
+        </form>
+        {% regroup object_list by published_at|date:"F Y" as months %}
+        {% for month in months %}
+            <section class="news-month">
+                <h2>{{ month.grouper|default:"Без даты" }} <span>{{ month.list|length }}</span></h2>
+                {% for article in month.list %}
+                    <div class="news-row">
+                        {% if article.published_at %}
+                            <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d.m.Y" }}</time>
+                        {% else %}
+                            <span>Без даты</span>
+                        {% endif %}
+                        {% if article.published_at and article.published_at <= now %}
+                            <a class="news-title" href="{% url 'core:news_detail' article.pk %}">{{ article.title }}</a>
+                        {% else %}
+                            <strong class="news-title">{{ article.title }}</strong>
+                        {% endif %}
+                        <span class="news-views" title="Просмотры">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            {{ article.views_count }}
+                        </span>
+                        <div class="row-actions">
+                            <a class="edit-news" href="{% url 'panel:news_edit' article.pk %}{% querystring %}"
+                               title="Редактировать" aria-label="Редактировать «{{ article.title }}»">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+        {% empty %}
+            <p class="empty">Новостей пока нет.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

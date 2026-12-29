@@ -88,3 +88,19 @@
         padding: 20px 18px;
     }
 }
+
+.bulletin {
+    overflow-wrap: anywhere;
+}
+
+.bulletin blockquote {
+    margin-inline: 0;
+    padding-left: 1em;
+    border-left: 4px solid var(--blue);
+}
+
+.bulletin pre {
+    padding: 1em;
+    background: #f3f6fb;
+    overflow: auto;
+}

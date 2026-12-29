@@ -47,7 +47,7 @@
                     <a href="https://www.youtube.com/channel/UCJFdDmkmpM81jgTCgCDGUwQ" aria-label="YouTube">
                         <svg viewBox="0 0 28 28"><use href="{% static 'images/icons.svg' %}#youtube" /></svg>
                     </a>
-                    {% if request.resolver_match.url_name == 'home' and user.is_authenticated %}
+                    {% if request.resolver_match.url_name == 'home' and user.is_staff and user.is_superuser %}
                         <a class="panel-entry" href="{% url 'panel:documents' %}"
                            aria-label="Вход в панель управления" title="Вход в панель управления">
                             <svg viewBox="0 0 24 24" aria-hidden="true">

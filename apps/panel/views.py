@@ -6,31 +6,35 @@ from boto3.exceptions import S3UploadFailedError
 from botocore.exceptions import BotoCoreError, ClientError
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.deletion import ProtectedError
+from django.http import JsonResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, TemplateView, UpdateView, View
 
 from apps.documents.models import Document, DocumentType
-from .forms import DocumentForm
+from apps.news.information import render_information
+from apps.news.models import News
+from .forms import DocumentForm, NewsForm
 from .status import backup_status, server_status
 
 logger = logging.getLogger(__name__)
 
 
-def can_view_documents(user):
-    return user.is_active and user.is_staff and user.has_perm("documents.view_document")
+def can_access_panel(user):
+    return user.is_active and user.is_staff and user.is_superuser
 
 
 class PanelAuthenticationForm(AuthenticationForm):
     def confirm_login_allowed(self, user):
-        if not can_view_documents(user):
+        if not can_access_panel(user):
             raise self.get_invalid_login_error()
 
 
@@ -51,16 +55,13 @@ class PanelLogin(LoginView):
 @method_decorator(never_cache, name="dispatch")
 class PanelAccess(UserPassesTestMixin):
     login_url = "panel:login"
-    superuser_only = True
 
     def test_func(self):
-        user = self.request.user
-        return can_view_documents(user) and (not self.superuser_only or user.is_superuser)
+        return can_access_panel(self.request.user)
 
 
 class Documents(PanelAccess, ListView):
     template_name = "panel/documents.html"
-    superuser_only = False
     paginate_by = 20
 
     def paginate_queryset(self, queryset, page_size):
@@ -93,23 +94,23 @@ class Documents(PanelAccess, ListView):
         return context
 
 
-class DocumentAction(PanelAccess, PermissionRequiredMixin):
-    model = Document
-    superuser_only = False
+class PanelAction(PanelAccess):
     http_method_names = ["get", "post", "head", "options"]
 
-    def get_success_url(self):
-        return reverse("panel:documents", query=self.request.GET)
-
     def get_queryset(self):
-        documents = super().get_queryset()
-        if self.request.method == "POST":
-            return documents.select_for_update()
-        return documents
+        items = super().get_queryset()
+        return items.select_for_update() if self.request.method == "POST" else items
 
     @transaction.atomic
     def post(self, request, *args, **kwargs):
         return super().post(request, *args, **kwargs)
+
+
+class DocumentAction(PanelAction):
+    model = Document
+
+    def get_success_url(self):
+        return reverse("panel:documents", query=self.request.GET)
 
 
 class DocumentWrite(DocumentAction, SuccessMessageMixin):
@@ -126,17 +127,14 @@ class DocumentWrite(DocumentAction, SuccessMessageMixin):
 
 
 class DocumentCreate(DocumentWrite, CreateView):
-    permission_required = "documents.add_document"
     success_message = "Документ «%(title)s» создан."
 
 
 class DocumentUpdate(DocumentWrite, UpdateView):
-    permission_required = "documents.change_document"
     success_message = "Документ «%(title)s» обновлён."
 
 
 class DocumentDelete(DocumentAction, DeleteView):
-    permission_required = "documents.delete_document"
     template_name = "panel/document_delete.html"
 
     def form_valid(self, form):
@@ -147,6 +145,63 @@ class DocumentDelete(DocumentAction, DeleteView):
             return self.render_to_response(self.get_context_data(blocked=True), status=409)
         messages.success(self.request, f"Документ «{title}» удалён.")
         return response
+
+
+class NewsList(PanelAccess, ListView):
+    template_name = "panel/news.html"
+
+    def get_queryset(self):
+        items = News.objects.only("title", "published_at", "views_count")
+        self.years = [str(day.year) for day in items.dates("published_at", "year", order="DESC")]
+        self.year = self.request.GET.get("year", "")
+        if self.year in self.years:
+            items = items.filter(published_at__year=self.year)
+        else:
+            self.year = ""
+        return items.order_by(F("published_at").desc(nulls_last=True), "-pk")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**kwargs, years=self.years, year=self.year, now=timezone.now())
+
+
+class NewsPreview(PanelAccess, View):
+    def post(self, request):
+        return JsonResponse({"html": render_information(
+            request.POST.get("description", ""), request.POST.get("short_description", ""),
+        )})
+
+
+class NewsWrite(PanelAction, SuccessMessageMixin):
+    model = News
+    form_class = NewsForm
+    template_name = "panel/news_form.html"
+
+    def get_success_url(self):
+        year = self.request.GET.get("year")
+        date = self.object.published_at
+        if year and date and year == str(timezone.localdate(date).year):
+            return reverse("panel:news", query={"year": year})
+        return reverse("panel:news")
+
+    def form_valid(self, form):
+        try:
+            return super().form_valid(form)
+        except (S3UploadFailedError, BotoCoreError, ClientError, OSError):
+            logger.exception("Не удалось загрузить обложку новости")
+            form.add_error("cover_key", "Не удалось загрузить обложку. Выберите её снова и повторите попытку.")
+            return self.form_invalid(form)
+
+
+class NewsCreate(NewsWrite, CreateView):
+    success_message = "Новость «%(title)s» создана."
+
+    def form_valid(self, form):
+        form.instance.published_at = timezone.now()
+        return super().form_valid(form)
+
+
+class NewsUpdate(NewsWrite, UpdateView):
+    success_message = "Новость «%(title)s» обновлена."
 
 
 class Server(PanelAccess, TemplateView):
